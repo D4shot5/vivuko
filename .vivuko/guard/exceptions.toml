@@ -1,0 +1,8 @@
+[[exception]]
+id = "EXC-0001"
+rule = "clippy::disallowed_methods"
+path = "xtask/src/unsafety.rs"
+item = "write_baseline"
+reason = "cargo xtask unsafe --update writes supply-chain/unsafe.json into the repo checkout; xtask is a dev tool, not a stateless app instance"
+until = "2027-03-01"
+approved = "@D4shot5"

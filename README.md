@@ -19,7 +19,7 @@ cargo xtask guard --full          # what CI runs
 Guard tools for v0.0:
 
 ```sh
-cargo install --locked cargo-nextest cargo-deny cargo-shear typos-cli ast-grep
+cargo install --locked cargo-nextest cargo-deny cargo-vet cargo-geiger cargo-shear typos-cli ast-grep
 ```
 
 ## Layout
