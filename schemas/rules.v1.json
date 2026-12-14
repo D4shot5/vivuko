@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/rules.v1.json",
+  "title": "vivuko.rules/1",
+  "description": "Lifecycle metadata for every guard rule (.vivuko/guard/rules.toml): proposed, shadow, enforced or retired. An enforced rule names the evidence of a real catch. Rules from an extension carry pack and count against that pack's budget, not the core's.",
+  "type": "object",
+  "required": ["rule"],
+  "additionalProperties": false,
+  "properties": {
+    "rule": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": ["id", "state", "owner", "since", "review_by", "rationale", "fp_budget"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(G[0-9]-[A-Z0-9]+(-[A-Z0-9]+)*|EXT-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{3,})$"
+        },
+        "state": { "enum": ["proposed", "shadow", "enforced", "retired"] },
+        "owner": { "$ref": "#/$defs/owner" },
+        "since": { "$ref": "#/$defs/version" },
+        "review_by": { "$ref": "#/$defs/date" },
+        "rationale": { "type": "string", "minLength": 1 },
+        "fp_budget": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "type": "string", "minLength": 1 },
+        "pack": { "type": "string", "pattern": "^vivuko-ext-[a-z0-9]+(-[a-z0-9]+)*$" }
+      },
+      "if": { "properties": { "state": { "const": "enforced" } } },
+      "then": { "required": ["evidence"], "properties": { "evidence": true } }
+    },
+    "owner": { "type": "string", "pattern": "^@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(/[A-Za-z0-9._-]+)?$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" }
+  }
+}

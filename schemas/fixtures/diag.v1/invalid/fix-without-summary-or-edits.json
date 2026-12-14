@@ -1,0 +1,8 @@
+{
+  "schema": "vivuko.diag/1",
+  "code": "R1001",
+  "kind": "symptom",
+  "title": "Request timeout",
+  "message": "GET /posts/42 exceeded 10s",
+  "fix": { "kind": "manual", "confidence": "low" }
+}

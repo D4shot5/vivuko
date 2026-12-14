@@ -31,7 +31,7 @@
         "crate": { "type": "string", "minLength": 1 }
       },
       "if": { "properties": { "source": { "const": "crates-io" } } },
-      "then": { "required": ["version"] }
+      "then": { "required": ["version"], "properties": { "version": true } }
     }
   }
 }

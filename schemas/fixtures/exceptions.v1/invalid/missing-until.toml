@@ -1,0 +1,7 @@
+[[exception]]
+id = "EXC-0012"
+rule = "G3-SWALLOWED-ERROR"
+path = "src/jobs/metrics.rs"
+item = "flush_metrics"
+reason = "best-effort metrics flush"
+approved = "@lead"

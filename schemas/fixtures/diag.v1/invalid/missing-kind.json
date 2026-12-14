@@ -1,0 +1,4 @@
+{
+  "schema": "vivuko.diag/1",
+  "diagnostics": [{ "code": "G3-COMMENT", "severity": "error", "title": "Comment in Rust code", "message": "`// x` in src/lib.rs" }]
+}

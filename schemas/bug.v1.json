@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/bug.v1.json",
+  "title": "vivuko.bug/1",
+  "description": "One bug that reached main (bugs/BUG-NNNN.toml), for escape analysis: where it was found, its class, the cheapest layer that should have caught it, and the files whose checks now catch it.",
+  "type": "object",
+  "required": ["id", "title", "found_by", "found_in", "class", "should_have_caught"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^BUG-[0-9]{4,}$" },
+    "title": { "type": "string", "minLength": 1 },
+    "found_by": { "enum": ["dogfood", "user", "audit", "eval"] },
+    "found_in": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "class": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "should_have_caught": { "enum": ["types", "lint", "unit", "property", "scenario", "e2e", "review"] },
+    "fixed_by": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[^/\\\\][^\\\\]*$",
+        "not": { "pattern": "(^|/)\\.\\.(/|$)" }
+      }
+    }
+  }
+}

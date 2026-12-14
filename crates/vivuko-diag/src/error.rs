@@ -1,7 +1,7 @@
 use std::error::Error as StdError;
 use std::fmt;
 
-use crate::{Diagnostic, codes};
+use crate::{Diagnostic, Link, codes};
 
 /// Any error that can be the `source` of an [`Error`].
 pub type BoxError = Box<dyn StdError + Send + Sync + 'static>;
@@ -184,24 +184,38 @@ impl Error {
         std::iter::successors(Some(first), |&error| error.source())
     }
 
-    /// The error as a `vivuko.diag/1` diagnostic; the message lists the chain after the error's own.
+    /// The error as a `vivuko.diag/1` diagnostic: its code and message, and the `chain` down to the root
+    /// when it has a source. `kind` and `title` come from the registry ([`Entry::describe`](crate::Entry::describe)).
     ///
     /// ```
     /// let diagnostic = vivuko_diag::not_found().with_source("no row in posts with id = 42").to_diagnostic();
     /// assert_eq!(diagnostic.code, "R1401");
-    /// assert_eq!(
-    ///     diagnostic.message,
-    ///     "the requested resource does not exist; caused by: no row in posts with id = 42",
-    /// );
+    /// assert_eq!(diagnostic.message, "the requested resource does not exist");
+    /// let chain: Vec<_> = diagnostic.chain.iter().map(|link| (link.code.as_deref(), link.message.as_str())).collect();
+    /// assert_eq!(chain, [
+    ///     (Some("R1401"), "the requested resource does not exist"),
+    ///     (None, "no row in posts with id = 42"),
+    /// ]);
     /// ```
     #[must_use]
     pub fn to_diagnostic(&self) -> Diagnostic {
-        let mut message = self.message.clone();
-        for cause in self.chain().skip(1) {
-            message.push_str("; caused by: ");
-            message.push_str(&cause.to_string());
+        let mut diagnostic = Diagnostic::error(self.code, self.message.clone());
+        if self.source.is_some() {
+            diagnostic.chain = self.chain().map(link).collect();
         }
-        Diagnostic::error(self.code, message)
+        diagnostic
+    }
+}
+
+fn link(error: &(dyn StdError + 'static)) -> Link {
+    match error.downcast_ref::<Error>() {
+        Some(framework) => Link {
+            code: Some(framework.code.to_owned()),
+            kind: None,
+            message: framework.message.clone(),
+            location: None,
+        },
+        None => Link::new(error.to_string()),
     }
 }
 
@@ -302,26 +316,40 @@ mod tests {
     }
 
     #[test]
-    fn diagnostic_keeps_code_and_lists_causes() {
+    fn diagnostic_chain_names_framework_codes_and_foreign_errors() {
         let diagnostic = Error::new("R1001", "GET /posts/42 exceeded 10s")
-            .with_source("pool 10/10 busy")
+            .with_source(
+                Error::new("R2101", "pool 10/10 busy")
+                    .with_source("connection refused by 10.0.0.5:5432"),
+            )
             .to_diagnostic();
+
+        let chain: Vec<(Option<&str>, &str)> = diagnostic
+            .chain
+            .iter()
+            .map(|link| (link.code.as_deref(), link.message.as_str()))
+            .collect();
 
         assert_eq!(diagnostic.code, "R1001");
         assert_eq!(diagnostic.severity, Severity::Error);
+        assert_eq!(diagnostic.message, "GET /posts/42 exceeded 10s");
         assert_eq!(
-            diagnostic.message,
-            "GET /posts/42 exceeded 10s; caused by: pool 10/10 busy"
+            chain,
+            [
+                (Some("R1001"), "GET /posts/42 exceeded 10s"),
+                (Some("R2101"), "pool 10/10 busy"),
+                (None, "connection refused by 10.0.0.5:5432"),
+            ]
         );
     }
 
     #[test]
-    fn error_without_source_has_a_one_link_chain() {
+    fn error_without_source_has_no_chain() {
         let error = Error::new("R1001", "GET / exceeded 10s");
 
         assert_eq!(error.chain().count(), 1);
         assert!(error.source().is_none());
-        assert_eq!(error.to_diagnostic().message, "GET / exceeded 10s");
+        assert_eq!(error.to_diagnostic().chain, Vec::new());
     }
 
     #[test]

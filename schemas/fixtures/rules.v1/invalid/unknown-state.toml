@@ -1,0 +1,8 @@
+[[rule]]
+id = "G3-DUPLICATE"
+state = "experimental"
+owner = "@lead"
+since = "0.1.0"
+review_by = "2027-06-01"
+rationale = "near-duplicate functions drift apart"
+fp_budget = 0.1

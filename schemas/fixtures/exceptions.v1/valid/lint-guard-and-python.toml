@@ -1,0 +1,27 @@
+[[exception]]
+id = "EXC-0012"
+rule = "G3-SWALLOWED-ERROR"
+path = "src/jobs/metrics.rs"
+item = "flush_metrics"
+reason = "best-effort metrics flush; failure is reported by the next run"
+until = "2027-03-01"
+issue = 412
+approved = "@lead"
+
+[[exception]]
+id = "EXC-0013"
+rule = "clippy::let_underscore_must_use"
+path = "src/jobs/metrics.rs"
+item = "flush_metrics"
+reason = "the flush result is reported by the next run"
+until = "2027-03-01"
+approved = "@vivuko/guards"
+
+[[exception]]
+id = "EXC-0014"
+rule = "ruff:S608"
+path = "workers/report.py"
+item = "build_query"
+reason = "table name comes from a fixed allow list, values are parameters"
+until = "2027-01-15"
+approved = "@lead"

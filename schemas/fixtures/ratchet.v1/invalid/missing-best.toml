@@ -1,0 +1,3 @@
+[metric.mutation_score.vivuko-router]
+direction = "up"
+floor = 0.88

@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use serde::Deserialize;
-use vivuko_diag::{Diagnostic, Severity, Span};
+use vivuko_diag::{Diagnostic, Location, Severity};
 
 use crate::tool::{self, Run};
 
@@ -74,7 +74,7 @@ fn to_diagnostic(found: Match) -> Diagnostic {
     } else {
         Severity::Warn
     };
-    let span = Span::new(
+    let location = Location::new(
         found.file.replace('\\', "/"),
         found.range.start.line.saturating_add(1),
         found.range.start.column.saturating_add(1),
@@ -83,7 +83,7 @@ fn to_diagnostic(found: Match) -> Diagnostic {
         Severity::Error => Diagnostic::error(found.rule_id, found.message),
         Severity::Warn => Diagnostic::warn(found.rule_id, found.message),
     };
-    diagnostic.at(span)
+    diagnostic.at(location)
 }
 
 #[cfg(test)]
@@ -102,10 +102,10 @@ mod tests {
         let found = &diagnostics[0];
         assert_eq!(found.code, "G3-COMMENT");
         assert_eq!(found.severity, Severity::Error);
-        let span = found.span.clone().unwrap();
+        let location = found.location.clone().unwrap();
         assert_eq!(
-            (span.path.as_str(), span.line, span.column),
-            ("src/lib.rs", 3, 5)
+            (location.file.as_str(), location.line, location.col),
+            ("src/lib.rs", 3, Some(5))
         );
     }
 

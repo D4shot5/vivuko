@@ -3,7 +3,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use serde::{Deserialize, Serialize};
-use vivuko_diag::{Diagnostic, Span};
+use vivuko_diag::{Diagnostic, Fix, Location};
 
 use crate::guard::{Check, Format};
 use crate::output;
@@ -128,7 +128,7 @@ pub(crate) fn run(root: &Path, action: Action, format: Format) -> ExitCode {
         label: "unsafe in dependencies vs supply-chain/unsafe.json (Q27)",
         diagnostics,
     }];
-    output::finish(title, &checks, format)
+    output::finish(root, title, &checks, format)
 }
 
 pub(crate) fn check(root: &Path) -> Vec<Diagnostic> {
@@ -195,7 +195,7 @@ fn measure(root: &Path) -> Result<Baseline, Box<Diagnostic>> {
                 TOOL,
                 format!("cargo geiger failed:\n{}", tool::tail(&output.text)),
             )
-            .with_fix(INSTALL),
+            .with_fix(Fix::command(INSTALL)),
         )),
         Run::Missing => Err(Box::new(tool::missing(TOOL, "cargo", INSTALL))),
         Run::Failed(reason) => Err(Box::new(Diagnostic::error(
@@ -252,7 +252,7 @@ fn read_baseline(root: &Path) -> Result<Baseline, Box<Diagnostic>> {
     serde_json::from_str(&text).map_err(|error| {
         Box::new(
             Diagnostic::error(TOOL, format!("{BASELINE} does not match {SCHEMA}: {error}")).at(
-                Span::new(BASELINE, error.line().max(1), error.column().max(1)),
+                Location::new(BASELINE, error.line().max(1), error.column().max(1)),
             ),
         )
     })
@@ -316,7 +316,7 @@ fn compare(baseline: &Baseline, current: &Baseline, audits: &AuditsFile) -> Vec<
                 STALE,
                 format!("{BASELINE} is out of date: {}", stale.join("; ")),
             )
-            .with_fix("run cargo xtask unsafe --update and commit the new baseline"),
+            .with_fix(Fix::command("cargo xtask unsafe --update")),
         );
     }
     diagnostics

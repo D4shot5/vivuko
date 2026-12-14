@@ -1,0 +1,9 @@
+{
+  "schema": "vivuko.manifest/1",
+  "app": { "name": "blog", "version": "0.1.0" },
+  "routes": [],
+  "fns": [],
+  "tools": [{ "name": "posts.delete", "fn": "posts::delete", "scope": "*", "confirm": true, "input": true }],
+  "components": [],
+  "extensions": []
+}

@@ -1,0 +1,14 @@
+[[fallback]]
+id = "navigation-history"
+feature = "navigation"
+remove_when = "widely_available"
+path = "js/runtime-js/src/fallbacks/history.ts"
+reason = "SPA navigation uses the navigate event; browsers without the Navigation API get a history-based chunk"
+expected = "2028-07-13"
+
+[[fallback]]
+id = "anchor-positioning"
+feature = "anchor-positioning"
+remove_when = "widely_available"
+path = "js/runtime-js/src/fallbacks/anchor.ts"
+reason = "use:popover positions with CSS only; this chunk loads only where CSS anchor positioning is missing"

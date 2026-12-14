@@ -4,7 +4,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use serde::Deserialize;
-use vivuko_diag::Diagnostic;
+use vivuko_diag::{Diagnostic, Fix};
 
 use crate::guard::{Check, Format};
 use crate::output;
@@ -76,14 +76,17 @@ pub(crate) fn run(root: &Path, action: Action) -> ExitCode {
                 label: "installed tools match .vivuko/guard/tools.toml",
                 diagnostics: check(root),
             }];
-            output::finish("cargo xtask tools", &checks, format)
+            output::finish(root, "cargo xtask tools", &checks, format)
         }
         Action::InstallSpec(names) => print_value(root, |file| install_spec(file, &names)),
         Action::Nightly => print_value(root, |file| Ok(file.toolchains.ci_nightly.clone())),
     }
 }
 
-fn print_value(root: &Path, value: impl Fn(&ToolsFile) -> Result<String, Diagnostic>) -> ExitCode {
+fn print_value(
+    root: &Path,
+    value: impl Fn(&ToolsFile) -> Result<String, Box<Diagnostic>>,
+) -> ExitCode {
     let result = load(root).and_then(|file| value(&file));
     match result {
         Ok(text) => match writeln!(io::stdout().lock(), "{text}") {
@@ -91,11 +94,12 @@ fn print_value(root: &Path, value: impl Fn(&ToolsFile) -> Result<String, Diagnos
             Err(_) => ExitCode::from(3),
         },
         Err(diagnostic) => output::finish(
+            root,
             "cargo xtask tools",
             &[Check {
                 code: CODE,
                 label: "read .vivuko/guard/tools.toml",
-                diagnostics: vec![diagnostic],
+                diagnostics: vec![*diagnostic],
             }],
             Format::Human,
         ),
@@ -105,7 +109,7 @@ fn print_value(root: &Path, value: impl Fn(&ToolsFile) -> Result<String, Diagnos
 pub(crate) fn check(root: &Path) -> Vec<Diagnostic> {
     let file = match load(root) {
         Ok(file) => file,
-        Err(diagnostic) => return vec![diagnostic],
+        Err(diagnostic) => return vec![*diagnostic],
     };
     let mut diagnostics: Vec<Diagnostic> = file
         .pins()
@@ -126,15 +130,23 @@ pub(crate) fn check(root: &Path) -> Vec<Diagnostic> {
     diagnostics
 }
 
-fn load(root: &Path) -> Result<ToolsFile, Diagnostic> {
-    let text = std::fs::read_to_string(root.join(TOOLS))
-        .map_err(|error| Diagnostic::error(CODE, format!("cannot read {TOOLS}: {error}")))?;
+fn load(root: &Path) -> Result<ToolsFile, Box<Diagnostic>> {
+    let text = std::fs::read_to_string(root.join(TOOLS)).map_err(|error| {
+        Box::new(Diagnostic::error(
+            CODE,
+            format!("cannot read {TOOLS}: {error}"),
+        ))
+    })?;
     parse(&text)
 }
 
-fn parse(text: &str) -> Result<ToolsFile, Diagnostic> {
-    toml::from_str(text)
-        .map_err(|error| Diagnostic::error(CODE, format!("{TOOLS} is not valid: {error}")))
+fn parse(text: &str) -> Result<ToolsFile, Box<Diagnostic>> {
+    toml::from_str(text).map_err(|error| {
+        Box::new(Diagnostic::error(
+            CODE,
+            format!("{TOOLS} is not valid: {error}"),
+        ))
+    })
 }
 
 fn check_pin(root: &Path, pin: &Pin<'_>) -> Option<Diagnostic> {
@@ -157,7 +169,7 @@ fn check_pin(root: &Path, pin: &Pin<'_>) -> Option<Diagnostic> {
                 CODE,
                 format!("{} is {version}, pinned {}", pin.name, pin.version),
             )
-            .with_fix(install),
+            .with_fix(Fix::command(install)),
         ),
         None => Some(tool::missing(CODE, pin.name, &install)),
     }
@@ -170,17 +182,17 @@ fn version_command(name: &str) -> (&str, Vec<&str>) {
     }
 }
 
-fn install_spec(file: &ToolsFile, names: &[String]) -> Result<String, Diagnostic> {
+fn install_spec(file: &ToolsFile, names: &[String]) -> Result<String, Box<Diagnostic>> {
     let unknown: Vec<&str> = names
         .iter()
         .map(String::as_str)
         .filter(|name| !file.pins().any(|pin| pin.name == *name))
         .collect();
     if !unknown.is_empty() {
-        return Err(Diagnostic::error(
+        return Err(Box::new(Diagnostic::error(
             CODE,
             format!("not pinned in {TOOLS}: {}", unknown.join(", ")),
-        ));
+        )));
     }
     let spec: Vec<String> = file
         .pins()

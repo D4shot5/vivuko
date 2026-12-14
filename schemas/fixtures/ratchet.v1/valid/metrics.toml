@@ -1,0 +1,25 @@
+[metric.guard_findings]
+direction = "down"
+best = 412
+
+[metric.expect_attributes]
+direction = "down"
+best = 3
+
+[metric.mutation_score.vivuko-router]
+direction = "up"
+best = 0.91
+floor = 0.88
+
+[metric.branch_coverage.vivuko-router]
+direction = "up"
+best = 0.87
+
+[metric.unsafe_in_deps]
+direction = "down"
+best = 18240
+
+[metric.compile_incremental_ms]
+direction = "down"
+best = 2410
+tolerance = 0.05

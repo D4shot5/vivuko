@@ -1,0 +1,6 @@
+[[fallback]]
+id = "navigation-history"
+feature = "navigation"
+remove_when = "never"
+path = "js/runtime-js/src/fallbacks/history.ts"
+reason = "history-based navigation"

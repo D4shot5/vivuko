@@ -1,0 +1,6 @@
+{
+  "code": "R1001",
+  "kind": "symptom",
+  "title": "Request timeout",
+  "message": "GET /posts/42 exceeded 10s"
+}

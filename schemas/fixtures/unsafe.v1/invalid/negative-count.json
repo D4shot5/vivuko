@@ -1,0 +1,8 @@
+{
+  "schema": "vivuko.unsafe/1",
+  "root": "crates/vivuko",
+  "target": "x86_64-unknown-linux-gnu",
+  "crates": {
+    "serde_json": { "version": "1.0.157", "used_unsafe": -1, "forbids_unsafe": false }
+  }
+}

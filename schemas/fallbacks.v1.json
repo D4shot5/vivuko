@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/fallbacks.v1.json",
+  "title": "vivuko.fallbacks/1",
+  "description": "Platform fallbacks in the runtime (.vivuko/fallbacks.toml). Each names its web-features id and the condition that removes it; a weekly job reads the web-features data and opens the removal PR when the condition holds.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "fallback": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fallback" }
+    }
+  },
+  "$defs": {
+    "fallback": {
+      "type": "object",
+      "required": ["id", "feature", "remove_when", "path", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "feature": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "remove_when": { "enum": ["widely_available"] },
+        "path": {
+          "type": "string",
+          "pattern": "^[^/\\\\][^\\\\]*$",
+          "not": { "pattern": "(^|/)\\.\\.(/|$)" }
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "expected": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" }
+      }
+    }
+  }
+}

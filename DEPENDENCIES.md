@@ -27,3 +27,4 @@ Pinned exactly in `js/package.json`, locked in `js/bun.lock` (`bun install --fro
 | `@happy-dom/global-registrator` | 21.0.4 | registers happy-dom globals in the `bun test` preload |
 | `@types/bun` | 1.4.5 | types for `bun:test` and the Bun runtime, matching Bun 1.4.5 |
 | `axe-core` | 4.14.1 | accessibility checks in DOM tests |
+| `ajv` | 8.20.0 | validates every `schemas/*.v1.json` in strict mode against its fixtures and the repo files it describes; brings `fast-deep-equal`, `fast-uri`, `json-schema-traverse`, `require-from-string` |

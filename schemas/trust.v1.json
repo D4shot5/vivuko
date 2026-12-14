@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/trust.v1.json",
+  "title": "vivuko.trust/1",
+  "description": "The guard summary for one commit (.vivuko/trust.json), written by vivuko guard --full and read by reviewers, the PR comment and the vivuko-review skill. Changes within v1 are additive only.",
+  "type": "object",
+  "required": ["schema", "commit", "guards", "needs_human"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "vivuko.trust/1" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "guards": {
+      "type": "object",
+      "propertyNames": { "pattern": "^G[0-9]$" },
+      "additionalProperties": { "enum": ["pass", "fail", "review", "skip"] }
+    },
+    "changed_line_coverage": { "$ref": "#/$defs/ratio" },
+    "mutation_score_changed": { "$ref": "#/$defs/ratio" },
+    "exceptions": { "type": "integer", "minimum": 0 },
+    "comments_added": { "type": "integer", "minimum": 0 },
+    "fix_red_green": { "enum": ["proved", "missing", "not_applicable"] },
+    "scenarios_missing": { "$ref": "#/$defs/names" },
+    "ratchet": { "enum": ["pass", "fail"] },
+    "unsafe_in_deps_delta": { "type": "integer" },
+    "js_budget": {
+      "type": "object",
+      "required": ["runtime_gz", "worst_route_gz"],
+      "additionalProperties": false,
+      "properties": {
+        "runtime_gz": { "type": "integer", "minimum": 0 },
+        "worst_route_gz": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "new_deps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "vetted"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "vetted": { "type": "boolean" }
+        }
+      }
+    },
+    "new_tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "scope", "confirm"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "scope": { "type": "string", "minLength": 1 },
+          "confirm": { "type": "boolean" }
+        }
+      }
+    },
+    "protected_paths_touched": { "$ref": "#/$defs/names" },
+    "needs_human": { "$ref": "#/$defs/names" }
+  },
+  "$defs": {
+    "ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+    "names": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  }
+}
