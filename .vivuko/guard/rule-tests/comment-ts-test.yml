@@ -1,0 +1,8 @@
+id: G3-COMMENT-TS
+valid:
+  - "const path = '//not-a-comment';"
+  - "const total: number = 1;"
+invalid:
+  - "// @ts-ignore\nconst a = 1;"
+  - "/** JSDoc */\nfunction f(): void {}"
+  - "const b = 2; /* trailing */"

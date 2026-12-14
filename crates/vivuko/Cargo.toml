@@ -1,0 +1,16 @@
+[package]
+name = "vivuko"
+description = "The full-stack Rust framework where agents are first-class users, as builders and as callers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+
+[dependencies]
+vivuko-diag.workspace = true
+
+[lints]
+workspace = true

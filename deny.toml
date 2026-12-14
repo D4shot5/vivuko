@@ -1,0 +1,45 @@
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+unmaintained = "workspace"
+ignore = []
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "Unicode-3.0", "Unlicense"]
+confidence-threshold = 0.93
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+skip = []
+
+[bans.build]
+executables = "deny"
+interpreted = "deny"
+include-dependencies = true
+include-workspace = true
+include-archives = true
+allow-build-scripts = [
+  { crate = "crossbeam-deque" },
+  { crate = "crossbeam-epoch" },
+  { crate = "crossbeam-utils" },
+  { crate = "proc-macro2" },
+  { crate = "quote" },
+  { crate = "serde" },
+  { crate = "serde_core" },
+  { crate = "serde_json" },
+  { crate = "zmij" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

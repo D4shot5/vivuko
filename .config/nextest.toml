@@ -1,0 +1,24 @@
+[profile.default]
+slow-timeout = { period = "30s", terminate-after = 4 }
+fail-fast = true
+
+[profile.ci]
+fail-fast = false
+retries = 0
+
+[profile.ci.junit]
+path = "junit.xml"
+
+[test-groups]
+db = { max-threads = 4 }
+browser = { max-threads = 2 }
+cluster = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = "test(/::db::/)"
+test-group = "db"
+
+[[profile.default.overrides]]
+filter = "test(/cluster::/)"
+test-group = "cluster"
+slow-timeout = { period = "120s", terminate-after = 2 }

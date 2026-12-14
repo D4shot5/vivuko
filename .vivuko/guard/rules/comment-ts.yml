@@ -1,0 +1,6 @@
+id: G3-COMMENT-TS
+language: typescript
+severity: error
+message: Comment in code (incl. @ts-ignore / biome-ignore). Types, names and tests carry the meaning.
+rule:
+  kind: comment

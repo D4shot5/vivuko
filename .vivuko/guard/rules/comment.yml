@@ -1,0 +1,10 @@
+id: G3-COMMENT
+language: rust
+severity: error
+message: Comment in code. Say it with a name, a type or a test; put the why in an ADR or the commit message.
+rule:
+  any:
+    - kind: line_comment
+      regex: '^//([^/!]|$)|^////'
+    - kind: block_comment
+      regex: '^/\*([^*!]|\*/|\*\*)'

@@ -1,0 +1,29 @@
+too-many-lines-threshold = 80
+cognitive-complexity-threshold = 20
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-print-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+disallowed-methods = [
+  { path = "std::thread::sleep", reason = "blocks a tokio worker; use vivuko::time::sleep" },
+  { path = "std::env::var", reason = "use vivuko::config (typed, redacted)" },
+  { path = "sqlx::query", reason = "unchecked SQL; use vivuko::db::query! (compile-time checked)", allow-invalid = true },
+  { path = "std::time::SystemTime::now", reason = "use the injected vivuko::time::Clock" },
+  { path = "std::time::Instant::now", reason = "use vivuko::time::Instant, which follows the test clock" },
+  { path = "rand::rng", reason = "use the injected vivuko::rand::Rng (seeded in tests)", allow-invalid = true },
+  { path = "rand::random", reason = "use the injected vivuko::rand::Rng (seeded in tests)", allow-invalid = true },
+  { path = "tokio::spawn", reason = "use vivuko::sync::spawn (tracked, drained on shutdown) or a #[job]", allow-invalid = true },
+  { path = "tokio::sync::mpsc::unbounded_channel", reason = "unbounded queues hide overload; use a bounded channel", allow-invalid = true },
+  { path = "std::fs::write", reason = "instances are stateless; use vivuko::storage" },
+  { path = "std::fs::File::create", reason = "instances are stateless; use vivuko::storage" },
+  { path = "tokio::fs::write", reason = "instances are stateless; use vivuko::storage", allow-invalid = true },
+  { path = "vivuko::types::Secret::expose", reason = "pass the Secret to the framework client; exposing it needs a registry exception", allow-invalid = true },
+]
+disallowed-types = [
+  { path = "std::sync::Mutex", reason = "in async code use vivuko::sync::Mutex" },
+]
+disallowed-macros = [
+  { path = "std::println", reason = "use tracing" },
+  { path = "std::thread_local", reason = "instances are stateless; per-request data goes in the request context" },
+]

@@ -1,0 +1,4 @@
+ruleDirs:
+  - .vivuko/guard/rules
+testConfigs:
+  - testDir: .vivuko/guard/rule-tests

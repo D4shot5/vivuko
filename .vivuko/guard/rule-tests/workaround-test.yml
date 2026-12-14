@@ -1,0 +1,9 @@
+id: G3-WORKAROUND
+valid:
+  - "#[cfg(test)]\nmod tests {}"
+  - "#[derive(Debug)]\nstruct Plain;"
+invalid:
+  - "#[rustfmt::skip]\nfn f() {}"
+  - "#[cfg(any())]\nfn f() {}"
+  - "#[cfg(not(test))]\nfn f() {}"
+  - "#[cfg(FALSE)]\nfn f() {}"

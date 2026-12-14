@@ -1,0 +1,13 @@
+id: G3-COMMENT
+valid:
+  - "/// Doc comment.\nfn documented() {}"
+  - "//! Crate docs."
+  - "/** Block doc. */\nfn block_documented() {}"
+  - "fn url() -> &'static str { \"https://example.com\" }"
+invalid:
+  - "// plain comment\nfn f() {}"
+  - "fn f() {} // trailing"
+  - "/* block */\nfn f() {}"
+  - "//// four slashes\nfn f() {}"
+  - "//\nfn f() {}"
+  - "fn f() {\n    // TODO: later\n}"

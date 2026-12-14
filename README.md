@@ -1,0 +1,40 @@
+# vivuko
+
+**The full-stack Rust framework where agents are first-class users, as builders and as callers.**
+
+Rust 1.100 · edition 2024 · tokio · axum · tower · hyper. Licensed MIT OR Apache-2.0.
+
+> Status: **v0.0, foundations.** Nothing here is usable yet. The workspace, the guards and CI come first;
+> the server core lands in v0.1. The plan for 1.0 is in [docs/plan/](docs/plan/README.md).
+
+## Build
+
+```sh
+rustup toolchain install          # reads rust-toolchain.toml (1.100.0)
+cargo build --workspace
+cargo xtask guard --fast          # local checks, < 15 s
+cargo xtask guard --full          # what CI runs
+```
+
+Guard tools for v0.0:
+
+```sh
+cargo install --locked cargo-nextest cargo-deny cargo-shear typos-cli ast-grep
+```
+
+## Layout
+
+| Path | What |
+|---|---|
+| `crates/vivuko` | facade crate |
+| `crates/vivuko-diag` | diagnostics in the `vivuko.diag/1` format |
+| `xtask` | `cargo xtask guard` |
+| `.vivuko/guard/rules` | ast-grep anti-slop rules, with fixtures in `.vivuko/guard/rule-tests` |
+| `schemas` | versioned contracts (`diag.v1.json` first) |
+| `docs/plan` | the framework plan |
+
+Contributors and coding agents start with [AGENTS.md](AGENTS.md).
+
+## License
+
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.

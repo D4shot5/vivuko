@@ -1,0 +1,30 @@
+name: future
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-next:
+    name: Rust ${{ matrix.channel }} (never blocks)
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [beta, nightly]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install ${{ matrix.channel }} --profile minimal --component clippy
+      - run: cargo +${{ matrix.channel }} clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo +${{ matrix.channel }} test --workspace --locked

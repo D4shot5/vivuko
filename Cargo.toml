@@ -1,0 +1,80 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/D4shot5/vivuko"
+authors = ["The vivuko contributors"]
+
+[workspace.dependencies]
+vivuko-diag = { path = "crates/vivuko-diag", version = "=0.0.0" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+ignore = "0.4.35"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+unused_crate_dependencies = "warn"
+unused_qualifications = "warn"
+let_underscore_drop = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+let_underscore_must_use = "deny"
+let_underscore_future = "deny"
+assertions_on_constants = "deny"
+exit = "deny"
+mem_forget = "deny"
+should_panic_without_expect = "deny"
+tests_outside_test_module = "warn"
+indexing_slicing = "deny"
+string_slice = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_sign_loss = "deny"
+as_conversions = "warn"
+float_cmp = "deny"
+match_wildcard_for_single_variants = "deny"
+redundant_clone = "warn"
+clone_on_ref_ptr = "warn"
+large_futures = "warn"
+unused_async = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+wildcard_imports = "warn"
+needless_pass_by_value = "warn"
+shadow_unrelated = "warn"
+disallowed_methods = "deny"
+disallowed_types = "deny"
+disallowed_macros = "deny"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+overflow-checks = true
+debug = "line-tables-only"
+split-debuginfo = "packed"
+strip = "debuginfo"

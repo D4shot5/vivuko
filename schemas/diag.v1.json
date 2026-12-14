@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/diag.v1.json",
+  "title": "vivuko.diag/1",
+  "description": "A report of diagnostics from any vivuko tool: guard, checker or CLI.",
+  "type": "object",
+  "required": ["schema", "diagnostics"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "vivuko.diag/1" },
+    "diagnostics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/diagnostic" }
+    }
+  },
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "required": ["code", "severity", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$" },
+        "severity": { "enum": ["error", "warn"] },
+        "message": { "type": "string", "minLength": 1 },
+        "span": { "$ref": "#/$defs/span" },
+        "fix": { "type": "string", "minLength": 1 }
+      }
+    },
+    "span": {
+      "type": "object",
+      "required": ["path", "line", "column"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

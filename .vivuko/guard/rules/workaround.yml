@@ -1,0 +1,7 @@
+id: G3-WORKAROUND
+language: rust
+severity: error
+message: Workaround attribute. Fix the code instead of hiding it from tools.
+rule:
+  kind: attribute_item
+  regex: '^#\[(rustfmt::skip|cfg\(any\(\)\)|cfg\(FALSE\)|cfg\(all\(\)\)|cfg\(not\(test\)\))'

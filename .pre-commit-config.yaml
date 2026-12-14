@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: vivuko-guard-fast
+        name: cargo xtask guard --fast
+        entry: cargo xtask guard --fast
+        language: system
+        pass_filenames: false
+        always_run: true
