@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use vivuko_diag::Diagnostic;
 
 use crate::tool::{self, Step};
-use crate::{ast_grep, config_comment, output, tools, unsafety};
+use crate::{ast_grep, config_comment, diag_registry, output, tools, unsafety};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -145,6 +145,11 @@ fn collect(root: &Path, mode: Mode) -> Vec<Check> {
             code: "G1-CONFIG-COMMENT",
             label: "no comments in TOML / YAML / JSON",
             diagnostics: config_comment::scan(root),
+        },
+        Check {
+            code: "G1-DIAG-ENTRY",
+            label: "diag registry: entries and wording",
+            diagnostics: diag_registry::check(root),
         },
         from_step(root, &CLIPPY),
         Check {

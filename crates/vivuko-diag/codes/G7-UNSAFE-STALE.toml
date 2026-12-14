@@ -1,0 +1,9 @@
+code = "G7-UNSAFE-STALE"
+title = "Unsafe baseline out of date"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "supply-chain/unsafe.json lists a crate, version or count that no longer matches the dependency tree, after a count went down or a crate left the tree."
+fix = "run cargo xtask unsafe --update and commit the smaller baseline"
+verify = "cargo xtask unsafe"
+related = ["G7-UNSAFE-GROWTH"]

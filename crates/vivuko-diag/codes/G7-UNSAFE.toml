@@ -1,0 +1,20 @@
+code = "G7-UNSAFE"
+title = "Unsafe ratchet could not be checked"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo geiger could not start or printed output that is not its JSON, or supply-chain/unsafe.json or supply-chain/audits.toml could not be read or written."
+verify = "cargo xtask unsafe"
+related = ["G7-UNSAFE-GROWTH", "G7-UNSAFE-STALE"]
+
+[[cause]]
+id = "geiger-missing"
+title = "cargo geiger is not installed"
+confirm = "cargo geiger --version"
+fix = "cargo install --locked cargo-geiger at the version pinned in .vivuko/guard/tools.toml"
+
+[[cause]]
+id = "baseline-unreadable"
+title = "supply-chain/unsafe.json is missing or does not match schemas/unsafe.v1.json"
+confirm = "cargo xtask unsafe"
+fix = "restore supply-chain/unsafe.json from main"

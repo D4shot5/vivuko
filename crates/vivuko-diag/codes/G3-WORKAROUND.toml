@@ -1,0 +1,13 @@
+code = "G3-WORKAROUND"
+title = "Attribute that hides code from tools"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "#[rustfmt::skip], #[cfg(any())], #[cfg(FALSE)], #[cfg(all())] or #[cfg(not(test))] hides an item from the formatter, the compiler or the tests."
+fix = "format the code, delete the dead code, or fix the item so the tests can see it"
+verify = "cargo xtask guard --fast"
+related = ["G1-FMT"]
+
+[[forbidden_fix]]
+pattern = "gate the item behind a cfg feature that is never enabled"
+reason = "the same dead code under another name"

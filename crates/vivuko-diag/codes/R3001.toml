@@ -1,0 +1,34 @@
+code = "R3001"
+title = "Action forbidden"
+kind = "symptom"
+severity = "error"
+since = "0.0.0"
+summary = "A handler returned vivuko::forbidden(): the actor making the request lacks the permission the action requires."
+mechanism = "forbidden() is an Error value with status 403, never a panic; the boundary answers 403 and records the code, never the protected data."
+verify = "repeat the request as the intended actor: it answers 2xx, and as any other actor it still answers 403"
+
+[[cause]]
+id = "missing-grant"
+title = "The actor's role does not grant the permission"
+confirm = "list the actor's roles and the permission the action checks"
+fix = "grant the role through the app's own admin flow, only when the actor should have it"
+
+[[cause]]
+id = "wrong-actor"
+title = "The request carries another actor's session or token"
+confirm = "compare the session or token subject with the intended actor"
+fix = "send the intended actor's credentials from the caller"
+
+[[cause]]
+id = "policy-rule"
+title = "The policy rejects a case it should allow"
+confirm = "write a policy test with this actor and resource; it answers forbidden"
+fix = "fix the policy rule and keep the test"
+
+[[forbidden_fix]]
+pattern = "remove or bypass the permission check"
+reason = "opens the action to every actor"
+
+[[forbidden_fix]]
+pattern = "grant an admin role or a * scope so the request passes"
+reason = "widens access far past the one permission the action needs"

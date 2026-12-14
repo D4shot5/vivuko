@@ -1,0 +1,28 @@
+code = "R1401"
+title = "Resource not found"
+kind = "symptom"
+severity = "error"
+since = "0.0.0"
+summary = "A handler returned vivuko::not_found(): the request names a resource, such as a row id or a slug, that does not exist."
+mechanism = "not_found() is an Error value with status 404, never a panic; the boundary answers 404 and logs the code with the request id."
+verify = "repeat the request: it answers 200 with the expected resource"
+
+[[cause]]
+id = "row-gone"
+title = "The row was deleted or never created"
+confirm = "query the table for the id in the request"
+fix = "fix the link or the caller that still sends the old id"
+
+[[cause]]
+id = "id-from-wrong-source"
+title = "The id comes from another table or tenant"
+confirm = "compare the id in the request with the row the link was built from"
+fix = "build the link from the row's own id"
+
+[[forbidden_fix]]
+pattern = "return 200 with an empty or default value instead of not_found()"
+reason = "turns a missing row into silent wrong data"
+
+[[forbidden_fix]]
+pattern = "redirect every 404 to the home page"
+reason = "hides broken links from logs and agents"

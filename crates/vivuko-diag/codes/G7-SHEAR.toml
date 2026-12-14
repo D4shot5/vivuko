@@ -1,0 +1,12 @@
+code = "G7-SHEAR"
+title = "Unused dependency"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo shear found a dependency in a crate's Cargo.toml that no code in that crate uses."
+fix = "remove it from the crate's Cargo.toml, and from [workspace.dependencies] and DEPENDENCIES.md when no other crate uses it"
+verify = "cargo shear"
+
+[[forbidden_fix]]
+pattern = "a dummy use statement that keeps the dependency"
+reason = "keeps dead code and its supply-chain cost"

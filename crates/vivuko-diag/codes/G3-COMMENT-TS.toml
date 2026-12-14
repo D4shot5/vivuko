@@ -1,0 +1,13 @@
+code = "G3-COMMENT-TS"
+title = "Comment in TypeScript or JavaScript"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "A // or /* */ comment in a TS or JS file under js/, including @ts-ignore and biome-ignore directives."
+fix = "delete it; fix the type or lint error a directive hid, and carry the meaning in names, types and tests"
+verify = "cargo xtask guard --fast"
+related = ["G3-COMMENT"]
+
+[[forbidden_fix]]
+pattern = "replace @ts-ignore with an `as any` cast"
+reason = "silences the type checker the same way"

@@ -1,0 +1,13 @@
+code = "G7-VET"
+title = "Dependency without a cargo vet audit"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo vet found a crate version that no audit, imported audit or exemption covers at the criteria its users need: safe-to-deploy for shipped crates, safe-to-run for xtask."
+fix = "a human reviews the code and records it with cargo vet certify, or an audit from a trusted source is imported"
+verify = "cargo vet --locked"
+related = ["G7-DENY", "G7-UNSAFE-GROWTH"]
+
+[[forbidden_fix]]
+pattern = "add an exemption for the new crate or version"
+reason = "exemptions cover only the v0.0 tree; new code needs a real audit"

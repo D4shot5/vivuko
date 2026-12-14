@@ -1,0 +1,13 @@
+code = "G1-DIAG-MESSAGE"
+title = "Vague wording in a diag registry entry"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "A title, summary, mechanism, fix or forbidden_fix reason uses a stock phrase, or says failed without naming what failed, so it tells an agent nothing about the item or the observed value."
+fix = "name the item and the expected/found or observed value"
+verify = "cargo xtask guard --fast"
+related = ["G1-DIAG-ENTRY"]
+
+[[forbidden_fix]]
+pattern = "swap the stock phrase for a synonym the lint does not list"
+reason = "the lint lists phrases, not intent; wording that still names no item is rejected in review"

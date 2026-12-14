@@ -1,0 +1,13 @@
+code = "G8-DOCTEST"
+title = "Doc example does not compile or pass"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo test --doc --workspace reports a doc example that does not compile or whose assertion does not hold."
+fix = "fix the example or the item it documents; every public fn keeps a runnable example"
+verify = "cargo test --doc --workspace --locked"
+related = ["G1-DOC"]
+
+[[forbidden_fix]]
+pattern = "mark the example ignore or no_run"
+reason = "an example that never runs goes stale"

@@ -1,0 +1,13 @@
+code = "G1-CONFIG-COMMENT"
+title = "Comment in a TOML, YAML or JSON file"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "A config file holds a # comment (TOML, YAML) or a // or /* */ comment (JSON); the zero-comment rule covers config files too."
+fix = "delete the comment; move its meaning into a schema field such as reason, an ADR or the commit message"
+verify = "cargo xtask guard --fast"
+related = ["G3-COMMENT"]
+
+[[forbidden_fix]]
+pattern = "turn the comment into a key nobody reads, such as _comment"
+reason = "a key no tool reads is a comment under another name; use a schema field a tool reads"
