@@ -1,0 +1,13 @@
+[tools]
+rustfmt = { source = "toolchain" }
+clippy = { source = "toolchain" }
+ast-grep = { source = "crates-io", version = "0.51.4" }
+cargo-deny = { source = "crates-io", version = "0.22.0" }
+cargo-geiger = { source = "crates-io", version = "0.14.0" }
+cargo-nextest = { source = "crates-io", version = "0.9.152" }
+cargo-shear = { source = "crates-io", version = "1.14.1" }
+cargo-vet = { source = "crates-io", version = "0.10.5" }
+typos = { source = "crates-io", version = "1.53.0", crate = "typos-cli" }
+
+[toolchains]
+ci-nightly = "nightly-2026-12-13"

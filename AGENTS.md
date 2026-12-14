@@ -14,7 +14,7 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 |---|---|---|
 | `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`) | doctests |
 | `crates/vivuko-diag` | `vivuko.diag/1` diagnostics: `Diagnostic`, `Span`, `Report` | unit tests in `src/lib.rs`, doctests |
-| `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]` | unit tests next to each module |
+| `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools` | unit tests next to each module |
 
 Layer rule: `vivuko-diag` depends on nothing in the workspace; every other crate may depend on it
 ([§4.1](docs/plan/02-architecture.md#41-layer-stack-who-may-call-whom)).
@@ -26,6 +26,7 @@ cargo xtask guard --fast          # fmt, typos, config comments, clippy strict, 
 cargo nextest run -p <crate>      # tests for one crate
 cargo xtask guard --full          # what CI runs: adds rule fixtures, rustdoc, cargo deny, cargo vet, cargo shear, unsafe ratchet, all tests, doctests
 cargo xtask unsafe [--update]     # unsafe uses per dependency vs supply-chain/unsafe.json
+cargo xtask tools                 # installed guard tools vs .vivuko/guard/tools.toml
 ```
 
 Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json](schemas/diag.v1.json)).
@@ -43,6 +44,9 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
 - **Every new dependency or version bump passes `cargo vet`**: an audit (`cargo vet certify`) or an imported one. Exemptions only cover the v0.0 tree.
 - **Unsafe in dependencies only shrinks** (`supply-chain/unsafe.json`, Q27). A count may grow only in a PR that admits or bumps that crate
   with a `cargo vet certify <crate> <version> --criteria unsafe-reviewed` audit; then run `cargo xtask unsafe --update`.
+- **Tool versions are data** in `.vivuko/guard/tools.toml` (`schemas/tools.v1.json`): CI installs exactly those versions, and
+  `guard --full` fails (`G0-TOOL-PIN`) when yours differ. Bump a tool by editing its pin in a PR. The CI-only nightly
+  (`ci-nightly`, for Miri now; cargo-public-api, cargo-fuzz later) is pinned there too and bumped monthly.
 - **Exceptions** live in `.vivuko/guard/exceptions.toml` (EXC-0001: `xtask` writes the unsafe baseline).
 
 ## Protected paths (human review, CODEOWNERS)
