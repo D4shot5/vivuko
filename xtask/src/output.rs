@@ -1,22 +1,35 @@
 use std::io::{self, Write};
+use std::process::ExitCode;
 
 use vivuko_diag::{Diagnostic, Report, Severity};
 
-use crate::guard::{Check, Mode};
+use crate::guard::{Check, Format};
 
-pub(crate) fn json(report: &Report) -> io::Result<()> {
+pub(crate) fn finish(title: &str, checks: &[Check], format: Format) -> ExitCode {
+    let mut report = Report::new();
+    for check in checks {
+        report.extend(check.diagnostics.iter().cloned());
+    }
+    let written = match format {
+        Format::Human => human(title, checks, &report),
+        Format::Json => json(&report),
+    };
+    match (written, report.has_errors()) {
+        (Err(_), _) => ExitCode::from(3),
+        (Ok(()), true) => ExitCode::FAILURE,
+        (Ok(()), false) => ExitCode::SUCCESS,
+    }
+}
+
+fn json(report: &Report) -> io::Result<()> {
     let text = report.to_json().map_err(io::Error::other)?;
     let mut stdout = io::stdout().lock();
     writeln!(stdout, "{text}")
 }
 
-pub(crate) fn human(mode: Mode, checks: &[Check], report: &Report) -> io::Result<()> {
+fn human(title: &str, checks: &[Check], report: &Report) -> io::Result<()> {
     let mut stdout = io::stdout().lock();
-    let title = match mode {
-        Mode::Fast => "--fast",
-        Mode::Full => "--full",
-    };
-    writeln!(stdout, "cargo xtask guard {title}")?;
+    writeln!(stdout, "{title}")?;
     for check in checks {
         let status = if check.diagnostics.iter().any(Diagnostic::is_error) {
             "FAIL"

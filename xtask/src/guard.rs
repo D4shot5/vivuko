@@ -1,10 +1,10 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use vivuko_diag::{Diagnostic, Report};
+use vivuko_diag::Diagnostic;
 
 use crate::tool::{self, Step};
-use crate::{ast_grep, config_comment, output};
+use crate::{ast_grep, config_comment, output, unsafety};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -119,21 +119,22 @@ const DOCTEST: Step = Step {
     install: "rustup component add rust-std",
 };
 
+const VET: Step = Step {
+    code: "G7-VET",
+    label: "cargo vet: every dependency audited, imported or exempted",
+    program: "cargo",
+    args: &["vet", "--locked"],
+    env: &[],
+    fix: "audit the new version (cargo vet certify) or import an audit; exemptions only cover the v0.0 tree",
+    install: "cargo install --locked cargo-vet",
+};
+
 pub(crate) fn run(root: &Path, mode: Mode, format: Format) -> ExitCode {
-    let checks = collect(root, mode);
-    let mut report = Report::new();
-    for check in &checks {
-        report.extend(check.diagnostics.iter().cloned());
-    }
-    let written = match format {
-        Format::Human => output::human(mode, &checks, &report),
-        Format::Json => output::json(&report),
+    let title = match mode {
+        Mode::Fast => "cargo xtask guard --fast",
+        Mode::Full => "cargo xtask guard --full",
     };
-    match (written, report.has_errors()) {
-        (Err(_), _) => ExitCode::from(3),
-        (Ok(()), true) => ExitCode::FAILURE,
-        (Ok(()), false) => ExitCode::SUCCESS,
-    }
+    output::finish(title, &collect(root, mode), format)
 }
 
 fn collect(root: &Path, mode: Mode) -> Vec<Check> {
@@ -158,7 +159,15 @@ fn collect(root: &Path, mode: Mode) -> Vec<Check> {
             label: "ast-grep rule fixtures",
             diagnostics: ast_grep::rule_tests(root),
         });
-        for step in [&DOC, &DENY, &SHEAR, &NEXTEST, &DOCTEST] {
+        for step in [&DOC, &DENY, &VET, &SHEAR] {
+            checks.push(from_step(root, step));
+        }
+        checks.push(Check {
+            code: "G7-UNSAFE",
+            label: "unsafe in dependencies vs supply-chain/unsafe.json (Q27)",
+            diagnostics: unsafety::check(root),
+        });
+        for step in [&NEXTEST, &DOCTEST] {
             checks.push(from_step(root, step));
         }
     }

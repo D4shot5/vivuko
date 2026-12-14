@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/unsafe.v1.json",
+  "title": "vivuko.unsafe/1",
+  "description": "Unsafe uses per dependency, counted by cargo geiger from one root crate on one target. Written by cargo xtask unsafe --update; a count may grow only with a cargo vet unsafe-reviewed audit for that version (Q27).",
+  "type": "object",
+  "required": ["schema", "root", "target", "crates"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "vivuko.unsafe/1" },
+    "root": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 },
+    "crates": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["version", "used_unsafe", "forbids_unsafe"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "used_unsafe": { "type": "integer", "minimum": 0 },
+        "forbids_unsafe": { "type": "boolean" }
+      }
+    }
+  }
+}

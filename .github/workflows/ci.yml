@@ -31,7 +31,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02
         with:
-          tool: cargo-nextest@0.9.152,cargo-deny@0.22.0,cargo-shear@1.14.1,typos@1.53.0,ast-grep@0.51.4
+          tool: cargo-nextest@0.9.152,cargo-deny@0.22.0,cargo-vet@0.10.5,cargo-geiger@0.14.0,cargo-shear@1.14.1,typos@1.53.0,ast-grep@0.51.4
       - run: cargo xtask guard --full
 
   test:

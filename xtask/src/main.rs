@@ -5,6 +5,7 @@ mod config_comment;
 mod guard;
 mod output;
 mod tool;
+mod unsafety;
 
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -12,25 +13,41 @@ use std::process::ExitCode;
 
 use guard::{Format, Mode};
 
-const USAGE: &str = "usage: cargo xtask guard [--fast | --full] [--json]";
+const USAGE: &str = "usage: cargo xtask guard [--fast | --full] [--json]
+       cargo xtask unsafe [--update] [--json]";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Command {
+    Guard(Mode, Format),
+    Unsafe(unsafety::Action, Format),
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let Some((mode, format)) = parse(&args) else {
+    let Some(command) = parse(&args) else {
         let mut stderr = io::stderr().lock();
         if writeln!(stderr, "{USAGE}").is_err() {
             return ExitCode::from(3);
         }
         return ExitCode::from(2);
     };
-    guard::run(&workspace_root(), mode, format)
+    let root = workspace_root();
+    match command {
+        Command::Guard(mode, format) => guard::run(&root, mode, format),
+        Command::Unsafe(action, format) => unsafety::run(&root, action, format),
+    }
 }
 
-fn parse(args: &[String]) -> Option<(Mode, Format)> {
+fn parse(args: &[String]) -> Option<Command> {
     let (command, flags) = args.split_first()?;
-    if command != "guard" {
-        return None;
+    match command.as_str() {
+        "guard" => parse_guard(flags),
+        "unsafe" => parse_unsafe(flags),
+        _ => None,
     }
+}
+
+fn parse_guard(flags: &[String]) -> Option<Command> {
     let mut mode = Mode::Fast;
     let mut format = Format::Human;
     for flag in flags {
@@ -41,7 +58,20 @@ fn parse(args: &[String]) -> Option<(Mode, Format)> {
             _ => return None,
         }
     }
-    Some((mode, format))
+    Some(Command::Guard(mode, format))
+}
+
+fn parse_unsafe(flags: &[String]) -> Option<Command> {
+    let mut action = unsafety::Action::Check;
+    let mut format = Format::Human;
+    for flag in flags {
+        match flag.as_str() {
+            "--update" => action = unsafety::Action::Update,
+            "--json" => format = Format::Json,
+            _ => return None,
+        }
+    }
+    Some(Command::Unsafe(action, format))
 }
 
 fn workspace_root() -> PathBuf {
@@ -53,7 +83,7 @@ fn workspace_root() -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::{Format, Mode, parse};
+    use super::{Command, Format, Mode, parse, unsafety::Action};
 
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|arg| (*arg).to_owned()).collect()
@@ -61,14 +91,29 @@ mod tests {
 
     #[test]
     fn guard_defaults_to_fast_human_output() {
-        assert_eq!(parse(&args(&["guard"])), Some((Mode::Fast, Format::Human)));
+        assert_eq!(
+            parse(&args(&["guard"])),
+            Some(Command::Guard(Mode::Fast, Format::Human))
+        );
     }
 
     #[test]
     fn guard_accepts_full_and_json_in_any_order() {
         assert_eq!(
             parse(&args(&["guard", "--json", "--full"])),
-            Some((Mode::Full, Format::Json))
+            Some(Command::Guard(Mode::Full, Format::Json))
+        );
+    }
+
+    #[test]
+    fn unsafe_defaults_to_check_and_accepts_update() {
+        assert_eq!(
+            parse(&args(&["unsafe"])),
+            Some(Command::Unsafe(Action::Check, Format::Human))
+        );
+        assert_eq!(
+            parse(&args(&["unsafe", "--update", "--json"])),
+            Some(Command::Unsafe(Action::Update, Format::Json))
         );
     }
 
@@ -77,5 +122,6 @@ mod tests {
         assert_eq!(parse(&args(&[])), None);
         assert_eq!(parse(&args(&["build"])), None);
         assert_eq!(parse(&args(&["guard", "--quick"])), None);
+        assert_eq!(parse(&args(&["unsafe", "--full"])), None);
     }
 }

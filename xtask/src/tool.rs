@@ -18,6 +18,7 @@ pub(crate) struct Step {
 
 pub(crate) struct Output {
     pub(crate) success: bool,
+    pub(crate) stdout: String,
     pub(crate) text: String,
 }
 
@@ -35,10 +36,12 @@ pub(crate) fn run(root: &Path, program: &str, args: &[&str], env: &[(&str, &str)
     }
     match command.output() {
         Ok(output) => {
-            let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
+            let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+            let mut text = stdout.clone();
             text.push_str(&String::from_utf8_lossy(&output.stderr));
             Run::Done(Output {
                 success: output.status.success(),
+                stdout,
                 text,
             })
         }

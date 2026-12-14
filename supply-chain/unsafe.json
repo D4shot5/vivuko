@@ -1,0 +1,72 @@
+{
+  "schema": "vivuko.unsafe/1",
+  "root": "crates/vivuko",
+  "target": "x86_64-unknown-linux-gnu",
+  "crates": {
+    "itoa": {
+      "version": "1.0.19",
+      "used_unsafe": 149,
+      "forbids_unsafe": false
+    },
+    "memchr": {
+      "version": "2.8.4",
+      "used_unsafe": 2138,
+      "forbids_unsafe": false
+    },
+    "proc-macro2": {
+      "version": "1.0.107",
+      "used_unsafe": 17,
+      "forbids_unsafe": false
+    },
+    "quote": {
+      "version": "1.0.47",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "serde": {
+      "version": "1.0.230",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "serde_core": {
+      "version": "1.0.230",
+      "used_unsafe": 5,
+      "forbids_unsafe": false
+    },
+    "serde_derive": {
+      "version": "1.0.230",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "serde_json": {
+      "version": "1.0.157",
+      "used_unsafe": 75,
+      "forbids_unsafe": false
+    },
+    "syn": {
+      "version": "3.0.10",
+      "used_unsafe": 93,
+      "forbids_unsafe": false
+    },
+    "unicode-ident": {
+      "version": "1.0.27",
+      "used_unsafe": 4,
+      "forbids_unsafe": false
+    },
+    "vivuko": {
+      "version": "0.0.0",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "vivuko-diag": {
+      "version": "0.0.0",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "zmij": {
+      "version": "1.0.23",
+      "used_unsafe": 629,
+      "forbids_unsafe": false
+    }
+  }
+}

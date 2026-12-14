@@ -1,0 +1,9 @@
+
+# cargo-vet audits file
+
+[criteria.unsafe-reviewed]
+description = """
+Every unsafe block, unsafe fn, unsafe impl and FFI call in this version was read by the auditor, who checked that each one upholds the invariants Rust requires (no undefined behavior for any input that safe callers can construct) and that the crate compiles no C, C++ or assembly beyond what its cargo-deny [bans.build] allowlist entry declares. Required for dependencies that run unsafe code in the request path of a vivuko app (vivuko plan, Q27).
+"""
+
+[audits]
