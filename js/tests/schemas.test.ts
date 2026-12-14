@@ -10,6 +10,7 @@ const idBase = "https://github.com/D4shot5/vivuko/schemas/";
 
 const repoFiles: Record<string, string[]> = {
   "exceptions.v1": [".vivuko/guard/exceptions.toml"],
+  "rules.v1": [".vivuko/guard/rules.toml"],
   "tools.v1": [".vivuko/guard/tools.toml"],
   "unsafe.v1": ["supply-chain/unsafe.json"],
 };

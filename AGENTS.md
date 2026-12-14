@@ -24,7 +24,7 @@ Layer rule: `vivuko-diag` depends on nothing in the workspace; every other crate
 ## Fast loop
 
 ```sh
-cargo xtask guard --fast          # fmt, typos, config comments, diag registry, clippy strict, ast-grep rules
+cargo xtask guard --fast          # fmt, typos, config comments, diag registry, rules.toml, clippy strict, ast-grep rules
 cargo nextest run -p <crate>      # tests for one crate
 cargo xtask guard --full          # what CI runs: adds rule fixtures, rustdoc, cargo deny, cargo vet, cargo shear, unsafe ratchet, all tests, doctests
 cargo xtask unsafe [--update]     # unsafe uses per dependency vs supply-chain/unsafe.json
@@ -50,6 +50,9 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
 - **Tool versions are data** in `.vivuko/guard/tools.toml` (`schemas/tools.v1.json`): CI installs exactly those versions, and
   `guard --full` fails (`G0-TOOL-PIN`) when yours differ. Bump a tool by editing its pin in a PR. The CI-only nightly
   (`ci-nightly`, for Miri now; cargo-public-api, cargo-fuzz later) is pinned there too and bumped monthly.
+- **Every guard rule is data** in `.vivuko/guard/rules.toml` (`schemas/rules.v1.json`, [§23](docs/plan/10-stability-and-evergreen.md#1-rule-lifecycle)):
+  each ast-grep rule needs an entry whose state matches its severity (`enforced` = `error`, `shadow` / `proposed` = `warning`),
+  and an enforced rule names its evidence. A new rule starts in `shadow`; findings of shadow rules never block (`G1-RULE-ENTRY`).
 - **Exceptions** live in `.vivuko/guard/exceptions.toml` (EXC-0001: `xtask` writes the unsafe baseline).
 
 ## Protected paths (human review, CODEOWNERS)

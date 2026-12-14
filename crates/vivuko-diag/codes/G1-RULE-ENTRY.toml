@@ -1,0 +1,18 @@
+code = "G1-RULE-ENTRY"
+title = "Guard rule out of step with rules.toml"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "An entry in .vivuko/guard/rules.toml breaks the vivuko.rules/1 format, names a code with no registry entry, is enforced without evidence or with a missing evidence path, or disagrees with its ast-grep rule file (a rule file with no entry, a severity that does not match the state, a retired rule that still runs); or enforced rules exceed the budget: 70 core rules in G3 to G8, 15 per extension pack."
+mechanism = "guard --fast parses rules.toml with unknown fields denied, reads the id and severity of every .vivuko/guard/rules/*.yml, and compares both with the code registry; after every guard run, diagnostics from shadow and proposed rules are downgraded to warnings."
+fix = "fix the entry or the rule file the message names; a new rule starts in shadow with a warning severity"
+verify = "cargo xtask guard --fast"
+related = ["G1-DIAG-ENTRY"]
+
+[[forbidden_fix]]
+pattern = "set state = \"retired\" or \"shadow\" on a rule so a change passes"
+reason = "a state change is a guard change and goes through vivuko guard propose and human review (G9-LOOSEN)"
+
+[[forbidden_fix]]
+pattern = "point evidence at any file that exists"
+reason = "evidence names the report, test or PR that shows the rule catching real code"

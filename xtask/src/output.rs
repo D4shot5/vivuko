@@ -6,8 +6,19 @@ use vivuko_diag::{Diagnostic, Report, Severity};
 
 use crate::diag_registry;
 use crate::guard::{Check, Format};
+use crate::rules;
 
 pub(crate) fn finish(root: &Path, title: &str, checks: &[Check], format: Format) -> ExitCode {
+    let states = rules::states(root);
+    let checks: Vec<Check> = checks
+        .iter()
+        .map(|check| Check {
+            code: check.code,
+            label: check.label,
+            diagnostics: rules::apply(&states, check.diagnostics.clone()),
+        })
+        .collect();
+    let checks = checks.as_slice();
     let mut report = Report::new();
     let found = checks
         .iter()
