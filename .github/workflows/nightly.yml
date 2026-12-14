@@ -1,0 +1,38 @@
+name: nightly
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .vivuko/guard/tools.toml
+      - .github/workflows/nightly.yml
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  miri:
+    name: miri (pinned nightly, IO-free crates)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - id: pins
+        shell: bash
+        run: |
+          value="$(cargo xtask tools --nightly)"
+          echo "nightly=$value" >> "$GITHUB_OUTPUT"
+      - run: rustup toolchain install "$NIGHTLY" --profile minimal --component miri,rust-src
+        env:
+          NIGHTLY: ${{ steps.pins.outputs.nightly }}
+      - run: cargo "+$NIGHTLY" miri test -p vivuko-diag --locked
+        env:
+          NIGHTLY: ${{ steps.pins.outputs.nightly }}

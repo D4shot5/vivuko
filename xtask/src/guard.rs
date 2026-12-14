@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use vivuko_diag::Diagnostic;
 
 use crate::tool::{self, Step};
-use crate::{ast_grep, config_comment, output, unsafety};
+use crate::{ast_grep, config_comment, output, tools, unsafety};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -154,6 +154,14 @@ fn collect(root: &Path, mode: Mode) -> Vec<Check> {
         },
     ];
     if mode == Mode::Full {
+        checks.insert(
+            0,
+            Check {
+                code: "G0-TOOL-PIN",
+                label: "installed tools match .vivuko/guard/tools.toml",
+                diagnostics: tools::check(root),
+            },
+        );
         checks.push(Check {
             code: "G3-RULE-TEST",
             label: "ast-grep rule fixtures",

@@ -16,10 +16,19 @@ cargo xtask guard --fast          # local checks, < 15 s
 cargo xtask guard --full          # what CI runs
 ```
 
-Guard tools for v0.0:
+Guard tools for v0.0, at the versions pinned in [`.vivuko/guard/tools.toml`](.vivuko/guard/tools.toml):
 
 ```sh
-cargo install --locked cargo-nextest cargo-deny cargo-vet cargo-geiger cargo-shear typos-cli ast-grep
+cargo install --locked cargo-nextest@0.9.152 cargo-deny@0.22.0 cargo-vet@0.10.5 cargo-geiger@0.14.0 \
+  cargo-shear@1.14.1 typos-cli@1.53.0 ast-grep@0.51.4
+cargo xtask tools                 # checks what you have against the pins
+```
+
+The CI-only nightly (Miri) is pinned there as well; to run it by hand:
+
+```sh
+rustup toolchain install "$(cargo xtask tools --nightly)" --profile minimal --component miri,rust-src
+cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag
 ```
 
 ## Layout

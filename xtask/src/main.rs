@@ -5,6 +5,7 @@ mod config_comment;
 mod guard;
 mod output;
 mod tool;
+mod tools;
 mod unsafety;
 
 use std::io::{self, Write};
@@ -14,12 +15,14 @@ use std::process::ExitCode;
 use guard::{Format, Mode};
 
 const USAGE: &str = "usage: cargo xtask guard [--fast | --full] [--json]
-       cargo xtask unsafe [--update] [--json]";
+       cargo xtask unsafe [--update] [--json]
+       cargo xtask tools [--json | --install-spec [TOOL...] | --nightly]";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum Command {
     Guard(Mode, Format),
     Unsafe(unsafety::Action, Format),
+    Tools(tools::Action),
 }
 
 fn main() -> ExitCode {
@@ -35,6 +38,7 @@ fn main() -> ExitCode {
     match command {
         Command::Guard(mode, format) => guard::run(&root, mode, format),
         Command::Unsafe(action, format) => unsafety::run(&root, action, format),
+        Command::Tools(action) => tools::run(&root, action),
     }
 }
 
@@ -43,6 +47,7 @@ fn parse(args: &[String]) -> Option<Command> {
     match command.as_str() {
         "guard" => parse_guard(flags),
         "unsafe" => parse_unsafe(flags),
+        "tools" => parse_tools(flags).map(Command::Tools),
         _ => None,
     }
 }
@@ -74,6 +79,20 @@ fn parse_unsafe(flags: &[String]) -> Option<Command> {
     Some(Command::Unsafe(action, format))
 }
 
+fn parse_tools(flags: &[String]) -> Option<tools::Action> {
+    match flags.split_first() {
+        None => Some(tools::Action::Check(Format::Human)),
+        Some((flag, rest)) => match (flag.as_str(), rest.is_empty()) {
+            ("--json", true) => Some(tools::Action::Check(Format::Json)),
+            ("--nightly", true) => Some(tools::Action::Nightly),
+            ("--install-spec", _) if rest.iter().all(|name| !name.starts_with('-')) => {
+                Some(tools::Action::InstallSpec(rest.to_vec()))
+            }
+            _ => None,
+        },
+    }
+}
+
 fn workspace_root() -> PathBuf {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     manifest_dir
@@ -83,7 +102,7 @@ fn workspace_root() -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::{Command, Format, Mode, parse, unsafety::Action};
+    use super::{Command, Format, Mode, parse, tools, unsafety::Action};
 
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|arg| (*arg).to_owned()).collect()
@@ -115,6 +134,26 @@ mod tests {
             parse(&args(&["unsafe", "--update", "--json"])),
             Some(Command::Unsafe(Action::Update, Format::Json))
         );
+    }
+
+    #[test]
+    fn tools_parses_check_install_spec_and_nightly() {
+        assert_eq!(
+            parse(&args(&["tools"])),
+            Some(Command::Tools(tools::Action::Check(Format::Human)))
+        );
+        assert_eq!(
+            parse(&args(&["tools", "--install-spec", "cargo-nextest"])),
+            Some(Command::Tools(tools::Action::InstallSpec(vec![
+                "cargo-nextest".to_owned()
+            ])))
+        );
+        assert_eq!(
+            parse(&args(&["tools", "--nightly"])),
+            Some(Command::Tools(tools::Action::Nightly))
+        );
+        assert_eq!(parse(&args(&["tools", "--nightly", "x"])), None);
+        assert_eq!(parse(&args(&["tools", "--install-spec", "--json"])), None);
     }
 
     #[test]
