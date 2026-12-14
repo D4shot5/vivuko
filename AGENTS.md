@@ -15,6 +15,7 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 | `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`) | doctests |
 | `crates/vivuko-diag` | `vivuko.diag/1` diagnostics: `Diagnostic`, `Span`, `Report` | unit tests in `src/lib.rs`, doctests |
 | `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools` | unit tests next to each module |
+| `js/` | the only framework JS: a Bun 1.4.5 workspace (`runtime-js/`, `tests/`); TypeScript 7, biome, happy-dom | `bun test` (90% lines and functions), CI job `js` |
 
 Layer rule: `vivuko-diag` depends on nothing in the workspace; every other crate may depend on it
 ([§4.1](docs/plan/02-architecture.md#41-layer-stack-who-may-call-whom)).
@@ -27,6 +28,7 @@ cargo nextest run -p <crate>      # tests for one crate
 cargo xtask guard --full          # what CI runs: adds rule fixtures, rustdoc, cargo deny, cargo vet, cargo shear, unsafe ratchet, all tests, doctests
 cargo xtask unsafe [--update]     # unsafe uses per dependency vs supply-chain/unsafe.json
 cargo xtask tools                 # installed guard tools vs .vivuko/guard/tools.toml
+cd js && bun install --frozen-lockfile && bun run lint && bun run typecheck && bun test
 ```
 
 Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json](schemas/diag.v1.json)).
