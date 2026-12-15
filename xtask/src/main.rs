@@ -6,6 +6,7 @@ mod diag_registry;
 mod guard;
 mod output;
 mod rules;
+mod skills;
 mod tool;
 mod tools;
 mod unsafety;
