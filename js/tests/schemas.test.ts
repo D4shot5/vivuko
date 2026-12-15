@@ -8,7 +8,12 @@ const schemaDir = join(root, "schemas");
 const fixtureDir = join(schemaDir, "fixtures");
 const idBase = "https://github.com/D4shot5/vivuko/schemas/";
 
+const bugFiles = readdirSync(join(root, "bugs"))
+  .filter((name) => name.endsWith(".toml"))
+  .map((name) => `bugs/${name}`);
+
 const repoFiles: Record<string, string[]> = {
+  "bug.v1": bugFiles,
   "exceptions.v1": [".vivuko/guard/exceptions.toml"],
   "rules.v1": [".vivuko/guard/rules.toml"],
   "tools.v1": [".vivuko/guard/tools.toml"],

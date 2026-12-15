@@ -15,7 +15,9 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 | `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`, `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()`) | unit tests, doctests |
 | `crates/vivuko-diag` | `vivuko.diag/1` diagnostics in the §15 shape (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`; `kind` and `title` filled from the registry by `Entry::describe`), `Error` + `Status`, the code registry format (`Entry`, `Family`) and its wording lint | unit tests next to each module, doctests |
 | `crates/vivuko-diag/codes/` | the code registry: one `<code>.toml` per code; every code the repo emits needs one (`G1-DIAG-ENTRY`, `G1-DIAG-MESSAGE`) | `xtask` `diag_registry` tests |
-| `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools` | unit tests next to each module |
+| `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools`, `cargo xtask bug new` | unit tests next to each module |
+| `bugs/` | escape analysis: one `BUG-NNNN.toml` per bug that reached `main` (`vivuko.bug/1`, `G1-BUG-ENTRY`) | `xtask` `bugs` tests |
+| `rfcs/decisions/` | ADRs, `NNNN-<slug>.md` from `TEMPLATE.md`, each with `review_by` and `revisit_when` (`G1-ADR-ENTRY`) | `xtask` `adr` tests |
 | `js/` | the only framework JS: a Bun 1.4.5 workspace (`runtime-js/`, `tests/`); TypeScript 7, biome, happy-dom | `bun test` (90% lines and functions), CI job `js` |
 
 Layer rule: `vivuko-diag` depends on nothing in the workspace; every other crate may depend on it
@@ -65,7 +67,7 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
 - **Every guard rule is data** in `.vivuko/guard/rules.toml` (`schemas/rules.v1.json`, [§23](docs/plan/10-stability-and-evergreen.md#1-rule-lifecycle)):
   each ast-grep rule needs an entry whose state matches its severity (`enforced` = `error`, `shadow` / `proposed` = `warning`),
   and an enforced rule names its evidence. A new rule starts in `shadow`; findings of shadow rules never block (`G1-RULE-ENTRY`).
-- **Exceptions** live in `.vivuko/guard/exceptions.toml` (EXC-0001: `xtask` writes the unsafe baseline).
+- **Exceptions** live in `.vivuko/guard/exceptions.toml` (EXC-0001: `xtask` writes the unsafe baseline; EXC-0002: `cargo xtask bug new` writes a bug record).
 
 ## Protected paths (human review, CODEOWNERS)
 
@@ -77,5 +79,7 @@ Don't loosen a lint, a threshold or a rule to make a change pass.
 
 1. Read the diagnostic code and its `fix`.
 2. Fix the cause in the code. Never silence the check.
-3. A bug fix lands with a test that fails before the fix and passes after it.
+3. A bug fix lands with a test that fails before the fix and passes after it. A bug that reached `main` also gets
+   `cargo xtask bug new "<title>" --found-by … --class … --layer …` (see `bugs/README.md`); the fix fills `fixed_by`
+   with the check it adds at that layer, and the commit carries `Fixes-Bug: BUG-NNNN`.
 4. Rerun `cargo xtask guard --fast`, then open the PR. Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore:` …).

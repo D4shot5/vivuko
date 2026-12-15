@@ -192,7 +192,7 @@ fn references(
     problems
 }
 
-fn frontmatter_end(lines: &[&str]) -> Option<usize> {
+pub(crate) fn frontmatter_end(lines: &[&str]) -> Option<usize> {
     if lines.first().is_some_and(|line| *line == "---") {
         lines
             .iter()
