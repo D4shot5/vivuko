@@ -1,0 +1,14 @@
+code = "G1-BUG-ENTRY"
+title = "Bug record breaks vivuko.bug/1"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "A bugs/*.toml does not parse as vivuko.bug/1, its file name differs from its id, two files share an id, or a field holds a value outside the format: found_by, found_in, class, should_have_caught, or a fixed_by path that is outside the repo or does not exist."
+mechanism = "guard --fast parses every bugs/*.toml with unknown fields denied and checks each field against schemas/bug.v1.json; cargo xtask bug new runs the same checks before it writes a file."
+fix = "fix the field the message names; create new records with cargo xtask bug new"
+verify = "cargo xtask guard --fast"
+related = ["G1-ADR-ENTRY"]
+
+[[forbidden_fix]]
+pattern = "set should_have_caught = \"review\" because no test was written"
+reason = "review is only for bugs no automated layer could catch; the record exists to add a check at the layer that missed it"

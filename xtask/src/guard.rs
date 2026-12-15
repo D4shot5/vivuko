@@ -4,7 +4,9 @@ use std::process::ExitCode;
 use vivuko_diag::Diagnostic;
 
 use crate::tool::{self, Step};
-use crate::{ast_grep, config_comment, diag_registry, output, rules, skills, tools, unsafety};
+use crate::{
+    adr, ast_grep, bugs, config_comment, diag_registry, output, rules, skills, tools, unsafety,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -160,6 +162,16 @@ fn collect(root: &Path, mode: Mode) -> Vec<Check> {
             code: "G1-SKILL-LINT",
             label: "dev-skills: frontmatter, codes, paths",
             diagnostics: skills::check(root),
+        },
+        Check {
+            code: "G1-BUG-ENTRY",
+            label: "bugs/*.toml (vivuko.bug/1)",
+            diagnostics: bugs::check(root),
+        },
+        Check {
+            code: "G1-ADR-ENTRY",
+            label: "rfcs/decisions ADR format",
+            diagnostics: adr::check(root),
         },
         from_step(root, &CLIPPY),
         Check {

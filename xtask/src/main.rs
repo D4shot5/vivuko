@@ -1,6 +1,8 @@
 //! `cargo xtask`: repository tasks that run before the `vivuko` CLI exists.
 
+mod adr;
 mod ast_grep;
+mod bugs;
 mod config_comment;
 mod diag_registry;
 mod guard;
@@ -19,13 +21,16 @@ use guard::{Format, Mode};
 
 const USAGE: &str = "usage: cargo xtask guard [--fast | --full] [--json]
        cargo xtask unsafe [--update] [--json]
-       cargo xtask tools [--json | --install-spec [TOOL...] | --nightly]";
+       cargo xtask tools [--json | --install-spec [TOOL...] | --nightly]
+       cargo xtask bug new \"<title>\" --found-by <dogfood|user|audit|eval> --class <kebab-case>
+                           --layer <types|lint|unit|property|scenario|e2e|review> [--found-in X.Y.Z]";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Command {
     Guard(Mode, Format),
     Unsafe(unsafety::Action, Format),
     Tools(tools::Action),
+    BugNew(bugs::NewBug),
 }
 
 fn main() -> ExitCode {
@@ -42,6 +47,7 @@ fn main() -> ExitCode {
         Command::Guard(mode, format) => guard::run(&root, mode, format),
         Command::Unsafe(action, format) => unsafety::run(&root, action, format),
         Command::Tools(action) => tools::run(&root, action),
+        Command::BugNew(request) => bugs::new(&root, &request),
     }
 }
 
@@ -51,6 +57,7 @@ fn parse(args: &[String]) -> Option<Command> {
         "guard" => parse_guard(flags),
         "unsafe" => parse_unsafe(flags),
         "tools" => parse_tools(flags).map(Command::Tools),
+        "bug" => parse_bug(flags).map(Command::BugNew),
         _ => None,
     }
 }
@@ -96,6 +103,39 @@ fn parse_tools(flags: &[String]) -> Option<tools::Action> {
     }
 }
 
+fn parse_bug(args: &[String]) -> Option<bugs::NewBug> {
+    let (action, rest) = args.split_first()?;
+    let (title, mut flags) = rest.split_first()?;
+    if action != "new" || title.starts_with('-') {
+        return None;
+    }
+    let mut found_by = None;
+    let mut class = None;
+    let mut layer = None;
+    let mut found_in = None;
+    while let Some((flag, tail)) = flags.split_first() {
+        let (value, tail) = tail.split_first()?;
+        let slot = match flag.as_str() {
+            "--found-by" => &mut found_by,
+            "--class" => &mut class,
+            "--layer" => &mut layer,
+            "--found-in" => &mut found_in,
+            _ => return None,
+        };
+        if slot.replace(value.clone()).is_some() {
+            return None;
+        }
+        flags = tail;
+    }
+    Some(bugs::NewBug {
+        title: title.clone(),
+        found_by: found_by?,
+        class: class?,
+        layer: layer?,
+        found_in,
+    })
+}
+
 fn workspace_root() -> PathBuf {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     manifest_dir
@@ -105,10 +145,54 @@ fn workspace_root() -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::{Command, Format, Mode, parse, tools, unsafety::Action};
+    use super::{Command, Format, Mode, bugs::NewBug, parse, tools, unsafety::Action};
 
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|arg| (*arg).to_owned()).collect()
+    }
+
+    #[test]
+    fn bug_new_takes_a_title_and_flags_in_any_order() {
+        assert_eq!(
+            parse(&args(&[
+                "bug",
+                "new",
+                "double submit",
+                "--layer",
+                "scenario",
+                "--class",
+                "idempotency",
+                "--found-by",
+                "dogfood",
+            ])),
+            Some(Command::BugNew(NewBug {
+                title: "double submit".to_owned(),
+                found_by: "dogfood".to_owned(),
+                class: "idempotency".to_owned(),
+                layer: "scenario".to_owned(),
+                found_in: None,
+            }))
+        );
+    }
+
+    #[test]
+    fn bug_new_rejects_missing_repeated_or_unknown_flags() {
+        let base = [
+            "bug",
+            "new",
+            "t",
+            "--found-by",
+            "user",
+            "--class",
+            "routing",
+        ];
+        let with = |extra: &[&str]| parse(&args(&[&base[..], extra].concat()));
+
+        assert_eq!(with(&[]), None);
+        assert_eq!(with(&["--layer", "unit", "--layer", "lint"]), None);
+        assert_eq!(with(&["--layer", "unit", "--severity", "high"]), None);
+        assert_eq!(with(&["--layer"]), None);
+        assert!(with(&["--layer", "unit", "--found-in", "0.1.0"]).is_some());
     }
 
     #[test]

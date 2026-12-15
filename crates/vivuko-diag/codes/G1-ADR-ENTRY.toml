@@ -1,0 +1,14 @@
+code = "G1-ADR-ENTRY"
+title = "ADR breaks the decision record format"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "A file in rfcs/decisions/ is not named NNNN-<slug>.md, two ADRs share a number, or an ADR lacks a frontmatter key (id, title, status, date, owner, review_by, revisit_when), holds an id that differs from its file number, a status outside proposed, accepted, superseded and rejected, a malformed date or owner, a superseded_by that names no other ADR, a missing Context, Decision, Alternatives considered or Consequences section, or a placeholder left from TEMPLATE.md."
+mechanism = "guard --fast reads every rfcs/decisions/NNNN-*.md and checks its frontmatter and headings; README.md and TEMPLATE.md are skipped."
+fix = "fix the key or section the message names; start a new ADR from rfcs/decisions/TEMPLATE.md"
+verify = "cargo xtask guard --fast"
+related = ["G1-BUG-ENTRY"]
+
+[[forbidden_fix]]
+pattern = "edit an accepted ADR to record a changed decision"
+reason = "the record of why stays as it was; write a new ADR and mark the old one superseded"

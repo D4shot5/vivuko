@@ -329,7 +329,7 @@ fn is_counted(id: &str) -> bool {
         && chars.next() == Some('-')
 }
 
-fn is_owner(owner: &str) -> bool {
+pub(crate) fn is_owner(owner: &str) -> bool {
     owner.strip_prefix('@').is_some_and(|name| {
         !name.is_empty()
             && name
@@ -338,7 +338,7 @@ fn is_owner(owner: &str) -> bool {
     })
 }
 
-fn is_version(version: &str) -> bool {
+pub(crate) fn is_version(version: &str) -> bool {
     let parts: Vec<&str> = version.split('.').collect();
     parts.len() == 3
         && parts
@@ -346,7 +346,7 @@ fn is_version(version: &str) -> bool {
             .all(|part| !part.is_empty() && part.chars().all(|c| c.is_ascii_digit()))
 }
 
-fn is_date(date: &str) -> bool {
+pub(crate) fn is_date(date: &str) -> bool {
     let parts: Vec<&str> = date.split('-').collect();
     let digits =
         |part: &str, len: usize| part.len() == len && part.chars().all(|c| c.is_ascii_digit());

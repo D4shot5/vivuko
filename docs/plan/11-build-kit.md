@@ -44,6 +44,7 @@ Separate from the user-facing skills ([§16](07-agent-layer.md#16-agent-knowledg
 | `fw-macro-syntax` | trybuild pass + fail → hygiene fixture → `vivuko expand` snapshot → span test |
 | `fw-add-cli-command` | clap → JSON help → `vivuko skills lint` update → T9 test |
 | `fw-add-wire-format` | `schemas/*.v1.json` → N−1 reader → fixtures ([§24.5](10-stability-and-evergreen.md#245-every-persisted-format-is-versioned-n1-is-always-readable)) |
+| `fw-caveman`, `fw-caveman-commit`, `fw-caveman-review` | on request only: terse chat replies, commit messages and review comments; files stay in normal prose |
 
 ### 25.4 Spikes: unknowns first, with fallbacks decided in advance
 Time-boxed to ≤ 2 days each. The dev runs them while agents do the scaffolding. Each result is an ADR.
