@@ -1,49 +1,222 @@
-# vivuko
+# 🌉 Vivuko: the full-stack Rust web framework for humans and AI agents
 
-**The full-stack Rust framework where agents are first-class users, as builders and as callers.**
+[![CI](https://github.com/D4shot5/vivuko/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/D4shot5/vivuko/actions/workflows/ci.yml)
+[![Rust 1.100](https://img.shields.io/badge/rust-1.100-orange?logo=rust)](rust-toolchain.toml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#-license)
+[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-red)](#-project-status)
 
-Rust 1.100 · edition 2024 · tokio · axum · tower · hyper. Licensed MIT OR Apache-2.0.
+**Vivuko is an open-source, full-stack web framework for Rust, built on Tokio, Axum, Tower and Hyper.**
+It is designed for server-side rendering (SSR), type-safe file-based routing, server functions and built-in
+[Model Context Protocol (MCP)](https://modelcontextprotocol.io) tools, so that AI coding agents can build your app safely
+and AI agents can call it safely.
 
-> Status: **v0.0, foundations.** Nothing here is usable yet. The workspace, the guards and CI come first;
-> the server core lands in v0.1. The plan for 1.0 is in [docs/plan/](docs/plan/README.md).
+*Vivuko* is Swahili for "crossings": it bridges server and browser, and people and agents.
 
-## Build
+> [!WARNING]
+> 🚧 **Pre-alpha: you can't build an app with Vivuko yet.** The repository is at v0.0 (foundations). What works today is
+> the error and diagnostics crate and the quality tooling. Everything marked 🗓️ below is planned, not shipped.
 
-```sh
-rustup toolchain install          # reads rust-toolchain.toml (1.100.0)
-cargo build --workspace
-cargo xtask guard --fast          # local checks, < 15 s
-cargo xtask guard --full          # what CI runs
+**Contents:** [Why Vivuko](#-why-vivuko) · [Features](#-features) · [Code](#-what-the-code-looks-like) ·
+[Tech stack](#-tech-stack) · [Status](#-project-status) · [Roadmap](#-roadmap) ·
+[Contributing](#-build-and-contribute) · [FAQ](#-faq)
+
+## 💡 Why Vivuko
+
+Coding agents now write a lot of web code, and apps are increasingly called by agents as well as by people. Vivuko treats
+agents as first-class users in both roles:
+
+- 🤖 **Agents as builders.** Errors are structured JSON with a stable code, a cause and a fix. Guards check every change,
+  and generated code has to pass them too.
+- 📞 **Agents as callers.** One attribute on a server function will expose it as an MCP tool, with scopes, confirmation
+  for destructive actions and an audit trail.
+- 🦀 **Bugs that don't compile.** Typed ids, permissions, secrets and validated input turn whole classes of web bugs into
+  compile errors.
+- 🔋 **One crate.** Database, auth, sessions, forms, cache, jobs, mail and storage come from `vivuko`, not from a dozen
+  crates you wire together yourself.
+
+## ✨ Features
+
+### ✅ Working today (v0.0)
+
+| | Feature | Where |
+|---|---|---|
+| 🩺 | Machine-readable diagnostics in the `vivuko.diag/1` JSON format, backed by a registry of error codes | [`crates/vivuko-diag`](crates/vivuko-diag) |
+| 🚦 | Typed errors and results for handlers: `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()` | [`crates/vivuko`](crates/vivuko) |
+| 🛡️ | One command for formatting, strict Clippy, ast-grep rules, dependency audits and tests: `cargo xtask guard` | [`xtask`](xtask) |
+| 📐 | Versioned JSON Schemas for every file format the framework reads or writes | [`schemas`](schemas) |
+
+### 🗓️ Planned for 1.0
+
+| | Feature | Target |
+|---|---|---|
+| 🗂️ | File-based routing with typed links, search params, layouts and loaders | v0.1 |
+| ⚡ | Streaming server-side rendering with an HTML-like `view!` macro | v0.1 |
+| 🔌 | Type-safe RPC through `#[server]` functions, with CSRF protection and idempotency keys | v0.1 |
+| 🐘 | PostgreSQL and SQLite with compile-time checked SQL | v0.1 |
+| 🧠 | Development MCP server, so coding agents can inspect routes and functions | v0.1 |
+| 📝 | Forms that work without JavaScript, plus sessions, cache and authentication | v0.2 |
+| 🧭 | SPA navigation and partial page updates from a runtime of 2 KB or less | v0.2 |
+| 🛰️ | `#[tool]` functions served to AI agents over a stateless `/mcp` endpoint | v0.3 |
+| 🏝️ | Signals, optimistic updates and TypeScript islands, with no hydration and no required WebAssembly | v0.3 |
+| 📦 | Static generation (SSG), incremental regeneration (ISR), background jobs, mail, file storage and OpenAPI 3.1 | v0.4 |
+| 📱 | Progressive web app (PWA) support and a UI starter set | v0.5 |
+
+The [release matrix](docs/plan/15-release-matrix.md) lists every feature and the release it is planned for.
+
+## 👀 What the code looks like
+
+**Today**, the error values handlers will return:
+
+```rust
+fn find(id: u32) -> vivuko::Result<u32> {
+    (id != 0).then_some(id).ok_or_else(vivuko::not_found)
+}
+
+let error = find(0).unwrap_err();
+assert_eq!(error.code(), "R1401");
+assert_eq!(error.status(), vivuko::Status::NOT_FOUND);
 ```
 
-Guard tools for v0.0, at the versions pinned in [`.vivuko/guard/tools.toml`](.vivuko/guard/tools.toml):
+**Planned**, a route file with a loader, and a server function that is also an MCP tool. This doesn't compile yet, and the
+API may change:
+
+```rust
+use vivuko::prelude::*;
+
+/// Load a post by id.
+#[loader]
+async fn load(id: PostId, db: Db) -> Result<Post> {
+    db.posts().find(id).await?.ok_or_else(vivuko::not_found)
+}
+
+/// Like a post. Returns new like count.
+#[server]
+#[tool(scope = "posts:write")]
+async fn like(id: PostId, user: Auth, db: Db) -> Result<u32> {
+    let can = user.can::<LikePost>(id)?;
+    db.posts().like(can).await
+}
+```
+
+## 🧰 Tech stack
+
+| Area | Technology | State |
+|---|---|---|
+| 🦀 Language | [Rust](https://www.rust-lang.org) 1.100, edition 2024 | ✅ in use |
+| 🧾 Serialization | [Serde](https://serde.rs), JSON, TOML | ✅ in use |
+| 🟨 Client runtime tooling | [TypeScript](https://www.typescriptlang.org) 7, [Bun](https://bun.sh) 1.4, [Biome](https://biomejs.dev) | ✅ in use |
+| 🧪 Testing | [cargo-nextest](https://nexte.st), doctests, [Miri](https://github.com/rust-lang/miri), happy-dom, axe-core | ✅ in use |
+| 🔍 Code quality | Clippy, rustfmt, [ast-grep](https://ast-grep.github.io), typos | ✅ in use |
+| 🔐 Supply chain | [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), [cargo-vet](https://mozilla.github.io/cargo-vet/), cargo-geiger, cargo-shear | ✅ in use |
+| 🌐 Async and HTTP | [Tokio](https://tokio.rs), [Axum](https://github.com/tokio-rs/axum) 0.8, [Tower](https://github.com/tower-rs/tower), [Hyper](https://hyper.rs) | 🗓️ v0.1 |
+| 🐘 Database | [SQLx](https://github.com/launchbadge/sqlx) with PostgreSQL or SQLite | 🗓️ v0.1 |
+| 📜 Schemas | [schemars](https://github.com/GREsau/schemars) for MCP tool schemas, OpenAPI 3.1 and TypeScript types | 🗓️ from v0.1 |
+| 🎨 Styling | [Tailwind CSS](https://tailwindcss.com) v4 standalone, no Node.js needed | 🗓️ v0.2 |
+| 🤖 Agent protocol | [Model Context Protocol](https://modelcontextprotocol.io) | 🗓️ from v0.1 |
+
+There is no Node.js or npm in the toolchain. [DEPENDENCIES.md](DEPENDENCIES.md) records why each dependency is here.
+
+## 📍 Project status
+
+**Current milestone: v0.0, foundations.** The workspace, CI on Linux, macOS and Windows, the guard runner, the diagnostics
+registry and the v1 schemas are in place. The server core comes next, in v0.1.
+
+Nothing is published to crates.io yet. ⭐ Star or watch the repository to follow along.
+
+## 🧭 Roadmap
+
+| Release | Theme |
+|---|---|
+| **v0.0** 👈 | Foundations: workspace, CI, guards, diagnostics |
+| v0.1 | Server core and agent core: routing, SSR, RPC, database, development MCP |
+| v0.2 | Server-driven interactivity: forms, sessions, cache, auth, SPA navigation |
+| v0.3 | Resumable client and runtime agents: signals, islands, `/mcp` |
+| v0.4 | Production batteries and deployment: jobs, mail, storage, SSG, ISR |
+| v0.5 | Polish, PWA, UI starter set, feature freeze |
+| v1.0 | Security audit, API freeze, launch |
+
+Details are in the [roadmap](docs/plan/13-roadmap.md) and the [full framework plan](docs/plan/README.md).
+
+## 🔨 Build and contribute
+
+You need [rustup](https://rustup.rs); the Rust version comes from [`rust-toolchain.toml`](rust-toolchain.toml).
+
+```sh
+git clone https://github.com/D4shot5/vivuko.git
+cd vivuko
+rustup toolchain install
+cargo build --workspace
+```
+
+Install the guard tools at the versions pinned in [`.vivuko/guard/tools.toml`](.vivuko/guard/tools.toml), then run the checks:
 
 ```sh
 cargo install --locked cargo-nextest@0.9.152 cargo-deny@0.22.0 cargo-vet@0.10.5 cargo-geiger@0.14.0 \
   cargo-shear@1.14.1 typos-cli@1.53.0 ast-grep@0.51.4
-cargo xtask tools                 # checks what you have against the pins
+cargo xtask tools
+cargo xtask guard --fast
+cargo xtask guard --full
 ```
 
-The CI-only nightly (Miri) is pinned there as well; to run it by hand:
+`guard --fast` is the local loop and `guard --full` is what CI runs. The JavaScript workspace needs Bun:
+
+```sh
+cd js
+bun install --frozen-lockfile
+bun run lint && bun run typecheck && bun test
+```
+
+<details>
+<summary>🔬 Run Miri with the pinned nightly</summary>
 
 ```sh
 rustup toolchain install "$(cargo xtask tools --nightly)" --profile minimal --component miri,rust-src
 cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag
 ```
 
-## Layout
+</details>
 
-| Path | What |
+### 📁 Repository layout
+
+| Path | What it is |
 |---|---|
-| `crates/vivuko` | facade crate |
-| `crates/vivuko-diag` | diagnostics in the `vivuko.diag/1` format |
-| `xtask` | `cargo xtask guard` |
-| `.vivuko/guard/rules` | ast-grep anti-slop rules, with fixtures in `.vivuko/guard/rule-tests` |
-| `schemas` | versioned contracts (`diag.v1.json` first) |
-| `docs/plan` | the framework plan |
+| [`crates/vivuko`](crates/vivuko) | The public crate that apps will depend on |
+| [`crates/vivuko-diag`](crates/vivuko-diag) | Diagnostics, errors and the code registry |
+| [`xtask`](xtask) | Repository tooling behind `cargo xtask` |
+| [`js`](js) | The browser runtime and its tests |
+| [`schemas`](schemas) | Versioned JSON Schemas |
+| [`.vivuko/guard`](.vivuko/guard) | Guard rules, tool pins and exceptions |
+| [`bugs`](bugs) | Records of bugs that reached `main`, and the check each one added |
+| [`rfcs/decisions`](rfcs/decisions) | Architecture decision records |
+| [`docs/plan`](docs/plan/README.md) | The framework plan |
 
-Contributors and coding agents start with [AGENTS.md](AGENTS.md).
+Contributors and coding agents both start with [AGENTS.md](AGENTS.md). To report a vulnerability, see
+[SECURITY.md](SECURITY.md).
 
-## License
+## ❓ FAQ
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+**Is Vivuko ready for production?**
+No. It is pre-alpha, and there is no server to run yet.
+
+**How does Vivuko relate to Axum?**
+It builds on Axum. Vivuko will generate an `axum::Router` from your route files, and you will be able to add raw Axum routes
+and Tower layers at any point.
+
+**Will I need WebAssembly, Node.js or npm?**
+No. Pages are rendered on the server, with a small JavaScript runtime for interactivity. Optional TypeScript islands use Bun
+for type-checking.
+
+**What does "agent-first" mean?**
+The framework is designed for AI coding agents that write the app and for AI agents that use it through MCP. It works the
+same way for people writing code by hand.
+
+## 📄 License
+
+Vivuko is free and open source, including for commercial use. It is dual-licensed, so **you pick the one that suits you**:
+
+| | License | Choose it when you want | What you keep in copies |
+|---|---|---|---|
+| 🟢 | [MIT](LICENSE-MIT) | The shortest, simplest terms | The copyright and license notice |
+| 🪶 | [Apache-2.0](LICENSE-APACHE) | An explicit patent grant from contributors | The license and notices, with changed files marked |
+
+Both come without a warranty. This table is a summary, not legal advice; the license files are what counts.
