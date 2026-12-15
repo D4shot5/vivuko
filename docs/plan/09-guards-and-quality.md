@@ -68,6 +68,8 @@ Types first, then lints, then checks, then tests, then review. A bug that slips 
 |---|---|---|
 | wrong id passed (`UserId` as `PostId`) | typed ids ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)) | `G4-UNTYPED-PARAM` |
 | missing authorization; authorize one row, change another | `Can<P>` on mutating repos ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)) | `G4-FN-NO-AUTH`, T10 scope tests |
+| reading a row the caller may not see | `#[repo(read = …)]` is required (`S0614`); `"checked"` reads take a `Can<P>` ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)) | unauthorized-read scenario ([§19](08-testing.md#19-testing-environments)) |
+| unbounded list query | `Page` or a literal `limit` in list queries (`S0615`) | row-count assertion in the resource's scenario tests |
 | cross-tenant reads and writes | `TenantDb` + `#[repo(tenant)]`, `S0611` | cross-tenant scenarios ([§19](08-testing.md#19-testing-environments)), T24 |
 | unvalidated input reaching logic | `Valid<T>` | T4 properties on validators |
 | XSS | `TrustedHtml` (no plain-string constructor), escaping `view!` | Q9 fuzz, Q12 Kani, Q24 html5ever oracle |
@@ -95,6 +97,12 @@ Types first, then lints, then checks, then tests, then review. A bug that slips 
 | form fields that don't match their server fn | `S0320` | T5 |
 | broken asset paths | typed `assets::` (`S0520`) | — |
 | regressions | red-green proof (`G8-FIX-NO-TEST`) + escape analysis | protected regression seeds |
+
+**Bug corpus: the map is tested, not claimed.** `tests/corpus/<class>/` holds, for every row above whose check has shipped, the smallest realistic program with that bug, written the way an agent would write it, plus its corrected twin.
+- The buggy program must fail at the first layer its row names, with the expected code or compiler error. The twin must pass every guard, so a check that flags correct code fails here too.
+- A shipped row with no corpus entry, or an entry that fails at a later layer than its row says, is `G9-CLASS-UNTESTED` (framework repo).
+- An entry lands in the same PR as the type or check it proves. Every escape analysis ([§17](07-agent-layer.md#17-agent-workflow--skill-lifecycle)) adds one.
+- Rows that only tests can catch (logic errors, races) use a program that the named test layer must turn red.
 
 ### G2: lint config shipped by `vivuko new`
 ```toml
@@ -395,7 +403,7 @@ Hard fails:
 - `G9-API-BREAK`: semver-checks finds a break without a version bump.
 - `G9-BUDGET`: JS size (T12), web vitals (T16), CodSpeed bench (Q19) or binary/compile budget (Q20) regressed.
 - `G9-FOREIGN-TYPE`: an upstream type outside the [§1](00-overview.md#1-vision--core-pillars) allowlist appears in the public API (Q8).
-- `G9-WORKAROUND-FIX` / `G9-SYMPTOM-FIX` / `G9-CODE-UNTESTED`: see [§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes). `G9-UI-LOCAL-DRIFT`: see [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style). `G9-SPEC-DRIFT`, `G9-UNUSED-COMPONENT`, UI baseline protection: see [§13](05-ui-and-components.md#13-agentic-ui-authoring).
+- `G9-WORKAROUND-FIX` / `G9-SYMPTOM-FIX` / `G9-CODE-UNTESTED`: see [§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes). `G9-CLASS-UNTESTED`: a bug-class map row without a passing corpus entry. `G9-UI-LOCAL-DRIFT`: see [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style). `G9-SPEC-DRIFT`, `G9-UNUSED-COMPONENT`, UI baseline protection: see [§13](05-ui-and-components.md#13-agentic-ui-authoring).
 - `G9-SKILL-DRIFT`: a shipped skill doesn't match the crate version, or references a missing command, code or path ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat)).
 - `G5-SCOPE-UNKNOWN`: a tool scope isn't in `allowed_scopes` (blocks merge until approved; never the inner loop).
 - `G5-DESTRUCTIVE-MIGRATION`: `DROP` / column removal without the `allow-destructive` label.

@@ -48,6 +48,7 @@ All schemas live in `schemas/` and are published. Fixture tests: the current rea
 - From v0.5 (once the dogfood app exists): RCs soak ≥ 1 week in it before final.
 - `cargo xtask release` refuses to publish unless its gates pass, including the freshness gate ([§24.7](#247-freshness-gate-on-every-release-10-above-all)). Gates phase in:
   - from v0.1: semver-checks, public API diff reviewed, changelog (from `committed` commits), skills version bumped ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat))
+  - from v0.1: bug corpus green (`G9-CLASS-UNTESTED`, [§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)), no open `bugs/` entry that is a security or data-loss bug, and no silent bug in a mapped class ([§18.6](07-agent-layer.md#186-friction-is-measured))
   - from v0.3: codemods tested, docs versioned
   - from v0.5: compat suite; the ecosystem run joins when it ships (1.1 with 1 dev, v0.5 with 2)
 - After 1.0: every edition stays supported through 1.x ([§24.3](#243-editions-instead-of-a-20)). If a 2.0 is ever needed, the 1.x LTS branch gets security + critical fixes for ≥ 18 months after it. Yanked only for security or data loss.

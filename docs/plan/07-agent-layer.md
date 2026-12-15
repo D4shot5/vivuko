@@ -252,7 +252,7 @@ metadata:
 - `evals/tasks/*.toml`: ~40 tasks, e.g. "add a paginated posts list with a search param", "add a destructive tool with confirm", "fix G3-SWALLOWED-ERROR in jobs", "upgrade from v0.N−1".
 - Run headless on **2 agents** by default (Claude Code + Codex CLI); a 3rd (Copilot or Cursor) is added with 2 devs or in 1.1. Against a fixture app.
 - Pass = `vivuko guard --full` green + the task's hidden tests green + no protected paths touched (before `--full` lands in v0.2: `vivuko guard --fast`).
-- Metrics: pass rate, turns, tool calls, tokens, "asked a human" rate, fight rate ([§18.6](#186-friction-is-measured)). A/B with skills on vs off proves each skill is worth its context.
+- Metrics: pass rate, turns, tool calls, tokens, "asked a human" rate, fight rate, silent bug rate ([§18.6](#186-friction-is-measured)). A/B with skills on vs off proves each skill is worth its context.
 - Gate: pass rate drops > 5% vs the stored baseline, or fight rate rises > 5 points → release blocked.
 - Failure loop: a failed trace becomes a `skill-gap` issue. If the agent misread an error, **fix the error message first**, then the skill.
 
@@ -423,6 +423,8 @@ expect = { ok = "Published" }
 ### 18.6 Friction is measured
 - Eval runs (T20) record per task: turns spent on guard failures, turns on compile errors, disputes, escalations, time to green.
 - **Fight rate** = turns on guard + compile failures ÷ all turns. Budget ≤ 15% per task family.
+- **Silent bug rate** = runs where every guard is green but a hidden test fails ÷ runs where every guard is green. It measures the main goal (D31): how often an agent ships a bug that nothing warned about.
+- Each silent bug is sorted by the bug-class map ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)). In a mapped class, the map's claim is false: it blocks the release until a check catches it. In an unmapped class, it adds a row or an ADR that says why no layer can catch it.
 - Every release: the top 3 friction codes go through the root-cause loop ([§17](#17-agent-workflow--skill-lifecycle)): better API → better message → generator → skill, in that order.
 - A rule with high fight cost and no real catches goes back to shadow or gets refined (rule lifecycle, [§23](10-stability-and-evergreen.md#23-evolution-without-friction-rules-must-not-freeze-progress)).
 - Release gate: fight rate up > 5 points vs the baseline blocks the release, same as a pass-rate drop.
@@ -454,5 +456,5 @@ my-app/
 ├─ AGENTS.md  CLAUDE.md  .claude/{settings.json,skills/}
 └─ .vivuko/                   # guard/{exceptions.toml,baseline.json}, vivuko.lock
 ```
-- **Data access:** `src/db/posts.rs` holds plain async fns with compile-checked `query!`, grouped by `#[repo(table = "posts")]`; the macro adds the `db.posts()` accessor used in route files. Mutating fns take a `Can<P>` ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)). No ORM (D14): every query is visible SQL.
+- **Data access:** `src/db/posts.rs` holds plain async fns with compile-checked `query!`, grouped by `#[repo(table = "posts", read = "public")]`; the macro adds the `db.posts()` accessor used in route files. Mutating fns, and reads on a `"checked"` repo, take a `Can<P>` ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)). No ORM (D14): every query is visible SQL.
 - The layout matches `[guard.layers]` ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)): routes → services → domain + db; `domain` stays pure; components get data only through props and loaders.
