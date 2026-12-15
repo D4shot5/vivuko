@@ -12,7 +12,7 @@
  L4 registry        vivuko ui add button dialog → src/components/ui/*  (owned source, vivuko.lock)
  L3 styling         theme.toml tokens → CSS vars · Tailwind v4 · Variants · cn!
  L2 behaviors       use:dialog · use:popover · use:menu · use:tabs · use:roving_focus · …   (lazy JS chunks)
- L1 component model #[component] (arguments = props) · Children · slots · ..attrs · @if/@for/@match · use_id() · signals · contexts
+ L1 component model #[component] (arguments = props) · Children · slots · {..attrs} · @if/@for/@match · use_id() · signals · contexts
  ── core (crates/vivuko-macros, crates/vivuko-ui) ── everything above L1 rests on view! + action grammar
 ```
 
@@ -31,7 +31,7 @@ pub fn card(
     attrs: Attrs,
 ) -> View {
     view! {
-        <section class=cn!("rounded-lg border bg-card p-6", variant.class(), attrs.class()) ..attrs>
+        <section class=cn!("rounded-lg border bg-card p-6", variant.class(), attrs.class()) {..attrs}>
             <h3 class="text-lg font-semibold">{title}</h3>
             @if let Some(text) = description {
                 <p class="text-muted-foreground">{text}</p>
@@ -48,10 +48,11 @@ Use: `<Card title="Plan" variant=CardVariant::Outline><p>"…"</p><Card:footer><
 |---|---|
 | `#[component]` | snake_case fn, used as `<PascalCase>` in `view!`; renders on the server like everything else |
 | props | each fn argument is a prop: `#[prop(optional)]`, `#[prop(default)]`, `#[prop(into)]`. The macro generates `<Name>Props` (its schemars schema goes into `manifest.json`), which wrappers reuse as a type; `Children`, `Slot` and `Attrs` arguments are recognized by type |
-| control flow | `@if` / `@if let` / `@for` / `@match` inside `view!` (rstml custom nodes from `rstml-control-flow` 0.13); a 2,000-node template compiles without `#![recursion_limit]` |
+| control flow | `@if` / `@if let` / `@for` / `@match` inside `view!` (our own rstml custom nodes, with match guards; [ADR-0002](../../rfcs/decisions/0002-view-parser.md)); a 2,000-node template compiles without `#![recursion_limit]` |
+| text and values | text is always quoted; unquoted text is an error. An attribute value that contains `>` goes in braces: `hidden={likes > 2}` |
 | keyed lists | an `@for` row that holds signals or behaviors needs `key=` (unique in the list, independent of order); missing → `S0230`, duplicate keys in dev → `R1210` |
 | `Children`, `Slot` | default content + named slots (`<Card:footer>`) |
-| `Attrs` + `..attrs` | pass-through for `class`, `id`, `aria-*`, `data-*`; `class` merged by `cn!` |
+| `Attrs` + `{..attrs}` | pass-through for `class`, `id`, `aria-*`, `data-*`; `class` merged by `cn!` |
 | `use_id()` | stable id = layout segment + render path (+ the row's `key` inside `@for`), so SSR, SPA partial swaps, reorders and resumption agree |
 | per-instance signals | namespaced by `use_id()`; state patches are scoped per `<vivuko-outlet>`, so swapped segments never collide; `signal()`, `derived()` and `use_id()` are called only at a component's top level, never in a branch, loop or closure (`S0231`) |
 | contexts | a layout declares what it provides (`#[layout(provides = [CurrentUser, Theme])]`); components read it with `use_context::<T>()`. The manifest lists providers and readers, and a read with no provider in the route chain is `S0232` |

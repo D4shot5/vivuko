@@ -63,7 +63,7 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 | D11 | Complex client logic | **TS islands** with props typed from Rust; web-component and web-worker islands join in 1.1, Rust/Wasm islands through `vivuko-ext-wasm` ([§33.6](17-extensions-motion-3d.md#336-island-kinds-beyond-ts-11)) |
 | D11b | Components | `#[component]` in core, with props as fn arguments (the props struct is generated); UI components as owned source from a registry ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
 | D11c | Styling | **one suggested path**: `theme.toml` tokens + Tailwind v4 standalone + `Variants` + `cn!`, with `style!` as escape hatch; an app can choose plain CSS instead ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
-| D12 | `view!` parser | `rstml` 0.13 + `rstml-control-flow` 0.13 (both on syn 3) + our own attribute/action grammar |
+| D12 | `view!` parser | `rstml` 0.13 (on syn 3) + our own control flow and attribute/action grammar ([ADR-0002](../../rfcs/decisions/0002-view-parser.md)) |
 | D13 | Resumable state | JSON in `<script type="vivuko/state">`, escaped ([§11](04-frontend-and-rendering.md#11-rendering-security-details)) |
 | D14 | DB | built-in `vivuko::db` on `sqlx` 0.9 (Postgres default, SQLite). No custom ORM: `#[repo]` groups compile-checked `query!` fns per table and adds `db.<table>()` ([§18.8](07-agent-layer.md#188-app-layout-vivuko-new)) |
 | D15 | Auth | built-in `vivuko::auth` on the core policy engine `vivuko-policy`, shared by humans *and* agents ([§7](03-api-and-batteries.md#7-batteries-included-one-crate)) |

@@ -146,7 +146,6 @@ syn                = { version = "3.0.10", features = ["full", "visit", "extra-t
 quote              = "1.0.47"
 proc-macro2        = "1.0.107"
 rstml              = "0.13"             # view! markup parser (syn 3)
-rstml-control-flow = "0.13.1"           # @if / @for / @match in view! (rstml custom nodes)
 tw_merge           = "0.1.22"           # cn! class merge, Tailwind v4 aware
 prettyplease       = "0.3.0"            # vivuko expand
 schemars           = { version = "1.2.3", features = ["uuid1"] }   # single schema source
