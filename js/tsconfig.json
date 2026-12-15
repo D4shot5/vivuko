@@ -20,5 +20,5 @@
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["runtime-js", "tests"]
+  "include": ["runtime-js", "rebuild-bench", "tests"]
 }

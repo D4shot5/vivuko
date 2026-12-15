@@ -18,7 +18,7 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 | `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools`, `cargo xtask bug new` | unit tests next to each module |
 | `bugs/` | escape analysis: one `BUG-NNNN.toml` per bug that reached `main` (`vivuko.bug/1`, `G1-BUG-ENTRY`) | `xtask` `bugs` tests |
 | `rfcs/decisions/` | ADRs, `NNNN-<slug>.md` from `TEMPLATE.md`, each with `review_by` and `revisit_when` (`G1-ADR-ENTRY`) | `xtask` `adr` tests |
-| `js/` | the only framework JS: a Bun 1.4.5 workspace (`runtime-js/`, `tests/`); TypeScript 7, biome, happy-dom | `bun test` (90% lines and functions), CI job `js` |
+| `js/` | the only framework JS: a Bun 1.4.5 workspace (`runtime-js/`, `tests/`, and `rebuild-bench/`, the S1 rebuild benchmark); TypeScript 7, biome, happy-dom | `bun test` (90% lines and functions), CI job `js` |
 
 Layer rule: `vivuko-diag` depends on nothing in the workspace; every other crate may depend on it
 ([§4.1](docs/plan/02-architecture.md#41-layer-stack-who-may-call-whom)).
