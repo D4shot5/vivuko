@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use ignore::WalkBuilder;
-use vivuko_diag::{Diagnostic, Span};
+use vivuko_diag::{Diagnostic, Location};
 
 const CODE: &str = "G1-CONFIG-COMMENT";
 const MESSAGE: &str =
@@ -74,7 +74,7 @@ fn scan_file(root: &Path, path: &Path) -> Vec<Diagnostic> {
         .into_iter()
         .map(|at| {
             Diagnostic::error(CODE, MESSAGE)
-                .at(Span::new(relative.clone(), at.line, at.column))
+                .at(Location::new(relative.clone(), at.line, at.column))
                 .with_fix(FIX)
         })
         .collect()

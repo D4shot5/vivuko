@@ -1,15 +1,18 @@
 use std::io::{self, Write};
+use std::path::Path;
 use std::process::ExitCode;
 
 use vivuko_diag::{Diagnostic, Report, Severity};
 
+use crate::diag_registry;
 use crate::guard::{Check, Format};
 
-pub(crate) fn finish(title: &str, checks: &[Check], format: Format) -> ExitCode {
+pub(crate) fn finish(root: &Path, title: &str, checks: &[Check], format: Format) -> ExitCode {
     let mut report = Report::new();
-    for check in checks {
-        report.extend(check.diagnostics.iter().cloned());
-    }
+    let found = checks
+        .iter()
+        .flat_map(|check| check.diagnostics.iter().cloned());
+    report.extend(diag_registry::describe_all(root, found.collect()));
     let written = match format {
         Format::Human => human(title, checks, &report),
         Format::Json => json(&report),
@@ -51,30 +54,34 @@ fn write_diagnostic(out: &mut impl Write, diagnostic: &Diagnostic) -> io::Result
         Severity::Error => "error",
         Severity::Warn => "warn",
     };
-    let place = diagnostic.span.as_ref().map_or_else(String::new, |span| {
-        format!(" {}:{}:{}", span.path, span.line, span.column)
-    });
+    let place = diagnostic
+        .location
+        .as_ref()
+        .map_or_else(String::new, |at| match at.col {
+            Some(col) => format!(" {}:{}:{col}", at.file, at.line),
+            None => format!(" {}:{}", at.file, at.line),
+        });
     writeln!(
         out,
         "\n{level}[{}]{place}: {}",
         diagnostic.code, diagnostic.message
     )?;
-    if let Some(fix) = &diagnostic.fix {
-        writeln!(out, "  fix: {fix}")?;
+    if let Some(summary) = diagnostic.fix.as_ref().and_then(|fix| fix.summary.as_ref()) {
+        writeln!(out, "  fix: {summary}")?;
     }
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use vivuko_diag::{Diagnostic, Span};
+    use vivuko_diag::{Diagnostic, Location};
 
     use super::write_diagnostic;
 
     #[test]
     fn writes_code_place_message_and_fix() {
         let diagnostic = Diagnostic::error("G3-COMMENT", "Comment in code.")
-            .at(Span::new("src/lib.rs", 3, 5))
+            .at(Location::new("src/lib.rs", 3, 5))
             .with_fix("delete it");
         let mut out = Vec::new();
 

@@ -1,0 +1,19 @@
+{
+  "schema": "vivuko.diag/1",
+  "code": "R1001",
+  "kind": "symptom",
+  "title": "Request timeout",
+  "message": "GET /posts/42 exceeded 10s",
+  "context": { "request_id": "01JF…", "trace_id": "4bf9…", "route": "posts/{id}", "deploy_id": "d-7c1" },
+  "chain": [
+    { "code": "R1001", "kind": "symptom", "message": "request timeout after 10s" },
+    { "code": "R2101", "kind": "symptom", "message": "waited 9.8s for a db connection (pool 10/10 busy, 54 waiters)" },
+    { "code": "R2101/n-plus-one", "kind": "cause", "message": "loader posts::{id} ran 52 queries; 51 are `SELECT … FROM comments WHERE post_id = $1`", "location": { "file": "src/routes/posts/{id}.rs", "line": 12 } }
+  ],
+  "root_cause": "R2101/n-plus-one",
+  "group": "rc-3f9a",
+  "occurrences": 143,
+  "fix": { "kind": "edit", "confidence": "medium", "summary": "load comments with one `post_id = ANY($1)` query", "example": "vivuko explain R2101 --cause n-plus-one" },
+  "forbidden_fixes": ["raise db.pool_size", "raise the request timeout", "retry the query"],
+  "verify": "vivuko test posts.id && vivuko diagnose --replay 01JF…"
+}

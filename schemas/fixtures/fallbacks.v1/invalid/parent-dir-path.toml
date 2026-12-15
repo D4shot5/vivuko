@@ -1,0 +1,6 @@
+[[fallback]]
+id = "navigation-history"
+feature = "navigation"
+remove_when = "widely_available"
+path = "js/../../outside/history.ts"
+reason = "history-based navigation"

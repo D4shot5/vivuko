@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/ratchet.v1.json",
+  "title": "vivuko.ratchet/1",
+  "description": "Best-so-far quality metrics (.vivuko/guard/ratchet.toml). Each metric moves only in its direction; timing and size metrics allow the stated tolerance. A metric is one value, or one value per crate.",
+  "type": "object",
+  "required": ["metric"],
+  "additionalProperties": false,
+  "properties": {
+    "metric": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/value" },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+            "additionalProperties": { "$ref": "#/$defs/value" }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "type": "object",
+      "required": ["direction", "best"],
+      "additionalProperties": false,
+      "properties": {
+        "direction": { "enum": ["up", "down"] },
+        "best": { "type": "number" },
+        "floor": { "type": "number" },
+        "tolerance": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

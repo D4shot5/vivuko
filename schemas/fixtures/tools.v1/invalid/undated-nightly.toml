@@ -1,0 +1,5 @@
+[tools.rustfmt]
+source = "toolchain"
+
+[toolchains]
+ci-nightly = "nightly"

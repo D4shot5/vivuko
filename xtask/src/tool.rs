@@ -2,7 +2,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 use std::process::Command;
 
-use vivuko_diag::Diagnostic;
+use vivuko_diag::{Diagnostic, Fix};
 
 const TAIL_LINES: usize = 30;
 
@@ -69,7 +69,7 @@ pub(crate) fn check(root: &Path, step: &Step) -> Vec<Diagnostic> {
 }
 
 pub(crate) fn missing(code: &str, program: &str, install: &str) -> Diagnostic {
-    Diagnostic::error(code, format!("{program} is not installed")).with_fix(install)
+    Diagnostic::error(code, format!("{program} is not installed")).with_fix(Fix::command(install))
 }
 
 pub(crate) fn tail(text: &str) -> String {

@@ -1,0 +1,9 @@
+{
+  "schema": "vivuko.manifest/1",
+  "app": { "name": "hello", "version": "0.0.1" },
+  "routes": [],
+  "fns": [],
+  "tools": [],
+  "components": [],
+  "extensions": []
+}

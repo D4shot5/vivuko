@@ -1,0 +1,29 @@
+{
+  "schema": "vivuko.trust/1",
+  "commit": "a1b2c3d",
+  "guards": {
+    "G0": "pass",
+    "G1": "pass",
+    "G2": "pass",
+    "G3": "pass",
+    "G4": "pass",
+    "G5": "pass",
+    "G6": "pass",
+    "G7": "pass",
+    "G8": "pass",
+    "G9": "review"
+  },
+  "changed_line_coverage": 0.91,
+  "mutation_score_changed": 0.88,
+  "exceptions": 1,
+  "comments_added": 0,
+  "fix_red_green": "proved",
+  "scenarios_missing": [],
+  "ratchet": "pass",
+  "unsafe_in_deps_delta": 0,
+  "js_budget": { "runtime_gz": 1840, "worst_route_gz": 6120 },
+  "new_deps": [{ "name": "foo", "vetted": false }],
+  "new_tools": [{ "name": "delete", "scope": "posts:write", "confirm": true }],
+  "protected_paths_touched": [],
+  "needs_human": ["new_deps: foo (unvetted)"]
+}

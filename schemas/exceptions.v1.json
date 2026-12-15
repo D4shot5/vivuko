@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/exceptions.v1.json",
+  "title": "vivuko.exceptions/1",
+  "description": "The exception registry (.vivuko/guard/exceptions.toml), the only way to allow a lint or guard finding. Code points at an entry with #[expect(lint, reason = \"EXC-NNNN\")] or #[vivuko::exception(\"EXC-NNNN\")]; Python entries name a ruff or ty rule. Each entry expires at until.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "exception": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/exception" }
+    }
+  },
+  "$defs": {
+    "exception": {
+      "type": "object",
+      "required": ["id", "rule", "path", "item", "reason", "until", "approved"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^EXC-[0-9]{4,}$" },
+        "rule": {
+          "type": "string",
+          "anyOf": [
+            { "pattern": "^([a-z]+::)?[a-z][a-z0-9_]*$" },
+            { "pattern": "^G[0-9]-[A-Z0-9]+(-[A-Z0-9]+)*$" },
+            { "pattern": "^EXT-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{3,}$" },
+            { "pattern": "^(ruff|ty):[A-Za-z0-9_-]+$" }
+          ]
+        },
+        "path": { "$ref": "#/$defs/path" },
+        "item": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "until": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+        "issue": { "type": "integer", "minimum": 1 },
+        "approved": { "type": "string", "pattern": "^@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(/[A-Za-z0-9._-]+)?$" }
+      }
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^[^/\\\\][^\\\\]*$",
+      "not": { "pattern": "(^|/)\\.\\.(/|$)" }
+    }
+  }
+}

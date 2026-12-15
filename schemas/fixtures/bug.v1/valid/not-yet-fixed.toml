@@ -1,0 +1,6 @@
+id = "BUG-0043"
+title = "redirect after login drops the query string"
+found_by = "user"
+found_in = "0.3.2"
+class = "routing"
+should_have_caught = "unit"

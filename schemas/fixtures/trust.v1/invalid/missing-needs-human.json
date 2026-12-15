@@ -1,0 +1,5 @@
+{
+  "schema": "vivuko.trust/1",
+  "commit": "a1b2c3d",
+  "guards": { "G0": "pass" }
+}

@@ -1,0 +1,28 @@
+[[rule]]
+id = "G3-SWALLOWED-ERROR"
+state = "enforced"
+owner = "@lead"
+since = "0.1.0"
+review_by = "2027-06-01"
+rationale = "agents discard Results, hiding failures"
+fp_budget = 0.05
+evidence = "evals/reports/2026-12-g3-swallowed.md"
+
+[[rule]]
+id = "G3-DUPLICATE"
+state = "shadow"
+owner = "@vivuko/guards"
+since = "0.1.0"
+review_by = "2027-06-01"
+rationale = "near-duplicate functions drift apart and fix bugs in one copy only"
+fp_budget = 0.1
+
+[[rule]]
+id = "EXT-3D-0201"
+state = "proposed"
+owner = "@lead"
+since = "1.1.0"
+review_by = "2027-12-01"
+rationale = "a 3D scene without a fallback renders nothing on devices without WebGPU"
+fp_budget = 0.05
+pack = "vivuko-ext-3d"

@@ -1,0 +1,16 @@
+{
+  "schema": "vivuko.diag/1",
+  "code": "S0107",
+  "kind": "cause",
+  "severity": "error",
+  "title": "Route param type mismatch",
+  "message": "`{id}` is `Uuid` in the parent layout loader (src/routes/posts/_layout.rs) but `id: String` in `load` (src/routes/posts/{id}.rs); one route chain needs one param type",
+  "location": { "file": "src/routes/posts/{id}.rs", "line": 9, "col": 15 },
+  "evidence": { "expected": "Uuid", "found": "String", "declared_by": "src/routes/posts/_layout.rs:7" },
+  "causes": [{ "code": "E0308", "source": "rustc", "message": "mismatched types", "remapped_from": "expanded #[loader]" }],
+  "fix": { "kind": "edit", "confidence": "high", "edits": [{ "line": 9, "col": 19, "replace": "String", "with": "Uuid" }] },
+  "forbidden_fixes": ["parse the String inside the loader", "change the layout to String to make them match"],
+  "verify": "vivuko check && vivuko test posts.id",
+  "docs": "https://vivuko.dev/e/S0107",
+  "skill": "vivuko-routes#params"
+}

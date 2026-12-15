@@ -1,0 +1,66 @@
+{
+  "schema": "vivuko.manifest/1",
+  "app": { "name": "blog", "version": "0.1.0" },
+  "routes": [
+    {
+      "id": "posts/_layout",
+      "path": "/posts",
+      "file": "src/routes/posts/_layout.rs",
+      "kind": "layout",
+      "params": [],
+      "layouts": [],
+      "provides": ["CurrentUser"]
+    },
+    {
+      "id": "posts/{id}",
+      "path": "/posts/{id}",
+      "file": "src/routes/posts/{id}.rs",
+      "kind": "page",
+      "params": [{ "name": "id", "type": "Uuid" }],
+      "layouts": ["posts/_layout"],
+      "loader": true,
+      "render": "ssr",
+      "cache": "public, max-age=60, stale-while-revalidate=300"
+    }
+  ],
+  "fns": [
+    {
+      "name": "posts::delete",
+      "file": "src/routes/posts/{id}.rs",
+      "effect": "destructive",
+      "public": false,
+      "input": { "type": "object", "properties": { "id": { "type": "string", "format": "uuid" } }, "required": ["id"] },
+      "output": true
+    }
+  ],
+  "tools": [
+    {
+      "name": "posts.delete",
+      "fn": "posts::delete",
+      "scope": "posts:write",
+      "confirm": true,
+      "input": { "type": "object", "properties": { "id": { "type": "string" } }, "required": ["id"] }
+    }
+  ],
+  "components": [
+    {
+      "name": "PostCard",
+      "file": "src/components/post_card.rs",
+      "props": { "type": "object", "properties": { "title": { "type": "string" } } }
+    }
+  ],
+  "extensions": [
+    {
+      "name": "vivuko-ext-3d",
+      "version": "1.1.0",
+      "capabilities": {
+        "components": ["Scene3d"],
+        "action_ops": ["x3d.orbit", "x3d.focus"],
+        "mcp_tools": ["ext.3d.scene.inspect"],
+        "diag_prefix": "EXT-3D",
+        "rule_pack": "vivuko-ext-3d",
+        "skills": ["vivuko-3d"]
+      }
+    }
+  ]
+}

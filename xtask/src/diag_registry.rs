@@ -1,7 +1,7 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use vivuko_diag::{Diagnostic, Entry, Span, codes};
+use vivuko_diag::{Diagnostic, Entry, Location, codes};
 
 pub(crate) const CODES_DIR: &str = "crates/vivuko-diag/codes";
 
@@ -101,14 +101,40 @@ pub(crate) fn lint(root: &Path, loaded: &[Loaded]) -> Vec<Diagnostic> {
     diagnostics
 }
 
+pub(crate) fn describe_all(root: &Path, diagnostics: Vec<Diagnostic>) -> Vec<Diagnostic> {
+    let (loaded, _) = load(root);
+    let entries: BTreeMap<&str, &Entry> = loaded
+        .iter()
+        .map(|item| (item.entry.code.as_str(), &item.entry))
+        .collect();
+    let describe = |diagnostic: Diagnostic| match entries.get(diagnostic.code.as_str()) {
+        Some(entry) => entry.describe(diagnostic),
+        None => diagnostic,
+    };
+    let mut unregistered = BTreeSet::new();
+    let mut described = Vec::new();
+    for diagnostic in diagnostics {
+        if !entries.contains_key(diagnostic.code.as_str()) {
+            unregistered.insert(diagnostic.code.clone());
+        }
+        described.push(describe(diagnostic));
+    }
+    for code in unregistered {
+        described.push(describe(entry_error(format!(
+            "`{code}` has no entry in {CODES_DIR}, so its diagnostics carry no kind or title"
+        ))));
+    }
+    described
+}
+
 fn entry_error(message: String) -> Diagnostic {
     Diagnostic::error(codes::DIAG_ENTRY, message).with_fix(
         "make the file match the registry entry format (crates/vivuko-diag/src/registry.rs)",
     )
 }
 
-fn start(path: &str) -> Span {
-    Span::new(path, 1, 1)
+fn start(path: &str) -> Location {
+    Location::new(path, 1, 1)
 }
 
 #[cfg(test)]
@@ -116,9 +142,9 @@ mod tests {
     use std::collections::BTreeSet;
     use std::path::Path;
 
-    use vivuko_diag::{Entry, Family};
+    use vivuko_diag::{Diagnostic, Entry, Family, Fix, Location, Report};
 
-    use super::{Loaded, lint, load};
+    use super::{Loaded, describe_all, lint, load};
 
     fn root() -> &'static Path {
         Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
@@ -250,5 +276,52 @@ mod tests {
         );
 
         assert!(parsed.is_err());
+    }
+
+    #[test]
+    fn described_guard_report_matches_the_schema_fixture() {
+        let found = vec![
+            Diagnostic::error(
+                "G3-COMMENT",
+                "Comment in code. Say it with a name, a type or a test; put the why in an ADR or the commit message.",
+            )
+            .at(Location::new("src/lib.rs", 3, 5)),
+            Diagnostic::error("G1-FMT", "rustfmt failed:\nDiff in src/lib.rs at line 4")
+                .with_fix(Fix::command("cargo fmt --all")),
+        ];
+        let mut report = Report::new();
+        report.extend(describe_all(root(), found));
+        let fixture = std::fs::read_to_string(
+            root().join("schemas/fixtures/diag.v1/valid/guard-report.json"),
+        )
+        .unwrap();
+
+        assert_eq!(
+            serde_json::to_value(&report).unwrap(),
+            serde_json::from_str::<serde_json::Value>(&fixture).unwrap()
+        );
+    }
+
+    #[test]
+    fn unregistered_code_adds_one_entry_error() {
+        let found = vec![
+            Diagnostic::warn("G3-TEST-NAME", "test name `it_works` names no behavior"),
+            Diagnostic::warn("G3-TEST-NAME", "test name `test1` names no behavior"),
+        ];
+
+        let described = describe_all(root(), found);
+        let codes: Vec<(&str, Option<&str>)> = described
+            .iter()
+            .map(|d| (d.code.as_str(), d.title.as_deref()))
+            .collect();
+
+        assert_eq!(
+            codes,
+            [
+                ("G3-TEST-NAME", None),
+                ("G3-TEST-NAME", None),
+                ("G1-DIAG-ENTRY", Some("Malformed diag registry entry")),
+            ]
+        );
     }
 }

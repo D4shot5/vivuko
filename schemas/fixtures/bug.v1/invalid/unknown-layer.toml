@@ -1,0 +1,6 @@
+id = "BUG-0042"
+title = "double submit creates two orders"
+found_by = "dogfood"
+found_in = "0.3.1"
+class = "idempotency"
+should_have_caught = "integration"

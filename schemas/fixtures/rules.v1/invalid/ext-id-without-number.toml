@@ -1,0 +1,9 @@
+[[rule]]
+id = "EXT-3D-NO-FALLBACK"
+state = "proposed"
+owner = "@lead"
+since = "1.1.0"
+review_by = "2027-12-01"
+rationale = "a 3D scene without a fallback renders nothing"
+fp_budget = 0.05
+pack = "vivuko-ext-3d"

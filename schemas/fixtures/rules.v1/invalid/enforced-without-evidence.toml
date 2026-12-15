@@ -1,0 +1,8 @@
+[[rule]]
+id = "G3-SWALLOWED-ERROR"
+state = "enforced"
+owner = "@lead"
+since = "0.1.0"
+review_by = "2027-06-01"
+rationale = "agents discard Results, hiding failures"
+fp_budget = 0.05

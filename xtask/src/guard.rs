@@ -134,7 +134,7 @@ pub(crate) fn run(root: &Path, mode: Mode, format: Format) -> ExitCode {
         Mode::Fast => "cargo xtask guard --fast",
         Mode::Full => "cargo xtask guard --full",
     };
-    output::finish(title, &collect(root, mode), format)
+    output::finish(root, title, &collect(root, mode), format)
 }
 
 fn collect(root: &Path, mode: Mode) -> Vec<Check> {

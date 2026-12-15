@@ -1,0 +1,6 @@
+{
+  "schema": "vivuko.trust/1",
+  "commit": "cfd9d27e1b4a",
+  "guards": { "G0": "pass", "G1": "pass", "G2": "skip" },
+  "needs_human": []
+}

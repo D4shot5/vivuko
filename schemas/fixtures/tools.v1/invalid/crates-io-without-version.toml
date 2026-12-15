@@ -1,0 +1,5 @@
+[tools.cargo-nextest]
+source = "crates-io"
+
+[toolchains]
+ci-nightly = "nightly-2026-12-01"

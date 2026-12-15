@@ -1,0 +1,4 @@
+[metric.compile_incremental_ms]
+direction = "down"
+best = 2410
+tolerance = 5

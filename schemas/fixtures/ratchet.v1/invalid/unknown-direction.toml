@@ -1,0 +1,3 @@
+[metric.guard_findings]
+direction = "lower"
+best = 412

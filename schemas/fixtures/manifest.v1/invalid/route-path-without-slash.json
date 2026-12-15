@@ -1,0 +1,18 @@
+{
+  "schema": "vivuko.manifest/1",
+  "app": { "name": "blog", "version": "0.1.0" },
+  "routes": [
+    {
+      "id": "posts",
+      "path": "posts",
+      "file": "src/routes/posts.rs",
+      "kind": "page",
+      "params": [],
+      "layouts": []
+    }
+  ],
+  "fns": [],
+  "tools": [],
+  "components": [],
+  "extensions": []
+}

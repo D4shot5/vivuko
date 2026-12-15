@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Diagnostic, Severity, codes};
+use crate::{Diagnostic, Fix, Severity, codes};
 
 /// Phrases that name no item and no observed value; `G1-DIAG-MESSAGE` rejects them.
 ///
@@ -261,6 +261,51 @@ impl Entry {
         let mut found = self.lint_shape(known);
         found.extend(self.lint_wording());
         found
+    }
+
+    /// Fills a tool's diagnostic for this code with the registry's words: `kind` and `title`, and
+    /// `verify`, `skill`, `forbidden_fixes` and a manual `fix` where the diagnostic has none of its own.
+    ///
+    /// A diagnostic with another code comes back unchanged.
+    ///
+    /// ```
+    /// use vivuko_diag::{Diagnostic, Entry, Kind};
+    ///
+    /// let entry: Entry = serde_json::from_str(
+    ///     r#"{"code":"G1-FMT","title":"Rust code is not rustfmt-formatted","kind":"cause","severity":"error",
+    ///        "since":"0.0.0","summary":"cargo fmt --check lists files.","fix":"run cargo fmt --all",
+    ///        "verify":"cargo fmt --all --check"}"#,
+    /// ).unwrap();
+    /// let diag = entry.describe(Diagnostic::error("G1-FMT", "src/lib.rs differs from rustfmt output"));
+    /// assert_eq!(diag.kind, Some(Kind::Cause));
+    /// assert_eq!(diag.title.as_deref(), Some("Rust code is not rustfmt-formatted"));
+    /// assert_eq!(diag.verify.as_deref(), Some("cargo fmt --all --check"));
+    /// assert_eq!(diag.fix.and_then(|fix| fix.summary).as_deref(), Some("run cargo fmt --all"));
+    /// ```
+    #[must_use]
+    pub fn describe(&self, mut diagnostic: Diagnostic) -> Diagnostic {
+        if diagnostic.code != self.code {
+            return diagnostic;
+        }
+        diagnostic.kind = Some(self.kind);
+        diagnostic.title = Some(self.title.clone());
+        if diagnostic.verify.is_none() {
+            diagnostic.verify.clone_from(&self.verify);
+        }
+        if diagnostic.skill.is_none() {
+            diagnostic.skill.clone_from(&self.skill);
+        }
+        if diagnostic.forbidden_fixes.is_empty() {
+            diagnostic.forbidden_fixes = self
+                .forbidden_fixes
+                .iter()
+                .map(|forbidden| forbidden.pattern.clone())
+                .collect();
+        }
+        if diagnostic.fix.is_none() {
+            diagnostic.fix = self.fix.as_deref().map(Fix::manual);
+        }
+        diagnostic
     }
 
     fn lint_shape(&self, known: &BTreeSet<String>) -> Vec<Diagnostic> {
@@ -614,5 +659,27 @@ mod tests {
         ] {
             assert_eq!(vague_wording(text), None, "{text}");
         }
+    }
+
+    #[test]
+    fn describe_keeps_the_tools_own_fix_and_skips_other_codes() {
+        let mut fmt = entry("G1-FMT");
+        fmt.forbidden_fixes = vec![super::ForbiddenFix {
+            pattern: "#[rustfmt::skip] on the item".to_owned(),
+            reason: "hides the item from the formatter".to_owned(),
+        }];
+        let own = crate::Diagnostic::error("G1-FMT", "src/lib.rs differs")
+            .with_fix(crate::Fix::command("cargo fmt --all"));
+
+        let described = fmt.describe(own);
+        let other = fmt.describe(crate::Diagnostic::error(
+            "G1-TYPOS",
+            "README.md:4 holds a known misspelling",
+        ));
+
+        assert_eq!(described.fix, Some(crate::Fix::command("cargo fmt --all")));
+        assert_eq!(described.forbidden_fixes, ["#[rustfmt::skip] on the item"]);
+        assert_eq!(described.kind, Some(Kind::Cause));
+        assert_eq!((other.kind, other.title), (None, None));
     }
 }

@@ -1,0 +1,8 @@
+schema = "vivuko.lock/1"
+
+[[item]]
+name = "auth"
+kind = "scaffold"
+source = "vivuko add auth"
+version = "0.2.0"
+files = []
