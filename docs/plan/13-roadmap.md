@@ -128,7 +128,8 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [x] extension hooks in the v0.0 specs: `EXT-<NAME>-NNN` in `vivuko.diag/1`, `pack` in `rules.toml` ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs))
 - [x] `cargo xtask guard --fast|--full` as the pre-`vivuko` guard runner ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
 - [x] spike S1: passed in part, provisional until the bench machine repeats it ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md))
-- [ ] spikes S2 and S3 by the dev while agents scaffold ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
+- [x] spike S2: passed ([ADR-0002](../../rfcs/decisions/0002-view-parser.md))
+- [ ] spike S3 by the dev while agents scaffold ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
 - [x] framework `AGENTS.md` + the first `dev-skills/` (`fw-*`); the others land with the code they teach
 - [ ] task files with acceptance tests for v0.1, `cargo xtask plan-check` ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task), [§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo), [§25.8](11-build-kit.md#258-readiness-check-before-every-milestone))
 - [x] from the day-1 checklist: protected `main` with required checks, squash merges, private vulnerability reporting, `SECURITY.md`, CI runners
@@ -143,7 +144,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] own RPC (`#[server]`, stable ids, Origin/Sec-Fetch-Site CSRF, idempotency keys, serde + garde validation)
 - [ ] `vivuko-policy` (core) + `Auth` extractor trait + `#[public]` (needed by `G4-FN-NO-AUTH`); login providers come in v0.2
 - [ ] `vivuko::db` (pg + sqlite, offline `.sqlx/` + `vivuko db prepare`), `config`, `time`, `sync`, `security` defaults (hash CSP, token-free CSRF), `otel` basic
-- [ ] `view!` (rstml) static subset, state escaping, `vivuko fmt`; `vivuko-macros` limited to syn + quote + rstml + `rstml-control-flow`
+- [ ] `view!` (rstml) static subset, state escaping, `vivuko fmt`; `vivuko-macros` limited to syn + quote + rstml
 - [ ] `manifest.json`, `AGENTS.md`, dev MCP (routes, fns, errors, render, logs, trace, redaction; dev builds only)
 - [ ] `vivuko check --json`, `vivuko context`, `vivuko expand`, `vivuko new minimal|api`, `vivuko dev` (watch + reload)
 - [ ] `vivuko.diag/1` JSON with evidence / fix / `forbidden_fixes` / verify, rustc remap from macro expansions, `vivuko explain`
@@ -152,7 +153,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] `vivuko::test::TestApp`
 - [ ] type states, part 1 ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)): `#[derive(Id)]`, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Can<P>` + `#[derive(Permission)]` with the `#[repo]` mutation rule (`S0612`), required read policy (`S0614`) and bounded lists (`S0615`), injected `Clock` / `Rng`, `vivuko::types`; spike S8 in weeks 4–5
 - [ ] pure `domain` layer in the app layout + its G6 rule; stateless lints (`G4-GLOBAL-MUTABLE-STATE`, `G4-WILDCARD-OWN-ENUM`)
-- [ ] `view!` control flow `@if` / `@for` / `@match` (`rstml-control-flow`); streaming SSR in-order + `ssr = "async"`; `S0420` (head reads deferred data)
+- [ ] `view!` control flow `@if` / `@for` / `@match` (own rstml custom nodes); streaming SSR in-order + `ssr = "async"`; `S0420` (head reads deferred data)
 - [ ] extension hooks in the v0.1 specs: `extensions[]` in the manifest and `[ext.<name>]` in `Vivuko.toml` (week 4), `ext.<name>` state sections (week 6)
 - [ ] correctness harness: invariants after every test, T25 `cancel_each_await`, T26 for the db + cache ports, the idempotency model (Q25) before the idempotency code, Miri nightly (Q23); `bugs/` files from here on (`G8-BUG-LAYER` turns on with G8 in v0.2)
 - [ ] spikes S4–S6 in week 3; manifest + `Vivuko.toml` v1 frozen by week 4, RPC wire + state v1 by week 6 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))

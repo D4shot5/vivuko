@@ -221,7 +221,7 @@ ci-nightly    = "nightly-YYYY-MM-DD"   # pinned, bumped monthly (§2)
 | D8 own RPC | a framework-agnostic RPC crate passes admission + supports schemars + stable ids |
 | D9 schemars only | OpenAPI/TS output needs something JSON Schema can't express |
 | D10 no Rust→JS closures | a mature Rust→JS/Wasm component path makes it cheap |
-| D12 rstml + rstml-control-flow | either goes unmaintained or blocks a syn major; control flow then moves into our own parser on rstml custom nodes |
+| D12 rstml | it goes unmaintained or blocks a syn major; then vendor it (MIT) into `vivuko-macros` |
 | D11c Tailwind | a Rust-native utility-CSS engine reaches Tailwind v4 parity, or the standalone binary stops shipping |
 | D16 no WASI before 1.0 | tokio + axum run on wasip2/edge with full networking |
 | `subsecond` experimental | spike S9 passes, then it stays stable across 3 toolchain releases with our build |
