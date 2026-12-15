@@ -51,15 +51,15 @@ Time-boxed to ≤ 2 days each. The dev runs them while agents do the scaffolding
 
 | # | Unknown | Spike | Pass | If it fails |
 |---|---|---|---|---|
-| S1 | dev dylib split for < 3 s rebuilds | dylib split on a 50-route fixture, bench machine | route edit < 3 s | budget < 6 s; markup HMR carries the loop |
+| S1 | dev dylib split for < 3 s rebuilds | dylib split on a 50-route fixture, bench machine | route edit < 3 s | budget < 6 s; markup HMR carries the loop. Provisional result: passed in part, to be repeated on the bench machine ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)) |
 | S2 | `view!` on rstml 0.13 + syn 3 with good spans | 30 fixture templates (incl. `@if` / `@for` / `@match` from `rstml-control-flow`) and one 2,000-node template that must compile without `#![recursion_limit]`; rust-analyzer hover and completion inside `view!` | spans land on user code | vendor rstml (MIT) into `vivuko-macros` and fix spans there |
 | S3 | runtime-js ≤ 2 KB | form interception + fragment swap + nav → rolldown, min + gz | ≤ 2048 B gz | 3 KB budget, nav in a lazy chunk |
-| S4 | per-route codegen + incremental compile | build.rs codegen over 200 routes; touch one route | within the S1 budget | one generated module per route group |
+| S4 | per-route codegen + incremental compile | build.rs codegen over 200 routes; touch one route; route groups as crates above a shared app crate ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)) | within the S1 budget; type changes < 3 s with groups as crates | one generated module per route group |
 | S5 | rustc diagnostic remap | cargo `--message-format=json` → map expanded-code spans to user lines | 10 fixture errors remapped | keep rustc's message, append the S-code note |
 | S6 | per-test Postgres + `vivuko db branch` | template-DB clone per test on Postgres 18 | < 150 ms per test DB | schema-per-test |
 | S7 | action IR → JS with oxc | 10 grammar fixtures → JS → run in happy-dom | output matches fixtures | grammar trimmed to what passes; the rest goes through islands |
 | S8 | type states that agents use without fighting ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)) | `Can<P>`, typed ids and `#[repo(versioned)]` prototyped on plain axum + sqlx; 6 eval tasks × 2 agents, with and without the types, run as a script in the agent worktrees (the eval harness arrives in week 10) | pass rate not lower, fight rate ≤ 15%, fewer silent bugs with the types than without ([§18.6](07-agent-layer.md#186-friction-is-measured)) | security types (`Can`, `TenantDb`, `Secret`, `TrustedHtml`) stay mandatory; the rest become generator defaults plus guard checks |
-| S9 | Rust hot-patching with Subsecond at our integration points | `subsecond::call` around route dispatch, loaders, server fns and component render on the 50-route fixture; 500 patch cycles | no crash; a patch applies in < 1 s on the bench machine; DB pools, caches and dev MCP state survive | the dylib split (S1) stays the inner loop and `subsecond` stays experimental |
+| S9 | Rust hot-patching with Subsecond at our integration points | `subsecond::call` around route dispatch, loaders, server fns and component render on the 50-route fixture; 500 patch cycles | no crash; a patch applies in < 1 s on the bench machine; DB pools, caches and dev MCP state survive | the S1 setup stays the inner loop and `subsecond` stays experimental |
 
 Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 (agents build the prototype, the dev writes the ADR), S9 in week 15 (with markup HMR), S7 in the last two weeks of v0.2 (before v0.3 needs it).
 

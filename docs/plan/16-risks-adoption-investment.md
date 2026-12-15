@@ -8,7 +8,7 @@
 | Problem | Mitigation |
 |---|---|
 | Client interactivity without a Rust→JS compiler gap | action grammar (small, typed, compiled) + TS islands; server-driven first in v0.2 |
-| Compile times | light proc macros, dev dylib split, `opt-level = 1` deps, HMR; budgets set from the measured baseline ([§2](01-toolchain-and-dependencies.md#2-toolchain)) |
+| Compile times | light proc macros, dev dylib on Windows, route groups as crates if S4 passes, `opt-level = 1` deps, HMR; budgets set from the measured baseline ([§2](01-toolchain-and-dependencies.md#2-toolchain)) |
 | Cached pages vs per-user security | hash-based CSP, token-free CSRF, `/_nav` partial URLs, normalized ISR keys, `<Deferred>` holes ([§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa), [§11](04-frontend-and-rendering.md#11-rendering-security-details)) |
 | Shipping legacy at 1.0 / costly upgrades | ports + contract tests, expiring fallbacks, editions, `vivuko.lock`, future lane, freshness gate, published upgrade cost ([§24](10-stability-and-evergreen.md#24-evergreen-by-design-10-must-not-ship-as-legacy)) |
 | Retries doubling effects | idempotency keys on `/_fn` and the `idempotency_key` tool argument on `/mcp` (results in Postgres, so any instance replays them), `job_key` dedupe, transactional outbox ([§11](04-frontend-and-rendering.md#11-rendering-security-details), [§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)) |

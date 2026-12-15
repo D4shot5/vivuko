@@ -61,12 +61,12 @@ strip = "debuginfo"                                      # symbols stay; split d
 |---|---|
 | `vivuko new --template minimal` cold build | baseline measured in v0.1, then fixed (target < 60 s) |
 | `vivuko new --template saas` cold build | tracked from the v0.1 baseline, regression ≤ +10% per release (expect minutes, not seconds) |
-| incremental rebuild after editing one route | target < 3 s with the dev dylib build; plain incremental rebuild tracked |
+| incremental rebuild after editing one route | text and logic edits < 3 s; edits that change a type < 6 s until spike S4 passes ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)) |
 | markup edit → browser (HMR, no rebuild) | < 300 ms |
 | `vivuko guard --fast` on changed files | < 15 s |
 | macro expansion size per route | tracked, ≤ +10% per release |
 
-How: rustc compiles a crate as a unit, so per-route files only help incremental compilation. The < 3 s target relies on a **dev-only dylib split** (deps + framework prebuilt as one dylib, the app as a small crate on top) plus HMR for markup. Also: light proc macros ([§4.2](02-architecture.md#42-crates)), `opt-level = 1` for deps, LLD (the default linker on x86_64 Linux). Budgets come from the measured v0.1 baseline, not from guesses.
+How: rustc compiles a crate as a unit, so per-route files only help incremental compilation. Spike S1 measured what helps ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)): on Windows a **dev-only dylib** (deps + framework prebuilt, only the features the app uses) with `rust-lld`; on Linux a static build is enough; on both, splitting the routes into crates helps type changes most, and spike S4 tests that. HMR covers markup. Also: light proc macros ([§4.2](02-architecture.md#42-crates)), `opt-level = 1` for deps, LLD (the default linker on x86_64 Linux). Budgets come from the measured v0.1 baseline, not from guesses.
 
 ### 2.1 JS policy: Rust first, Bun as the minimal fallback
 | Need | Tool | Lang |
@@ -192,7 +192,7 @@ genai              = "0.7"
 pgvector           = { version = "0.4.2", features = ["sqlx", "serde"] }   # vivuko::db Vector (§14.3)
 object_store       = { version = "0.14", features = ["aws", "gcp", "azure"] }
 image              = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }   # three decoders for user uploads; no rayon pool next to tokio
-lettre             = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "hostname"] }
+lettre             = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "rustls-platform-verifier", "hostname"] }
 apalis             = "1.3"
 apalis-postgres    = { version = "1.2", default-features = false, features = ["migrate"] }   # its tokio-comp adds sqlx's ring TLS; our sqlx sets runtime + TLS
 apalis-redis       = "1.3"
