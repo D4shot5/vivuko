@@ -1,0 +1,49 @@
+[[rule]]
+id = "G1-CONFIG-COMMENT"
+state = "enforced"
+owner = "@D4shot5"
+since = "0.0.0"
+review_by = "2027-06-14"
+rationale = "comments in TOML, YAML and JSON go stale like code comments; the why belongs in a reason field or an ADR"
+fp_budget = 0.05
+evidence = "xtask/src/config_comment.rs"
+
+[[rule]]
+id = "G1-DIAG-MESSAGE"
+state = "enforced"
+owner = "@D4shot5"
+since = "0.0.0"
+review_by = "2027-06-14"
+rationale = "a registry entry with stock wording gives an agent nothing to act on: it names no item and no observed value"
+fp_budget = 0.05
+evidence = "crates/vivuko-diag/src/registry.rs"
+
+[[rule]]
+id = "G3-COMMENT"
+state = "enforced"
+owner = "@D4shot5"
+since = "0.0.0"
+review_by = "2027-06-14"
+rationale = "agents write comments that restate the code or go stale; a name, a type or a test says it instead"
+fp_budget = 0.05
+evidence = ".vivuko/guard/rule-tests/comment-test.yml"
+
+[[rule]]
+id = "G3-COMMENT-TS"
+state = "enforced"
+owner = "@D4shot5"
+since = "0.0.0"
+review_by = "2027-06-14"
+rationale = "the zero-comment policy for the framework TypeScript in js/"
+fp_budget = 0.05
+evidence = ".vivuko/guard/rule-tests/comment-ts-test.yml"
+
+[[rule]]
+id = "G3-WORKAROUND"
+state = "enforced"
+owner = "@D4shot5"
+since = "0.0.0"
+review_by = "2027-06-14"
+rationale = "agents hide code from rustfmt or the compiler with #[rustfmt::skip] or an always-false cfg instead of fixing it"
+fp_budget = 0.05
+evidence = ".vivuko/guard/rule-tests/workaround-test.yml"

@@ -5,6 +5,7 @@ mod config_comment;
 mod diag_registry;
 mod guard;
 mod output;
+mod rules;
 mod tool;
 mod tools;
 mod unsafety;

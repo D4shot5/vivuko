@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use vivuko_diag::Diagnostic;
 
 use crate::tool::{self, Step};
-use crate::{ast_grep, config_comment, diag_registry, output, tools, unsafety};
+use crate::{ast_grep, config_comment, diag_registry, output, rules, tools, unsafety};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -150,6 +150,11 @@ fn collect(root: &Path, mode: Mode) -> Vec<Check> {
             code: "G1-DIAG-ENTRY",
             label: "diag registry: entries and wording",
             diagnostics: diag_registry::check(root),
+        },
+        Check {
+            code: "G1-RULE-ENTRY",
+            label: "rules.toml vs registry and rule files",
+            diagnostics: rules::check(root),
         },
         from_step(root, &CLIPPY),
         Check {
