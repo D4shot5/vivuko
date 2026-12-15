@@ -38,7 +38,7 @@ RULE: a runtime layer calls only layers below it; tooling may call any layer. En
 | facade | `vivuko` | everything below | — |
 | batteries | `vivuko-db`, `vivuko-auth`, … | `vivuko-server`, `vivuko-policy`, `vivuko-diag` | sqlx, argon2, apalis, … |
 | agent | `vivuko-agent` | `vivuko-router`, `vivuko-server`, `vivuko-schema`, `vivuko-policy`, `vivuko-diag` | rmcp, jsonwebtoken |
-| core | `vivuko-macros` | `vivuko-diag` | syn, quote, rstml + rstml-control-flow (nothing heavier: proc macros compile first in every user build) |
+| core | `vivuko-macros` | `vivuko-diag` | syn, quote, rstml (nothing heavier: proc macros compile first in every user build) |
 | core | `vivuko-policy` | `vivuko-diag` | — (roles, resource policies, agent scopes, tenant rules) |
 | core | `vivuko-router` | `vivuko-diag` | ignore, serde_qs |
 | core | `vivuko-server` | `vivuko-router`, `vivuko-render`, `vivuko-rpc`, `vivuko-query` | axum, tower-http, tokio |
@@ -159,7 +159,7 @@ The action grammar is emitted by `vivuko-macros` as IR (into `OUT_DIR` and the m
 STAGE 1  compile
  src/routes/**    → build.rs codegen → routes.rs (per-route modules) + manifest.json
  manifest.json    → openapi.json · sdk.ts · query-hooks.ts
- view! { … }      → vivuko-macros (syn · quote · rstml + control-flow only) → SSR fns (Rust) + action IR (OUT_DIR)
+ view! { … }      → vivuko-macros (syn · quote · rstml only) → SSR fns (Rust) + action IR (OUT_DIR)
  action IR        → vivuko-compiler (oxc, run by `vivuko build`, never in a macro) → a-*.js
  runtime-js       → cargo xtask build-runtime (rolldown) → runtime.js
  islands/*.ts     → rolldown (+ bun install if npm deps) → i-*.js

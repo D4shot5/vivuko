@@ -142,7 +142,7 @@ fn page(post: Post) -> View {
 
         <h1>{&post.title}</h1>
 
-        <button on:click=call(like, post.id).optimistic(likes + 1) => likes>
+        <button on:click=call(like, post.id).optimistic(likes + 1).result(likes)>
             "♥ " {likes}
         </button>
 
@@ -161,7 +161,7 @@ fn page(post: Post) -> View {
 
 ### 8.2 Action grammar (what `on:*=` accepts, v0.3)
 ```
-action := call(fn, args…) [=> signal] [.optimistic(expr)] [.pending(signal)] [.error(signal)] [.then(action)]
+action := call(fn, args…) [.result(signal)] [.optimistic(expr)] [.pending(signal)] [.error(signal)] [.then(action)]
         | set(signal, expr) | toggle(signal) | push(signal, expr)
         | navigate(route) | submit(form) | swap(fragment_fn, "#target")
         | debounce(ms, action) | throttle(ms, action) | seq(action, action…)
@@ -173,7 +173,7 @@ op     := + - * / % == != < <= > >= && ||
 ```
 - Type-checked inside the macro (signals are typed). Out of grammar → `S0210` error with a fix: use an island.
 - Extension ops are namespaced (`motion.play`, `x3d.orbit`) and need their extension: an op from one that isn't installed is `S0220`, fixed by the `vivuko add` command it prints ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs)).
-- `.pending(busy)` sets `busy` while the call runs; the runtime also sets `aria-busy` on the trigger and disables submit buttons. `.error(err)` receives the diagnostic's user message when the call fails.
+- `.result(likes)` stores what the call returns in `likes`. `.pending(busy)` sets `busy` while the call runs; the runtime also sets `aria-busy` on the trigger and disables submit buttons. `.error(err)` receives the diagnostic's user message when the call fails.
 - `derived(expr)` declares a read-only computed signal from the same expression grammar; the browser recomputes it when its inputs change. It has no setter, so writing to it is a type error.
 - `<form action=fn>`: field names and types are checked against the server fn's arguments (or its `Form` struct) at compile time. An unknown field, or a required argument with no field, is `S0320`.
 - Compiled to JS by `vivuko-compiler` (oxc emit). No Rust→JS semantic gap.

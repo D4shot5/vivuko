@@ -134,9 +134,9 @@ There is no Node.js or npm in the toolchain. [DEPENDENCIES.md](DEPENDENCIES.md) 
 **Current milestone: v0.0, foundations.**
 
 - ✅ **In place:** the workspace, CI on Linux, macOS and Windows, the guard runner, the diagnostics registry, the first v1
-  schemas, and the [rebuild-time experiment](rfcs/decisions/0001-dev-rebuilds.md).
-- 🔨 **Still open:** experiments for the `view!` macro and the 2 KB browser runtime, freezing the v1 schemas, and the task files
-  for v0.1.
+  schemas, and experiments for [rebuild times](rfcs/decisions/0001-dev-rebuilds.md) and the
+  [`view!` macro](rfcs/decisions/0002-view-parser.md).
+- 🔨 **Still open:** the experiment for the 2 KB browser runtime, freezing the v1 schemas, and the task files for v0.1.
 
 The server core comes next, in v0.1. The [roadmap](docs/plan/13-roadmap.md#v00-foundations-weeks-12) has the full checklist.
 
