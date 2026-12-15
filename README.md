@@ -14,7 +14,7 @@ and AI agents can call it safely.
 
 > [!WARNING]
 > 🚧 **Pre-alpha: you can't build an app with Vivuko yet.** The repository is at v0.0 (foundations). What works today is
-> the error and diagnostics crate and the quality tooling. Everything marked 🗓️ below is planned, not shipped.
+> the error and diagnostics crate and the quality tooling. Everything else on this page is planned, and marked 🗓️ in the tables.
 
 **Contents:** [Why Vivuko](#-why-vivuko) · [Features](#-features) · [Code](#-what-the-code-looks-like) ·
 [Tech stack](#-tech-stack) · [Status](#-project-status) · [Roadmap](#-roadmap) ·
@@ -22,23 +22,28 @@ and AI agents can call it safely.
 
 ## 💡 Why Vivuko
 
-Coding agents now write a lot of web code, and apps are increasingly called by agents as well as by people. Vivuko treats
-agents as first-class users in both roles.
+Coding agents now write a lot of web code, and apps are increasingly called by agents as well as by people. Vivuko is
+designed for agents in both roles. These are the ideas it is being built on:
 
 🎯 **The main goal: make bugs hard to write.** The compiler and the guards should stop a mistake before it merges, whether an
 agent or a person made it. No framework can promise zero bugs, so Vivuko plans to test each protection against real buggy code and
 publish how many bugs still slip through.
 
 - 🤖 **Agents as builders.** Errors are structured JSON with a stable code, a cause and a fix. Guards check every change,
-  and generated code has to pass them too.
+  and generated code has to pass them too. This already runs on Vivuko's own code.
 - 📞 **Agents as callers.** One attribute on a server function will expose it as an MCP tool, with scopes, confirmation
   for destructive actions and an audit trail.
-- 🦀 **Bugs that don't compile.** Typed ids, permissions, secrets and validated input turn whole classes of web bugs into
-  compile errors.
-- 🔋 **One crate.** Database, auth, sessions, forms, cache, jobs, mail and storage come from `vivuko`, not from a dozen
+- 🦀 **Bugs that don't compile.** Typed ids, permissions, secrets and validated input will turn whole classes of web bugs
+  into compile errors.
+- 🔋 **One crate.** Database, auth, sessions, forms, cache, jobs, mail and storage will come from `vivuko`, not from a dozen
   crates you wire together yourself.
 - 🧩 **Your choice.** Our parts are the suggestion. You'll be able to point one at another service, plug in your own, or leave it
-  out, and Vivuko will list any protection that choice switches off.
+  out, and Vivuko will list any protection that choice switches off. Our own parts will have to earn being the default: they'll be
+  compared with the strongest alternatives on features, speed and how well agents work with them.
+- ☁️ **Stateless servers.** Any server will be able to answer any request, with no sticky sessions. Sessions, jobs and files
+  live in shared stores, and UI state lives in the page.
+- 📏 **Measured, not promised.** Risky ideas are tested before they're built, and the results are published even when they
+  miss the target, as in [ADR-0001](rfcs/decisions/0001-dev-rebuilds.md) on rebuild times.
 
 ## ✨ Features
 
@@ -49,7 +54,8 @@ publish how many bugs still slip through.
 | 🩺 | Machine-readable diagnostics in the `vivuko.diag/1` JSON format, backed by a registry of error codes | [`crates/vivuko-diag`](crates/vivuko-diag) |
 | 🚦 | Typed errors and results for handlers: `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()` | [`crates/vivuko`](crates/vivuko) |
 | 🛡️ | One command for formatting, strict Clippy, ast-grep rules, dependency audits and tests: `cargo xtask guard` | [`xtask`](xtask) |
-| 📐 | Versioned JSON Schemas for every file format the framework reads or writes | [`schemas`](schemas) |
+| 📐 | Versioned JSON Schemas for the diagnostics, guard and project files defined so far | [`schemas`](schemas) |
+| ⏱️ | A benchmark for how long a code edit takes to show up in a 50-route app | [`js/rebuild-bench`](js/rebuild-bench) |
 
 ### 🗓️ Planned for 1.0
 
@@ -59,6 +65,7 @@ publish how many bugs still slip through.
 | ⚡ | Streaming server-side rendering with an HTML-like `view!` macro | v0.1 |
 | 🔌 | Type-safe RPC through `#[server]` functions, with CSRF protection and idempotency keys | v0.1 |
 | 🐘 | PostgreSQL and SQLite with compile-time checked SQL | v0.1 |
+| 🧩 | Public adapters, so you can use another service, your own code or another crate in place of a built-in part | from v0.1 |
 | 🧠 | Development MCP server, so coding agents can inspect routes and functions | v0.1 |
 | 📝 | Forms that work without JavaScript, plus sessions, cache and authentication | v0.2 |
 | 🧭 | SPA navigation and partial page updates from a runtime of 2 KB or less | v0.2 |
@@ -124,8 +131,14 @@ There is no Node.js or npm in the toolchain. [DEPENDENCIES.md](DEPENDENCIES.md) 
 
 ## 📍 Project status
 
-**Current milestone: v0.0, foundations.** The workspace, CI on Linux, macOS and Windows, the guard runner, the diagnostics
-registry and the v1 schemas are in place. The server core comes next, in v0.1.
+**Current milestone: v0.0, foundations.**
+
+- ✅ **In place:** the workspace, CI on Linux, macOS and Windows, the guard runner, the diagnostics registry, the first v1
+  schemas, and the [rebuild-time experiment](rfcs/decisions/0001-dev-rebuilds.md).
+- 🔨 **Still open:** experiments for the `view!` macro and the 2 KB browser runtime, freezing the v1 schemas, and the task files
+  for v0.1.
+
+The server core comes next, in v0.1. The [roadmap](docs/plan/13-roadmap.md#v00-foundations-weeks-12) has the full checklist.
 
 Nothing is published to crates.io yet. ⭐ Star or watch the repository to follow along.
 
@@ -189,7 +202,7 @@ cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag
 | [`crates/vivuko`](crates/vivuko) | The public crate that apps will depend on |
 | [`crates/vivuko-diag`](crates/vivuko-diag) | Diagnostics, errors and the code registry |
 | [`xtask`](xtask) | Repository tooling behind `cargo xtask` |
-| [`js`](js) | The browser runtime and its tests |
+| [`js`](js) | The start of the browser runtime, its tests and the rebuild benchmark |
 | [`schemas`](schemas) | Versioned JSON Schemas |
 | [`.vivuko/guard`](.vivuko/guard) | Guard rules, tool pins and exceptions |
 | [`bugs`](bugs) | Records of bugs that reached `main`, and the check each one added |
@@ -211,6 +224,10 @@ and Tower layers at any point.
 **Will I need WebAssembly, Node.js or npm?**
 No. Pages are rendered on the server, with a small JavaScript runtime for interactivity. Optional TypeScript islands use Bun
 for type-checking.
+
+**Do I have to use Vivuko's database, auth or styling?**
+No. They will be suggestions, and you will be able to replace or leave out each one. Tokio, Axum, the router, `view!` and the
+permission core stay, because everything else is built on them.
 
 **What does "agent-first" mean?**
 The framework is designed for AI coding agents that write the app and for AI agents that use it through MCP. It works the
