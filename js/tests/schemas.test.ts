@@ -38,6 +38,18 @@ const names = readdirSync(schemaDir)
 
 const ajv = new Ajv2020({ strict: true, allErrors: true });
 
+test("a frozen schema never changes", () => {
+  const lines = readFileSync(join(schemaDir, "frozen.sha256"), "utf8").trim().split("\n");
+  expect(lines.length).toBeGreaterThan(0);
+  for (const line of lines) {
+    const [hash = "", file = ""] = line.split("  ");
+    const now = new Bun.CryptoHasher("sha256")
+      .update(readFileSync(join(schemaDir, file)))
+      .digest("hex");
+    expect({ file, hash: now }).toEqual({ file, hash });
+  }
+});
+
 test("every fixture folder belongs to a schema", () => {
   const orphans = readdirSync(fixtureDir).filter((name) => !names.includes(name));
   expect(orphans).toEqual([]);

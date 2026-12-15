@@ -129,12 +129,12 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [x] `cargo xtask guard --fast|--full` as the pre-`vivuko` guard runner ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
 - [x] spike S1: passed in part, provisional until the bench machine repeats it ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md))
 - [x] spike S2: passed ([ADR-0002](../../rfcs/decisions/0002-view-parser.md))
-- [ ] spike S3 by the dev while agents scaffold ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
+- [x] spike S3 by the dev while agents scaffold: passed ([ADR-0003](../../rfcs/decisions/0003-browser-runtime.md)) ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
 - [x] framework `AGENTS.md` + the first `dev-skills/` (`fw-*`); the others land with the code they teach
 - [ ] task files with acceptance tests for v0.1, `cargo xtask plan-check` ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task), [§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo), [§25.8](11-build-kit.md#258-readiness-check-before-every-milestone))
 - [x] from the day-1 checklist: protected `main` with required checks, squash merges, private vulnerability reporting, `SECURITY.md`, CI runners
 - [ ] rest of the day-1 checklist ([§25.7](11-build-kit.md#257-day-1-checklist)): org, registries, domain, bots, bench machine, services
-- [ ] v0.0 specs frozen ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
+- [x] v0.0 specs frozen, except `tools.toml`, which waits for checksummed downloads in v0.2 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
 - **Exit:** CI green on an empty workspace; S1–S3 ADRs written; `plan-check` green for v0.1
 
 ### v0.1: Server Core + Agent Core (weeks 3–10)
@@ -197,6 +197,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - **Exit:** a full CRUD app with login works with JS off and enhanced with JS on; e2e T14 green; its CRUD parts come from `vivuko gen resource` with zero guard findings
 
 ### v0.3: Resumable Client + Runtime Agents (weeks 19–28)
+- [ ] forms, form restore and signals as chunks of their own, so the first script stays ≤ 2 KB ([ADR-0003](../../rfcs/decisions/0003-browser-runtime.md))
 - [ ] signals, action grammar + event modifiers, action IR → `vivuko-compiler` (oxc) in `vivuko build`, optimistic + rollback, View Transitions, handler-chunk prefetch on idle/visible (`modulepreload`)
 - [ ] per-instance signals namespaced by `use_id()`, state patches scoped per `<vivuko-outlet>`
 - [ ] core behaviors: `use:dialog`, `use:popover` (+ fallback positioning), `use:dismiss`, `use:roving_focus`, `use:focus_trap`; `G4-BEHAVIOR-ARIA`

@@ -15,7 +15,7 @@ Every persisted or exchanged format is a JSON Schema in `schemas/<name>.v1.json`
 - The schema compiles in ajv strict mode: give every `required` inside `if` / `then` its `properties` entry, and a `type` next to `unevaluatedProperties`
 - `schemas/fixtures/<name>.v1/valid/` and `invalid/` each hold at least one file; every invalid fixture fails for the reason in its name
 - Objects set `additionalProperties: false` (or `unevaluatedProperties: false` with `$ref`); new fields are optional and additive
-- A frozen schema (§25.5) never changes meaning: a breaking change is a new `v2` file plus an N−1 reader for `v1`
+- A frozen schema (§25.5) never changes meaning: a breaking change is a new `v2` file plus an N−1 reader for `v1`. `schemas/frozen.sha256` lists the frozen ones, and a test fails when one changes
 
 ## Steps
 1. Write `schemas/<name>.v1.json`; copy the shape of `schemas/rules.v1.json`.

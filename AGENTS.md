@@ -70,6 +70,8 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
 - **Every guard rule is data** in `.vivuko/guard/rules.toml` (`schemas/rules.v1.json`, [§23](docs/plan/10-stability-and-evergreen.md#1-rule-lifecycle)):
   each ast-grep rule needs an entry whose state matches its severity (`enforced` = `error`, `shadow` / `proposed` = `warning`),
   and an enforced rule names its evidence. A new rule starts in `shadow`; findings of shadow rules never block (`G1-RULE-ENTRY`).
+- **Frozen schemas don't change.** `schemas/frozen.sha256` lists them, and the `js` tests fail when one differs. A change needs an RFC and a
+  new version ([§25.5](docs/plan/11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them)).
 - **Exceptions** live in `.vivuko/guard/exceptions.toml` (EXC-0001: `xtask` writes the unsafe baseline; EXC-0002: `cargo xtask bug new` writes a bug record).
 
 ## Protected paths (human review, CODEOWNERS)
