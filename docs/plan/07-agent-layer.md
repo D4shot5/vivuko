@@ -232,7 +232,7 @@ metadata:
 ```
 
 ### "Without sweat" framework rules
-- **One obvious way.** Each task has exactly one blessed API (table in `AGENTS.md`); alternatives get deprecated. Styling: tokens + Tailwind + `Variants`; UI: registry components ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)).
+- **One obvious way per app.** Within an app, each task has exactly one API (table in `AGENTS.md`, generated from the app's choices, [§7](03-api-and-batteries.md#7-batteries-included-one-crate)). The framework never ships two APIs of its own for one task. Suggested styling: tokens + Tailwind + `Variants`; UI: registry components ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)).
 - **Commands over boilerplate.** `vivuko gen` / `vivuko add` write scaffolds deterministically, so agents don't hand-write them.
 - **Machines fix mechanics.** `vivuko fix` applies every machine-applicable fix and `vivuko sync` regenerates every derived file; agents never hand-fix either ([§18.3](#183-machines-fix-mechanical-problems)).
 - **Errors teach.** Every diagnostic carries `kind` (cause/symptom), evidence, `fix`, `forbidden_fixes`, `verify` and a `skill` pointer ([§15](#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes)).
@@ -392,7 +392,7 @@ expect = { ok = "Published" }
 ### 18.2 The paved-road invariant
 - Output of every `vivuko new` template, `vivuko gen …`, `vivuko add …` and `vivuko ui add` passes `vivuko guard --full` with **zero edits**. T23 checks every template × generator combination. A guard finding in generated code is a **generator bug**, fixed in the framework, never by the agent.
 - Generators are deterministic: same inputs, same bytes (T23 regenerates and diffs).
-- Generators always emit the current blessed API, so "one obvious way" is the default output, not a rule to remember. When a new rule lands, T23 forces the generators to comply in the same PR.
+- Generators always emit the current API for the app's choices, so "one obvious way per app" is the default output, not a rule to remember. When a new rule lands, T23 forces the generators to comply in the same PR.
 
 ### 18.3 Machines fix mechanical problems
 | Situation | Mechanism | Agent turns |

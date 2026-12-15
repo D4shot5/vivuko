@@ -73,7 +73,9 @@ Use: `<Card title="Plan" variant=CardVariant::Outline><p>"…"</p><Card:footer><
 - Each behavior is a lazy chunk counted in the per-route JS budget (T12); the 2 KB initial runtime is unchanged.
 - Action grammar gains event modifiers: `on:keydown.escape`, `.enter`, `.space`, `.arrow_up`, `.arrow_down`, `.home`, `.end`, `.prevent`, `.stop`, `.outside`, `.once`.
 
-### L3 · Styling: one blessed path
+### L3 · Styling: one suggested path
+An app can use plain stylesheets instead: `[use] styling = "css"` in `Vivuko.toml` turns off Tailwind, class validation and `G4-STYLE-OVERUSE`. The UI registry's components need the suggested path (D32).
+
 | Part | Decision |
 |---|---|
 | tokens | `theme.toml` → CSS custom properties (colors, radius, spacing, fonts, shadows, `[motion]` durations / easings / springs, `[depth]` layers; light + dark), emitted once in the layout CSS |

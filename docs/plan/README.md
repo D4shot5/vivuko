@@ -23,7 +23,7 @@
 ### What to build (reference, by type)
 | File | Sections | Inside |
 |---|---|---|
-| [00-overview.md](00-overview.md) | [§1](00-overview.md#1-vision--core-pillars), [§3](00-overview.md#3-decisions) | pitch, the main goal, 10 pillars, the rules, decisions D1–D31 |
+| [00-overview.md](00-overview.md) | [§1](00-overview.md#1-vision--core-pillars), [§3](00-overview.md#3-decisions) | pitch, the main goal, 10 pillars, the rules, decisions D1–D32 |
 | [01-toolchain-and-dependencies.md](01-toolchain-and-dependencies.md) | [§2](01-toolchain-and-dependencies.md#2-toolchain), [§6](01-toolchain-and-dependencies.md#6-dependencies-workspacedependencies) | Rust toolchain, compile budgets, JS + Python policies, every pinned crate and tool |
 | [02-architecture.md](02-architecture.md) | [§4](02-architecture.md#4-architecture--topology), [§5](02-architecture.md#5-workspace-layout) | layer stack, crates, production process, flows, dev loop, build pipeline, stateless instances, repo layout |
 | [03-api-and-batteries.md](03-api-and-batteries.md) | [§7](03-api-and-batteries.md#7-batteries-included-one-crate), [§8](03-api-and-batteries.md#8-public-api-surface) | batteries with ship dates, extensions, generators, route file, action grammar, islands, CLI, type states |
@@ -104,6 +104,8 @@ Section numbers are permanent: every `§` reference in these files is a link, an
 | `vivuko.diag/1` | the JSON every check and error emits | [§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes) |
 | `labs` / `agent` / `strict` | guard profiles (lanes) | [§23](10-stability-and-evergreen.md#23-evolution-without-friction-rules-must-not-freeze-progress) |
 | silent bug rate | eval runs with green guards but a failing hidden test ÷ runs with green guards | [§18](07-agent-layer.md#18-ship-first-loop-features-not-fights) |
+| integration bar | what a battery must show before `vivuko new` turns it on: features, cost, agent results, swapping | [§7](03-api-and-batteries.md#7-batteries-included-one-crate) |
+| `uncovered` | a bug-class map row that an app's own choices switched off; listed in `vivuko status` and `trust.json` | [§7](03-api-and-batteries.md#7-batteries-included-one-crate) |
 | bug corpus | one buggy program and its corrected twin per bug class; proves the bug-class map | [§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) |
 | paved road | everything `vivuko` generates passes every guard as generated | [§18](07-agent-layer.md#18-ship-first-loop-features-not-fights) |
 | fight rate | agent turns spent on guard + compile failures ÷ all turns | [§18](07-agent-layer.md#18-ship-first-loop-features-not-fights) |

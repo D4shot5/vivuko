@@ -18,7 +18,7 @@
 | forms | no-JS forms, progressive enhancement, field errors, same validation both sides | v0.2 |
 | rendering | streaming SSR (in-order and `async` in v0.1, out-of-order in v0.4; per route, [§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)), **SSG** `#[page(prerender)]`, **ISR** `#[page(revalidate)]`, `<Deferred>` holes, per-route HTTP cache ([§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) | v0.1 / v0.4 |
 | offline | **PWA**: manifest, generated service worker, offline route ([§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) | v0.5 / v1.1 |
-| CSS | one path: `theme.toml` tokens + Tailwind v4 standalone + `Variants` / `cn!`; scoped `style!` as escape hatch ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | v0.2 / v0.4 |
+| CSS | suggested path: `theme.toml` tokens + Tailwind v4 standalone + `Variants` / `cn!`; scoped `style!` as escape hatch ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | v0.2 / v0.4 |
 | components | `#[component]`, props, children, slots, attrs, stable ids, behaviors ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | v0.1 / v0.3 |
 | UI library | starter set (5 components) bundled with `vivuko new` | 1.0 |
 | UI library | registry + `vivuko ui add`, component waves ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | 1.1 · 1.0 |
