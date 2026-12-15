@@ -67,9 +67,11 @@ Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 
 | Spec | File | Frozen by |
 |---|---|---|
 | `vivuko.diag/1`, `vivuko.trust/1` | `schemas/diag.v1.json`, `schemas/trust.v1.json` | v0.0 |
-| `rules.toml`, `exceptions.toml`, `vivuko.lock`, `fallbacks.toml` | `schemas/*.v1.json` | v0.0 |
+| `rules.toml`, `exceptions.toml`, `vivuko.lock` | `schemas/*.v1.json` | v0.0 |
 | `tools.toml` | `schemas/tools.v1.json` | v0.2 week 11, once it can describe a checksummed download (`vivuko tools fetch`: squawk, Tailwind, uv) |
-| `bugs/*.toml`, `.vivuko/guard/ratchet.toml`, `supply-chain/unsafe.json` | `schemas/bug.v1.json`, `schemas/ratchet.v1.json`, `schemas/unsafe.v1.json` | v0.0 |
+| `bugs/*.toml`, `supply-chain/unsafe.json` | `schemas/bug.v1.json`, `schemas/unsafe.v1.json` | v0.0 |
+| `.vivuko/fallbacks.toml` | `schemas/fallbacks.v1.json` (draft in v0.0) | v0.2 week 13, with the first fallback in runtime-js |
+| `.vivuko/guard/ratchet.toml` | `schemas/ratchet.v1.json` (draft in v0.0) | v0.2 week 17, before it is enforced; the week-8 baseline uses the draft |
 | `vivuko.manifest/1` | `schemas/manifest.v1.json` (draft in v0.0) | week 4 |
 | `Vivuko.toml` v1 | `schemas/vivuko-toml.v1.json` + `Vivuko.toml.example` | week 4 |
 | RPC wire (`X-Vivuko-Rpc: 1`) + resumable state (`vivuko/state;v=1`) | `schemas/rpc.v1.json`, `schemas/state.v1.json` | week 6 |

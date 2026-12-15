@@ -134,7 +134,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] task files with acceptance tests for v0.1, `cargo xtask plan-check` ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task), [§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo), [§25.8](11-build-kit.md#258-readiness-check-before-every-milestone))
 - [x] from the day-1 checklist: protected `main` with required checks, squash merges, private vulnerability reporting, `SECURITY.md`, CI runners
 - [ ] rest of the day-1 checklist ([§25.7](11-build-kit.md#257-day-1-checklist)): org, registries, domain, bots, bench machine, services
-- [x] v0.0 specs frozen, except `tools.toml`, which waits for checksummed downloads in v0.2 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
+- [x] v0.0 specs frozen; `tools.toml`, `fallbacks.toml` and `ratchet.toml` freeze in v0.2, when they are first used for real ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
 - **Exit:** CI green on an empty workspace; S1–S3 ADRs written; `plan-check` green for v0.1
 
 ### v0.1: Server Core + Agent Core (weeks 3–10)
