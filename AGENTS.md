@@ -32,6 +32,9 @@ Read the skill before a task it covers. They follow the Agent Skills format and 
 | [`dev-skills/fw-add-diag-code`](dev-skills/fw-add-diag-code/SKILL.md) | the framework emits a new diagnostic code or changes what one says |
 | [`dev-skills/fw-add-guard-rule`](dev-skills/fw-add-guard-rule/SKILL.md) | adding, refining, promoting or retiring a guard rule |
 | [`dev-skills/fw-add-wire-format`](dev-skills/fw-add-wire-format/SKILL.md) | adding or changing a `schemas/*.v1.json` format or a file it describes |
+| [`dev-skills/fw-caveman`](dev-skills/fw-caveman/SKILL.md) | the user asks for caveman mode, terse replies or fewer tokens |
+| [`dev-skills/fw-caveman-commit`](dev-skills/fw-caveman-commit/SKILL.md) | the user asks for a terse commit message |
+| [`dev-skills/fw-caveman-review`](dev-skills/fw-caveman-review/SKILL.md) | the user asks for terse review comments |
 
 The other `fw-*` skills of [§25.3](docs/plan/11-build-kit.md#253-agent-kit-for-the-framework-repo) land with the code they teach.
 
