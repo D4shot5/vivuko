@@ -17,6 +17,7 @@
 ### Public API rules (checked by G9 + `cargo-public-api`)
 - `#[non_exhaustive]` on every public enum and every config/options struct
 - sealed traits for extension points that users shouldn't implement
+- ports ([§24.1](#241-ports-and-adapters-for-everything-fast-moving)) are never sealed: apps implement them (D32). A method added to a port after 1.0 has a default body
 - builders instead of public fields; `#[must_use]` on builders and results
 - no foreign types in signatures (Q8)
 - `#[deprecated(since = "0.x", note = "use Y; `vivuko upgrade` fixes this")]` + a codemod for **every** deprecation
@@ -49,6 +50,7 @@ All schemas live in `schemas/` and are published. Fixture tests: the current rea
 - `cargo xtask release` refuses to publish unless its gates pass, including the freshness gate ([§24.7](#247-freshness-gate-on-every-release-10-above-all)). Gates phase in:
   - from v0.1: semver-checks, public API diff reviewed, changelog (from `committed` commits), skills version bumped ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat))
   - from v0.1: bug corpus green (`G9-CLASS-UNTESTED`, [§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)), no open `bugs/` entry that is a security or data-loss bug, and no silent bug in a mapped class ([§18.6](07-agent-layer.md#186-friction-is-measured))
+  - from v0.1, per battery: the integration bar ([§7](03-api-and-batteries.md#7-batteries-included-one-crate)); a battery below it ships as `preview`, off by default
   - from v0.3: codemods tested, docs versioned
   - from v0.5: compat suite; the ecosystem run joins when it ships (1.1 with 1 dev, v0.5 with 2)
 - After 1.0: every edition stays supported through 1.x ([§24.3](#243-editions-instead-of-a-20)). If a 2.0 is ever needed, the 1.x LTS branch gets security + critical fixes for ≥ 18 months after it. Yanked only for security or data loss.
@@ -243,7 +245,7 @@ Every ADR in `rfcs/decisions/` carries `revisit_when` + `review_by`; `vivuko doc
 > Goal: on 1.0 day nothing in the stack is already behind, and staying current afterwards costs minutes per release, not a rewrite. Legacy comes from five places: **pinned externals, frozen formats, copied code, platform workarounds and big-bang majors.** Each one gets a mechanism below.
 
 ### 24.1 Ports and adapters for everything fast-moving
-User code talks to `vivuko`-owned traits (ports). Each external crate or service is one adapter behind a port, and every adapter passes the port's **contract test suite**. Swapping an adapter = a new adapter passes the contract tests, runs in shadow, then replaces the old one. User code doesn't change.
+User code talks to `vivuko`-owned traits (ports). Each external crate or service is one adapter behind a port, and every adapter passes the port's **contract test suite**. Swapping an adapter = a new adapter passes the contract tests, runs in shadow, then replaces the old one. User code doesn't change. Ports and their contract suites (`vivuko::test::contract`) are public, so an app's own adapter is held to the same tests as ours ([§7](03-api-and-batteries.md#7-batteries-included-one-crate)).
 
 | Port | Adapter today | Why it will change | Fallback / second adapter |
 |---|---|---|---|

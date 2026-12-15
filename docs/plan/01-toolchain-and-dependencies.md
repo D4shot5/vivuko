@@ -75,7 +75,7 @@ How: rustc compiles a crate as a unit, so per-route files only help incremental 
 | minify / parse / emit JS | `oxc` | Rust |
 | lint + format JS/TS | `biome` 2.6 | Rust binary |
 | CSS | `lightningcss` | Rust |
-| Tailwind (blessed utility layer, [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | Tailwind v4.3.5 standalone binary, pinned + checksummed, fetched by `vivuko tools fetch` into a local cache (CI and the docker preset cache it, so builds work offline) | no Node |
+| Tailwind (suggested utility layer, [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | Tailwind v4.3.5 standalone binary, pinned + checksummed, fetched by `vivuko tools fetch` into a local cache (CI and the docker preset cache it, so builds work offline) | no Node |
 | browser e2e | `chromiumoxide` (CDP), `fantoccini` (WebDriver) | Rust |
 | load test / MCP tests | `oha` / `rmcp` client | Rust |
 | **npm packages for islands** | **`bun install`** | Bun |

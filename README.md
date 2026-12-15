@@ -37,6 +37,8 @@ publish how many bugs still slip through.
   compile errors.
 - 🔋 **One crate.** Database, auth, sessions, forms, cache, jobs, mail and storage come from `vivuko`, not from a dozen
   crates you wire together yourself.
+- 🧩 **Your choice.** Our parts are the suggestion. You'll be able to point one at another service, plug in your own, or leave it
+  out, and Vivuko will list any protection that choice switches off.
 
 ## ✨ Features
 

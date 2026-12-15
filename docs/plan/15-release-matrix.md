@@ -67,6 +67,7 @@ Before 1.0: one release per milestone, plus a nightly `next` channel. After 1.0:
 |---|---|
 | `db`, `config`, `security`, `time`, `rand`, `types`, `sync`, `test` (`TestApp`), `otel` basic | 0.1 |
 | `form`, `session`, `cache`, `auth` (password, magic link, OAuth), `vivuko add auth` | 0.2 |
+| choice (D32): public ports + contract suites, `[use]`, `vivuko::raw`, `#[repo(external)]`, `uncovered`, integration bar | 0.1 for `db`; then with each battery |
 | resource policies, tenant scoping (`TenantDb`, `S0611`), batch loader | 0.2 |
 | `storage`, `assets` (`S0520`), `mail`, `jobs` + `#[cron]`, full `otel` | 0.4 |
 | ISR render cache in `cache` | 0.4 |

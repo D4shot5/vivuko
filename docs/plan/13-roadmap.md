@@ -119,6 +119,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] `future.yml` lane skeleton (Rust beta/nightly first), `.vivuko/fallbacks.toml` format, `vivuko.lock` format
 - [ ] zero-comment policy from commit 1: `G3-COMMENT`, `G3-COMMENT-TS`, `G3-WORKAROUND`, `G1-CONFIG-COMMENT`, `exceptions.toml` + `#[vivuko::exception]`
 - [ ] lint set v2 ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G2): casts, indexing, `expect`; disallowed wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels, local-disk writes, `thread_local!`; `overflow-checks = true` in release; `cargo-deny` `[bans.build]`, `cargo geiger` baseline in `supply-chain/unsafe.json`, `cargo vet` `unsafe-reviewed` criterion (Q27); `bugs/` format (`cargo xtask bug new` until `vivuko` exists)
+- [ ] optional `uncovered[]` in `trust.v1.json` before the freeze (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate))
 - [ ] extension hooks in the v0.0 specs: `EXT-<NAME>-NNN` in `vivuko.diag/1`, `pack` in `rules.toml` ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs))
 - [ ] `cargo xtask guard --fast|--full` as the pre-`vivuko` guard runner ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
 - [ ] spikes S1–S3 by the dev while agents scaffold ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
@@ -151,6 +152,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] bug corpus for every map row whose check ships in v0.1, `G9-CLASS-UNTESTED` ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)); later milestones add entries with their checks
 - [ ] eval harness records fight rate and silent bug rate ([§18.6](07-agent-layer.md#186-friction-is-measured)); eval pass = `guard --fast` + hidden tests until v0.2
 - [ ] port traits + contract test harness for db and cache (in-memory adapters double as second implementations)
+- [ ] choice, part 1 (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate)): public ports + `vivuko::test::contract`, `[use]` in `Vivuko.toml` (reserved before its week-4 freeze), `vivuko::raw`, `#[repo(external)]`, `uncovered` in `vivuko status`; integration bar for `db`
 - [ ] skills v1: `vivuko-routes`, `vivuko-data`, `vivuko-view`, `vivuko-db`, `vivuko-testing`, `vivuko-guard-fix`, `vivuko-debug`; `vivuko skills sync|lint|test`; `AGENTS.md` + `CLAUDE.md`
 - [ ] ratchet baseline + exception registry (`until`, `G9-EXCEPTION-ORPHAN`), `labs` / `agent` / `strict` profiles, `vivuko agent doctor`
 - [ ] **compile-time baseline measured** (cold `minimal` / `saas`, incremental route edit); [§2](01-toolchain-and-dependencies.md#2-toolchain) budgets set from it
@@ -165,6 +167,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] `vivuko::form`, `session`, `cache`, `auth` (password, magic link, OAuth), `vivuko add auth` (tracked in `vivuko.lock`, 3-way merge on upgrade)
 - [ ] framework-owned migrations (sessions, idempotency) with expand/contract, applied once per deploy under an advisory lock (`S0903`)
 - [ ] `vivuko-policy` resource policies (`#[require(can = …)]`), tenant scoping (`Tenant` extractor → `TenantDb`, `#[repo(tenant)]`, `S0611`), `vivuko::db` batch loader
+- [ ] choice, part 2 (D32): public ports for `session`, `cache` and the auth provider; `uncovered` in `trust.json`; integration bar for each
 - [ ] static components: `#[component]` with props as arguments (generated `<Name>Props`), typed contexts (`S0232`), `Children`, `Slot`, `Attrs`, `use_id()`, components + props schemas in `manifest.json` → dev MCP `components.list`
 - [ ] Q1 hygiene + Q2 expanded-code lint fixtures, Q3 docs lints, Q7 public API diff comment; `G4-TEST-BRANCH`, `G4-DOCTEST-IGNORE`, `G4-DOC-NO-EXAMPLE`, `G3-TEST-NAME`
 - [ ] diag dev overlay with "copy for agent", `G9-CODE-UNTESTED`, generated code index (`docs/codes.md`, `vivuko explain --list`)
@@ -215,7 +218,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] ISR: `#[page(revalidate)]`, render cache (moka / redis / object storage), normalized `Search` keys + LRU cap, dedup re-render, `revalidate` / `invalidate_tag`, freshness from the shared tag versions (broadcast only frees memory early), `<Deferred>` holes, `vivuko cache …` CLI
 - [ ] guards `G4-ISR-PERSONALIZED`, `G4-REVALIDATE-NO-TAG`; skill `vivuko-rendering`
 - [ ] OpenAPI 3.1 + `sdk.ts` from `vivuko-schema`
-- [ ] `vivuko::storage` (+ image resize), `mail` (+ catcher), `jobs` + `#[cron]` (one enqueue per slot) + `job_key` dedupe, `tx.enqueue` outbox (`R5130`), full `otel`; each behind its port with contract tests; framework migrations for jobs
+- [ ] `vivuko::storage` (+ image resize), `mail` (+ catcher), `jobs` + `#[cron]` (one enqueue per slot) + `job_key` dedupe, `tx.enqueue` outbox (`R5130`), full `otel`; each behind its public port with contract tests and the integration bar (D32); framework migrations for jobs
 - [ ] `vivuko.jobs/1` reserved ([§14.4](06-python-and-data.md#144-l2-python-workers-over-vivukojobs1)): `#[job(worker = …)]` declarations, `#[job_done]`, lease endpoints on the internal port, `schemas/jobs.v1.json`, Rust contract tests with an in-test client, `R5110` / `R5111` / `R5120`
 - [ ] `future.yml` full lane (foundation deps' pre-releases, Tailwind/TS/Bun next, MCP draft, browser beta channels); fallback-sunset job
 - [ ] presets native + docker, `vivuko doctor`, web vitals T16 + JS budgets in G9; split debug info + upload; expand/contract migrations + `G5-MIGRATION-COMPAT`; `/metrics` internal port

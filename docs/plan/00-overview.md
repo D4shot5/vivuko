@@ -1,6 +1,6 @@
 # Overview: Vision, Rules, Decisions
 
-> Pitch, pillars, the non-negotiable rules, and every decision (D1–D31).
+> Pitch, pillars, the non-negotiable rules, and every decision (D1–D32).
 > Sections: [§1](#1-vision--core-pillars), [§3](#3-decisions). Part of the `vivuko` framework plan; index and § map in [README](README.md).
 
 > Name: **`vivuko`**, locked 2026-12-14 (D1). It replaces `ponto` (locked 2026-12-13 in place of the placeholder `start`), which failed the trademark knockout search; reservations in [§25.7](11-build-kit.md#257-day-1-checklist) once counsel confirms the new search.
@@ -21,7 +21,7 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 2. **Server-first, then resumable**: SSR + forms that work without JS + partial swaps → then signals + an action grammar compiled to tiny JS. No hydration. Wasm never required.
 3. **TanStack-grade type safety**: file routes → typed route tree, typed links, typed search params, loaders, prefetch, optimistic updates.
 4. **One schema, many outputs**: `schemars` → OpenAPI 3.1 + MCP tool schemas + TS types + TanStack Query hooks. Validation is serde (shape) + `garde` (rules); schemars only *describes*, it never validates.
-5. **One crate, batteries included**: db, auth, sessions, forms, cache, jobs, mail, storage, realtime, AI, i18n, observability, testing.
+5. **One crate, batteries included, every battery optional**: db, auth, sessions, forms, cache, jobs, mail, storage, realtime, AI, i18n, observability, testing. Ours are the suggestion; an app can re-point, replace or leave out each one (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate)).
 6. **Trust by default**: G0–G9 guard layers prove that agent-built code is safe to merge.
 7. **Evergreen**: ports and adapters for everything fast-moving, platform-first with expiring fallbacks, editions instead of a 2.0, generated over copied, and a freshness gate on every release ([§24](10-stability-and-evergreen.md#24-evergreen-by-design-10-must-not-ship-as-legacy)).
 8. **Ship features, not fights**: generators whose output passes every guard as generated, machines that fix mechanical problems, hooks sized to their latency, and friction measured and fixed in the framework ([§18](07-agent-layer.md#18-ship-first-loop-features-not-fights)).
@@ -31,7 +31,7 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 ### Rules
 - Building block (HTTP, serde, parser) → **reuse a crate**. Opinion (rendering, routing, RPC, reactivity, agent layer) → **own it**.
 - **tokio + axum are the foundation, not hidden.** Drop down to a raw `axum::Router` / `tower::Layer` at any point.
-- **Re-export only foundation crates.** The one allowlist, used everywhere ([§7](03-api-and-batteries.md#7-batteries-included-one-crate), Q8, admission rule 6): `tokio`, `axum`, `tower`, `tower-http`, `http`, `serde`, each pinned to a major. Batteries expose `vivuko`-owned types, never upstream types. Upstream majors must not force `vivuko` majors.
+- **Re-export only foundation crates.** The one allowlist, used everywhere ([§7](03-api-and-batteries.md#7-batteries-included-one-crate), Q8, admission rule 6): `tokio`, `axum`, `tower`, `tower-http`, `http`, `serde`, each pinned to a major. Batteries expose `vivuko`-owned types, never upstream types. The one exception is the opt-in `vivuko::raw` (D32). Upstream majors must not force `vivuko` majors.
 - **Lockstep versioning**: every crate in `crates/*` shares one version (`release-plz`). Extensions (`vivuko-ext-*`) and `vivuko-labs` version independently.
 - **Rust first. JS only when no Rust tool exists, and then only Bun.** No Node, npm, pnpm or yarn.
 - **Python only at the edges, and then only uv.** Python runs as a job worker or an API client, never in the request path. End users need zero Python unless they add a Python worker or client ([§2.2](01-toolchain-and-dependencies.md#22-python-policy-uv-as-the-single-entry-point-only-when-python-is-used), [§14](06-python-and-data.md#14-python--data-interop)).
@@ -62,7 +62,7 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 | D10 | Interactivity | **v0.2 server-driven** (forms + actions + partial swaps); **v0.3 signals + action grammar** ([§8.2](03-api-and-batteries.md#82-action-grammar-what-on-accepts-v03) action grammar). Rust closures are never compiled to JS |
 | D11 | Complex client logic | **TS islands** with props typed from Rust; web-component and web-worker islands join in 1.1, Rust/Wasm islands through `vivuko-ext-wasm` ([§33.6](17-extensions-motion-3d.md#336-island-kinds-beyond-ts-11)) |
 | D11b | Components | `#[component]` in core, with props as fn arguments (the props struct is generated); UI components as owned source from a registry ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
-| D11c | Styling | **one blessed path**: `theme.toml` tokens + Tailwind v4 standalone + `Variants` + `cn!`; `style!` only as escape hatch ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
+| D11c | Styling | **one suggested path**: `theme.toml` tokens + Tailwind v4 standalone + `Variants` + `cn!`, with `style!` as escape hatch; an app can choose plain CSS instead ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
 | D12 | `view!` parser | `rstml` 0.13 + `rstml-control-flow` 0.13 (both on syn 3) + our own attribute/action grammar |
 | D13 | Resumable state | JSON in `<script type="vivuko/state">`, escaped ([§11](04-frontend-and-rendering.md#11-rendering-security-details)) |
 | D14 | DB | built-in `vivuko::db` on `sqlx` 0.9 (Postgres default, SQLite). No custom ORM: `#[repo]` groups compile-checked `query!` fns per table and adds `db.<table>()` ([§18.8](07-agent-layer.md#188-app-layout-vivuko-new)) |
@@ -83,3 +83,4 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 | D29 | Templates | **HTML-like `view!`** with `@if` / `@for` / `@match` and keyed lists, not RSX: agents and docs already know HTML, so examples paste in unchanged (Yew-style control flow, [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
 | D30 | Streaming | **per-route modes**: in-order and `async` from v0.1, out-of-order through Declarative Partial Updates from v0.4; head data is never deferred (`S0420`, [§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) |
 | D31 | Main goal | **agent-first, and hard to write bugs in**: stopping a bug class wins over convenience; every class in the map has a proof in the bug corpus ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)); the silent bug rate gates releases ([§18.6](07-agent-layer.md#186-friction-is-measured)); a feature waits for the protection of its bug classes |
+| D32 | Choice | **suggested, never forced**: every battery can be used, re-pointed, replaced or left out; ports are public; a protection lost by replacing a part is listed, never silent; our own integrations must meet the integration bar ([§7](03-api-and-batteries.md#7-batteries-included-one-crate)). Fixed: tokio, axum, tower, the router, RPC, `view!`, the policy core and the type states |

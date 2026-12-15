@@ -46,6 +46,32 @@ vivuko = { version = "0.1", features = ["test"] }  # test kit stays out of relea
 | `vivuko::ui` | component behaviors (`use:dialog`, `use:popover`, …), `Variants`, `cn!`, tokens, `#[preview]`, `/_dev/ui` ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | `tw_merge` 0.1.22, Tailwind v4 binary | v0.3 / v0.4 |
 | `vivuko::pwa` | manifest, generated service worker, offline route; offline form queue + push in v1.1 ([§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) | `image` (icons), rolldown (sw.js) | v0.5 / v1.1 |
 
+### Your choice: ours is the suggestion, not a condition
+`vivuko new` starts with our batteries. Each one can be changed on its own (D32):
+
+| You want | How | What you keep |
+|---|---|---|
+| our battery (suggested) | nothing to do | everything |
+| our battery on another service | name an official adapter in `Vivuko.toml`: `[use] cache = "redis"` | everything; no code changes |
+| your own adapter | implement the public port trait in your app or a crate, then name it: `[use] mail = "crate::mail::Postmark"` | everything, once it passes `vivuko::test::contract::mail!` |
+| the crate under our battery | turn on its `raw` feature, named after the upstream major (`raw-sqlx-0-9`), and use `vivuko::raw` | everything; code that uses `raw` follows upstream's releases, not ours |
+| another crate instead | turn the battery's feature off and pass your client in: `vivuko::app!().state(client)` | the core; the battery's own protections go, and `vivuko status` names them |
+
+- **Another ORM or query builder:** `#[repo(external)]` lets a repo fn run any code, such as SeaORM or Diesel. The rules on its signature still hold: typed ids, `read = …`, `Can<P>`, `Page` ([§8.6](#86-type-states-bugs-that-dont-compile)). The rules that read our SQL can't run: `S0611`, `S0613`, and `S0615` for a literal `limit`.
+- **Another login system:** implement the `Auth` extractor's provider port. `Can<P>`, scopes and audit work as before, because they're built on the policy core, not on our login.
+- **Another template engine:** a raw axum route ([§8.4](#84-escape-hatch-raw-axumtower)) can return HTML from Maud or Askama. That page gets no SPA navigation, signals or `view!` checks.
+- **Lost protections are listed, never silent.** When a choice switches off a row of the bug-class map ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)), that row appears as `uncovered` in `vivuko status --json` and `trust.json`. Adding an uncovered row is a G5 review item.
+- **One way per app.** `Vivuko.toml` records the choice, and `vivuko sync` writes the app's `AGENTS.md`, skills and generators for it. Agents see one way to do each task in that app, whichever crate is behind it.
+- **What can't be swapped:** tokio, axum, tower, the router, RPC, `view!`, the policy core and the type states. Everything else depends on them.
+
+**The integration bar: as good as the alternative, or it isn't the default.** Before `vivuko new` turns a battery on, the battery has to show:
+1. **Features:** its ADR names the strongest alternatives, in Rust and outside it, and compares the common tasks. What we don't do is published in the battery's docs.
+2. **Cost:** at most 5% slower than using the wrapped crate directly (Q19).
+3. **Agents:** on the same eval task (T20), the battery's pass rate is at least as high as with that crate wired up by hand, with fewer hand-written lines.
+4. **Swapping:** the example apps pass their tests on every official adapter with only `Vivuko.toml` changed.
+
+A battery below the bar still ships, marked `preview` and off by default. `cargo xtask release` checks the bar ([§22](10-stability-and-evergreen.md#22-stability-engineering)).
+
 ### Extensions (post-1.0, separate versions, `vivuko add <ext>`)
 | Extension | Gives | Wraps |
 |---|---|---|
