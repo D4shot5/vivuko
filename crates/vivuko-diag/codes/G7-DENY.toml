@@ -1,0 +1,36 @@
+code = "G7-DENY"
+title = "cargo deny rejected the dependency tree"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo deny check found a security advisory, a banned or duplicate crate, a build script not on the allow list, a license outside the allow list, or a source other than crates.io."
+verify = "cargo deny --locked check"
+related = ["G7-VET"]
+
+[[cause]]
+id = "advisory"
+title = "A dependency has a security advisory"
+confirm = "cargo deny --locked check advisories"
+fix = "bump the crate to a fixed version, or replace it"
+
+[[cause]]
+id = "duplicate-version"
+title = "Two versions of one crate in the tree"
+confirm = "cargo deny --locked check bans"
+fix = "align the versions; a skip entry needs a DEPENDENCIES.md line"
+
+[[cause]]
+id = "build-script"
+title = "A new crate has a build script"
+confirm = "cargo deny --locked check bans"
+fix = "read the build script, then add an allow-build-scripts entry in deny.toml in the PR that admits the crate"
+
+[[cause]]
+id = "license"
+title = "A license outside the allow list"
+confirm = "cargo deny --locked check licenses"
+fix = "replace the crate"
+
+[[forbidden_fix]]
+pattern = "ignore the advisory id in deny.toml"
+reason = "the vulnerable code still ships"

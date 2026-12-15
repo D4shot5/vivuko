@@ -1,0 +1,24 @@
+code = "G3-AST-GREP"
+title = "ast-grep did not run"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "The anti-slop rule scan could not start ast-grep, or ast-grep printed a line that is not its JSON stream."
+verify = "cargo xtask guard --fast"
+related = ["G0-TOOL-PIN"]
+
+[[cause]]
+id = "not-installed"
+title = "ast-grep is not installed"
+confirm = "ast-grep --version"
+fix = "cargo install --locked ast-grep at the version pinned in .vivuko/guard/tools.toml"
+
+[[cause]]
+id = "version-drift"
+title = "Installed ast-grep emits another JSON shape"
+confirm = "cargo xtask tools"
+fix = "install the pinned ast-grep version"
+
+[[forbidden_fix]]
+pattern = "drop the G3 check from xtask/src/guard.rs"
+reason = "xtask is a protected path, and the rule scan is the whole G3 layer"

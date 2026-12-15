@@ -2,6 +2,7 @@
 
 mod ast_grep;
 mod config_comment;
+mod diag_registry;
 mod guard;
 mod output;
 mod tool;

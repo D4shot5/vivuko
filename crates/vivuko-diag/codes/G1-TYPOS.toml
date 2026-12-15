@@ -1,0 +1,12 @@
+code = "G1-TYPOS"
+title = "Misspelled word"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "typos found a word in code, docs or a file name that matches a known misspelling."
+fix = "fix the spelling, or run typos --write-changes and review the diff"
+verify = "typos"
+
+[[forbidden_fix]]
+pattern = "add the misspelled word to _typos.toml"
+reason = "the allow list is for real identifiers and acronyms; a real misspelling would stay in names and docs"

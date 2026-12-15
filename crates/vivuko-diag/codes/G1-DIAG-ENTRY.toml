@@ -1,0 +1,10 @@
+code = "G1-DIAG-ENTRY"
+title = "Malformed diag registry entry"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "A file in crates/vivuko-diag/codes/ does not parse as an entry, its name differs from its code, its code fits no family, or a field breaks a rule: since, cause ids, related codes or example paths."
+mechanism = "guard --fast parses every <code>.toml with unknown fields denied, then checks each entry against the family table and the rest of the registry."
+fix = "fix the field the message names; the file is named <code>.toml"
+verify = "cargo xtask guard --fast"
+related = ["G1-DIAG-MESSAGE"]

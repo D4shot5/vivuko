@@ -1,0 +1,12 @@
+code = "G1-DOC"
+title = "Rustdoc warning"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo doc with warnings denied reports a broken intra-doc link, a bare URL or another doc warning."
+fix = "fix the doc comment, or the item or link it points at"
+verify = 'RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked'
+
+[[forbidden_fix]]
+pattern = "#![allow(rustdoc::...)] or deleting the doc comment"
+reason = "#[allow] is denied, and every public item keeps docs with a runnable example"

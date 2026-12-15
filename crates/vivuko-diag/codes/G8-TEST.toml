@@ -1,0 +1,16 @@
+code = "G8-TEST"
+title = "Test failure"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo nextest run --workspace reports a test whose assertion does not hold or that panics."
+fix = "fix the code until the test passes; change the test only when the spec it encodes changed"
+verify = "cargo nextest run --workspace --locked"
+
+[[forbidden_fix]]
+pattern = "#[ignore] or deleting the test"
+reason = "drops the check instead of fixing the code"
+
+[[forbidden_fix]]
+pattern = "loosen the assertion until it matches the wrong output"
+reason = "encodes the bug as the spec"

@@ -1,0 +1,16 @@
+code = "G2-CLIPPY"
+title = "Compile error or strict clippy lint"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo clippy --workspace --all-targets with warnings denied reports a compile error or a lint from the workspace set: unwrap, panic, indexing, lossy casts, #[allow], or a disallowed clock, randomness, spawn or disk write."
+fix = 'fix the code the lint points at; an approved exception is an exceptions.toml entry plus #[expect(lint, reason = "EXC-NNNN")]'
+verify = "cargo clippy --workspace --all-targets --locked -- -D warnings"
+
+[[forbidden_fix]]
+pattern = "#[allow(...)], or loosening a lint in Cargo.toml or clippy.toml"
+reason = "#[allow] is denied, and lint config is a protected path"
+
+[[forbidden_fix]]
+pattern = "replace unwrap with unwrap_or_default, .ok() or a catch-all match arm"
+reason = "turns an error into silent wrong data"

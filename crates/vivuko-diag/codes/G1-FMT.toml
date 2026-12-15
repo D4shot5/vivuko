@@ -1,0 +1,13 @@
+code = "G1-FMT"
+title = "Rust code is not rustfmt-formatted"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "cargo fmt --all --check lists files whose formatting differs from rustfmt output."
+fix = "run cargo fmt --all"
+verify = "cargo fmt --all --check"
+related = ["G3-WORKAROUND"]
+
+[[forbidden_fix]]
+pattern = "#[rustfmt::skip] on the item"
+reason = "hides the item from the formatter; G3-WORKAROUND rejects it"

@@ -15,8 +15,48 @@
 //! assert!(report.has_errors());
 //! assert_eq!(report.count_errors(), 1);
 //! ```
+//!
+//! It also holds the code registry format ([`Entry`], one TOML file per code under
+//! `crates/vivuko-diag/codes/`) and the framework [`Error`] that carries a registry code.
+
+mod error;
+mod registry;
+
+pub use error::{BoxError, Error, Result, Status, forbidden, not_found};
+pub use registry::{Cause, Entry, Family, ForbiddenFix, Kind, VAGUE_PHRASES, vague_wording};
 
 use serde::{Deserialize, Serialize};
+
+/// Codes the framework emits from this crate; each one has a registry entry.
+pub mod codes {
+    /// `R1401`: the resource the request names does not exist.
+    ///
+    /// ```
+    /// assert_eq!(vivuko_diag::codes::NOT_FOUND, "R1401");
+    /// ```
+    pub const NOT_FOUND: &str = "R1401";
+
+    /// `R3001`: the actor lacks the permission the action requires.
+    ///
+    /// ```
+    /// assert_eq!(vivuko_diag::codes::FORBIDDEN, "R3001");
+    /// ```
+    pub const FORBIDDEN: &str = "R3001";
+
+    /// `G1-DIAG-ENTRY`: a registry entry is malformed.
+    ///
+    /// ```
+    /// assert_eq!(vivuko_diag::codes::DIAG_ENTRY, "G1-DIAG-ENTRY");
+    /// ```
+    pub const DIAG_ENTRY: &str = "G1-DIAG-ENTRY";
+
+    /// `G1-DIAG-MESSAGE`: registry wording names no item and no observed value.
+    ///
+    /// ```
+    /// assert_eq!(vivuko_diag::codes::DIAG_MESSAGE, "G1-DIAG-MESSAGE");
+    /// ```
+    pub const DIAG_MESSAGE: &str = "G1-DIAG-MESSAGE";
+}
 
 /// The schema id written into every serialized [`Report`].
 ///

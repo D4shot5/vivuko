@@ -1,0 +1,13 @@
+code = "G3-COMMENT"
+title = "Comment in Rust code"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "A // or /* */ comment in a Rust file; only /// and //! docs on public items are allowed."
+fix = "delete it; say it with a name, a type or a test, and put the why in an ADR or the commit message"
+verify = "cargo xtask guard --fast"
+related = ["G3-COMMENT-TS", "G1-CONFIG-COMMENT"]
+
+[[forbidden_fix]]
+pattern = "move the comment into a /// doc on a private item, or a string constant nobody reads"
+reason = "moves the comment instead of encoding its meaning"

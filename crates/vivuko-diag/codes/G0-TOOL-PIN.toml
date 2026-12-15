@@ -1,0 +1,30 @@
+code = "G0-TOOL-PIN"
+title = "Guard tool version differs from its pin"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "An installed guard tool reports a version other than its pin in .vivuko/guard/tools.toml, a pinned tool is missing, the file does not parse, or ci-nightly is not a dated nightly."
+mechanism = "guard --full runs each pinned tool with its version flag and compares the output with the pin; CI installs exactly the pinned versions, so a local mismatch means local results can differ from CI."
+verify = "cargo xtask tools && cargo xtask guard --full"
+
+[[cause]]
+id = "local-version-differs"
+title = "Local install is older or newer than the pin"
+confirm = "cargo xtask tools"
+fix = "install the pinned version with the cargo install --locked command in the diagnostic's fix line"
+
+[[cause]]
+id = "not-installed"
+title = "Pinned tool is not installed"
+confirm = "cargo xtask tools"
+fix = "cargo install --locked <crate>@<pinned version>"
+
+[[cause]]
+id = "nightly-not-dated"
+title = "ci-nightly is not a dated nightly"
+confirm = "cargo xtask tools --nightly"
+fix = "set toolchains.ci-nightly to nightly-YYYY-MM-DD"
+
+[[forbidden_fix]]
+pattern = "edit the pin in tools.toml to match the locally installed version"
+reason = "a pin moves only in a bump PR that CI verifies; a local install is not a decision"
