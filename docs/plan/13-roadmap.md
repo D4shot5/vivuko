@@ -107,24 +107,33 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 
 ### v0.0: Foundations (weeks 1–2)
 - [x] lock D1: `vivuko` (2026-12-14; it replaces `ponto`, which failed the trademark check)
-- [ ] toolchain, workspace, lockstep version, dev profile
-- [ ] CI: guard (G0–G2, G7), test (T1 tiers + Windows T2), js, beta; pinned CI nightly
-- [ ] `vivuko::Error` + `not_found()` / `forbidden()` as error values, `redirect()` as a `Redirect` value
-- [ ] `vivuko-diag` registry: code families (S/R/D/G/APP), one TOML per code, `kind` cause/symptom, `G1-DIAG-MESSAGE` lint
-- [ ] lint set, `clippy.toml`, `deny.toml`, `cargo vet init`, `typos`, CODEOWNERS
-- [ ] nextest config, compose, `[env.test]`, `js/` Bun scaffold, xtask skeleton
-- [ ] Q14–Q17 hygiene (dprint, cargo-sort, rumdl, lychee, ripsecrets, zizmor, committed), Q6 MSRV, `DEPENDENCIES.md`
-- [ ] `schemas/` with v1 of manifest, diag, trust; stability tier attributes
-- [ ] `rules.toml` + `tools.toml` as data from day 1; ADR template with `revisit_when`; Rust + crates upgrade bots
-- [ ] `future.yml` lane skeleton (Rust beta/nightly first), `.vivuko/fallbacks.toml` format, `vivuko.lock` format
-- [ ] zero-comment policy from commit 1: `G3-COMMENT`, `G3-COMMENT-TS`, `G3-WORKAROUND`, `G1-CONFIG-COMMENT`, `exceptions.toml` + `#[vivuko::exception]`
-- [ ] lint set v2 ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G2): casts, indexing, `expect`; disallowed wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels, local-disk writes, `thread_local!`; `overflow-checks = true` in release; `cargo-deny` `[bans.build]`, `cargo geiger` baseline in `supply-chain/unsafe.json`, `cargo vet` `unsafe-reviewed` criterion (Q27); `bugs/` format (`cargo xtask bug new` until `vivuko` exists)
+- [x] toolchain, workspace, lockstep version, dev profile
+- [x] CI: guard (G0–G2, G7), test (T1 tiers + Windows T2), js, beta; pinned CI nightly
+- [x] `vivuko::Error` + `not_found()` / `forbidden()` as error values, `redirect()` as a `Redirect` value
+- [x] `vivuko-diag` registry: code families (S/R/D/G/APP), one TOML per code, `kind` cause/symptom, `G1-DIAG-MESSAGE` lint
+- [x] lint set, `clippy.toml`, `deny.toml`, `cargo vet init`, `typos`, CODEOWNERS
+- [x] nextest config, `js/` Bun scaffold, xtask skeleton
+- [ ] compose, `[env.test]`
+- [x] `DEPENDENCIES.md`
+- [ ] Q14–Q17 hygiene (dprint, cargo-sort, rumdl, lychee, ripsecrets, zizmor, committed), Q6 MSRV
+- [x] `schemas/` with v1 of manifest, diag, trust
+- [ ] stability tier attributes
+- [x] `rules.toml` + `tools.toml` as data from day 1; ADR template with `revisit_when`
+- [ ] Rust + crates upgrade bots
+- [x] `future.yml` lane skeleton (Rust beta/nightly first), `.vivuko/fallbacks.toml` format, `vivuko.lock` format
+- [x] zero-comment policy from commit 1: `G3-COMMENT`, `G3-COMMENT-TS`, `G3-WORKAROUND`, `G1-CONFIG-COMMENT`, `exceptions.toml`
+- [ ] `#[vivuko::exception]`
+- [x] lint set v2 ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G2): casts, indexing, `expect`; disallowed wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels, local-disk writes, `thread_local!`; `overflow-checks = true` in release; `cargo-deny` `[bans.build]`, `cargo geiger` baseline in `supply-chain/unsafe.json`, `cargo vet` `unsafe-reviewed` criterion (Q27); `bugs/` format (`cargo xtask bug new` until `vivuko` exists)
 - [ ] optional `uncovered[]` in `trust.v1.json` before the freeze (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate))
-- [ ] extension hooks in the v0.0 specs: `EXT-<NAME>-NNN` in `vivuko.diag/1`, `pack` in `rules.toml` ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs))
-- [ ] `cargo xtask guard --fast|--full` as the pre-`vivuko` guard runner ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
-- [ ] spikes S1–S3 by the dev while agents scaffold ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
-- [ ] framework `AGENTS.md` + `dev-skills/` (`fw-*`), task files with acceptance tests for v0.1, `cargo xtask plan-check` ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task), [§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo), [§25.8](11-build-kit.md#258-readiness-check-before-every-milestone))
-- [ ] day-1 checklist ([§25.7](11-build-kit.md#257-day-1-checklist)); v0.0 specs frozen ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
+- [x] extension hooks in the v0.0 specs: `EXT-<NAME>-NNN` in `vivuko.diag/1`, `pack` in `rules.toml` ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs))
+- [x] `cargo xtask guard --fast|--full` as the pre-`vivuko` guard runner ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
+- [x] spike S1: passed in part, provisional until the bench machine repeats it ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md))
+- [ ] spikes S2 and S3 by the dev while agents scaffold ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
+- [x] framework `AGENTS.md` + the first `dev-skills/` (`fw-*`); the others land with the code they teach
+- [ ] task files with acceptance tests for v0.1, `cargo xtask plan-check` ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task), [§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo), [§25.8](11-build-kit.md#258-readiness-check-before-every-milestone))
+- [x] from the day-1 checklist: protected `main` with required checks, squash merges, private vulnerability reporting, `SECURITY.md`, CI runners
+- [ ] rest of the day-1 checklist ([§25.7](11-build-kit.md#257-day-1-checklist)): org, registries, domain, bots, bench machine, services
+- [ ] v0.0 specs frozen ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
 - **Exit:** CI green on an empty workspace; S1–S3 ADRs written; `plan-check` green for v0.1
 
 ### v0.1: Server Core + Agent Core (weeks 3–10)
