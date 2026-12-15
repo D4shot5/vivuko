@@ -21,10 +21,22 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 Layer rule: `vivuko-diag` depends on nothing in the workspace; every other crate may depend on it
 ([§4.1](docs/plan/02-architecture.md#41-layer-stack-who-may-call-whom)).
 
+## Dev skills
+
+Read the skill before a task it covers. They follow the Agent Skills format and are linted by `G1-SKILL-LINT`.
+
+| Skill | Use when |
+|---|---|
+| [`dev-skills/fw-add-diag-code`](dev-skills/fw-add-diag-code/SKILL.md) | the framework emits a new diagnostic code or changes what one says |
+| [`dev-skills/fw-add-guard-rule`](dev-skills/fw-add-guard-rule/SKILL.md) | adding, refining, promoting or retiring a guard rule |
+| [`dev-skills/fw-add-wire-format`](dev-skills/fw-add-wire-format/SKILL.md) | adding or changing a `schemas/*.v1.json` format or a file it describes |
+
+The other `fw-*` skills of [§25.3](docs/plan/11-build-kit.md#253-agent-kit-for-the-framework-repo) land with the code they teach.
+
 ## Fast loop
 
 ```sh
-cargo xtask guard --fast          # fmt, typos, config comments, diag registry, rules.toml, clippy strict, ast-grep rules
+cargo xtask guard --fast          # fmt, typos, config comments, diag registry, rules.toml, dev skills, clippy strict, ast-grep rules
 cargo nextest run -p <crate>      # tests for one crate
 cargo xtask guard --full          # what CI runs: adds rule fixtures, rustdoc, cargo deny, cargo vet, cargo shear, unsafe ratchet, all tests, doctests
 cargo xtask unsafe [--update]     # unsafe uses per dependency vs supply-chain/unsafe.json
