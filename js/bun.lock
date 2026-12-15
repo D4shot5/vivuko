@@ -14,6 +14,9 @@
         "typescript": "7.0.2",
       },
     },
+    "rebuild-bench": {
+      "name": "@vivuko/rebuild-bench",
+    },
     "runtime-js": {
       "name": "@vivuko/runtime-js",
     },
@@ -95,6 +98,8 @@
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
 
     "@vivuko/js-tests": ["@vivuko/js-tests@workspace:tests"],
+
+    "@vivuko/rebuild-bench": ["@vivuko/rebuild-bench@workspace:rebuild-bench"],
 
     "@vivuko/runtime-js": ["@vivuko/runtime-js@workspace:runtime-js"],
 

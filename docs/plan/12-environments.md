@@ -155,7 +155,7 @@ services:
 curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
 cd js && bun install --frozen-lockfile
 ```
-- Only `js/` uses Bun: runtime unit tests (T11), SDK / Query hook tests (T13), `tsc` type-checks, biome.
+- Only `js/` uses Bun: runtime unit tests (T11), SDK / Query hook tests (T13), `tsc` type-checks, biome, and the S1 rebuild benchmark ([`js/rebuild-bench`](../../js/rebuild-bench/README.md)).
 - Pinned by `"packageManager": "bun@1.4.5"` and `bun-version: 1.4.5` in CI; `js/bun.lock` committed.
 - `runtime.js` itself builds with rolldown (Rust) via `cargo xtask build-runtime`; Bun never builds shipped code.
 

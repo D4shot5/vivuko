@@ -70,7 +70,7 @@ Release builds stay static everywhere.
   Type changes miss it on both.
 - `vivuko dev` has two ways to link, and CI has to test both.
 - S4 decides more than codegen: whether `vivuko new` can create apps that split without extra work for the user.
-- The fixture and the benchmark aren't in the repository yet. They have to be before the bench machine can repeat S1.
+- The fixture and the benchmark are in [`js/rebuild-bench`](../../js/rebuild-bench/README.md), so the bench machine can repeat S1.
 
 ## Fallback
 

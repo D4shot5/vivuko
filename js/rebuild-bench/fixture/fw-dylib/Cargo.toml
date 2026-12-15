@@ -1,0 +1,13 @@
+[package]
+name = "fw-dylib"
+version = "0.0.0"
+edition = "2024"
+
+[lib]
+crate-type = ["dylib"]
+
+[features]
+full = ["fw/full"]
+
+[dependencies]
+fw = { path = "../fw" }

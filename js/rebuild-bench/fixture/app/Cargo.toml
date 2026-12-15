@@ -1,0 +1,12 @@
+[package]
+name = "app"
+version = "0.0.0"
+edition = "2024"
+
+[features]
+dynamic = ["dep:fw-dylib"]
+full = ["fw/full", "fw-dylib?/full"]
+
+[dependencies]
+fw = { path = "../fw" }
+fw-dylib = { path = "../fw-dylib", optional = true }
