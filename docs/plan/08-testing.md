@@ -39,7 +39,7 @@
 
 ### Tests that match reality
 - **Scenario catalog.** `scenarios.toml` lists the real-world scenarios each battery and each generated resource must survive. Every name maps to a test tagged `#[scenario("…")]`; a missing one fails `G8-SCENARIO-MISSING`. The file is protected, so scenarios can be added but not quietly dropped.
-- **`vivuko gen resource` writes the resource's scenario tests**: double submit, back after POST, concurrent edit (`R2110`), cross-tenant read, unauthorized write, validation edges, pagination with a row deleted between pages, unicode content, cancel mid-request, instance restart.
+- **`vivuko gen resource` writes the resource's scenario tests**: double submit, back after POST, concurrent edit (`R2110`), cross-tenant read, unauthorized read and write, validation edges, pagination with a row deleted between pages, unicode content, cancel mid-request, instance restart.
 - **Invariants after every test.** `TestApp` runs `tests/invariants.sql` after each integration test; every query must return zero rows ("no orphan rows", "no negative balances", "one active session per device"). Logic bugs that no test asserted still fail.
 - **Realistic data.** `vivuko::test::data` (`Arbitrary` impls + generators) defaults to nasty strings, RTL, combining and zero-width characters, emoji, boundary sizes, and DST and leap-day timestamps. `TZ` and locale are randomized per run from the printed seed.
 - **Cancellation.** `vivuko::test::cancel_each_await` drops every mutating server fn, tool and job future after each `.await`, then checks the invariants (T25). This is the "client disconnected mid-request" bug class.

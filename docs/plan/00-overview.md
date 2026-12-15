@@ -1,6 +1,6 @@
 # Overview: Vision, Rules, Decisions
 
-> Pitch, pillars, the non-negotiable rules, and every decision (D1–D30).
+> Pitch, pillars, the non-negotiable rules, and every decision (D1–D31).
 > Sections: [§1](#1-vision--core-pillars), [§3](#3-decisions). Part of the `vivuko` framework plan; index and § map in [README](README.md).
 
 > Name: **`vivuko`**, locked 2026-12-14 (D1). It replaces `ponto` (locked 2026-12-13 in place of the placeholder `start`), which failed the trademark knockout search; reservations in [§25.7](11-build-kit.md#257-day-1-checklist) once counsel confirms the new search.
@@ -12,6 +12,10 @@
 > Status: complete plan for review, 2026-12-13. Split into topic files; the README holds the index and the § map.
 
 ## 1. Vision + Core Pillars
+
+**The goal: agent-first, and hard to write bugs in (D31).** Agents write most of the code, so the framework, not the reviewer, has to stop their mistakes. When a design trades convenience against stopping a bug class, stopping the bug class wins. The pillars below serve this goal.
+
+No framework can promise zero bugs: a wrong business rule can still be perfectly typed. The promise is narrower and testable: every class in the bug-class map ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)) is stopped before merge and proved by the bug corpus, and the bugs that still slip through are counted (the silent bug rate, [§18.6](07-agent-layer.md#186-friction-is-measured)) and published.
 
 1. **Agentic context first**: dev MCP, context slicing, auto manifest, guards, and diagnostics that lead to root causes ([§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes)).
 2. **Server-first, then resumable**: SSR + forms that work without JS + partial swaps → then signals + an action grammar compiled to tiny JS. No hydration. Wasm never required.
@@ -33,7 +37,7 @@
 - **Python only at the edges, and then only uv.** Python runs as a job worker or an API client, never in the request path. End users need zero Python unless they add a Python worker or client ([§2.2](01-toolchain-and-dependencies.md#22-python-policy-uv-as-the-single-entry-point-only-when-python-is-used), [§14](06-python-and-data.md#14-python--data-interop)).
 - **End users need zero JS toolchain** unless they use TS islands: islands without npm packages *build* with rolldown alone, but *type-checking* them needs `tsc` via Bun. Without Bun, `vivuko check` warns `S0510 islands not type-checked`.
 - **Shell-safe file names**: no `$`, `[`, `]`, `*` or spaces in any convention, because agents run shell commands all day. CLI route arguments also accept dotted names (`posts.id`), because fish expands `{id}`.
-- **Fixed time, variable scope**: milestones ship on their date; unfinished items move to the next milestone. Exit criteria are **targets**: misses are reported in the release notes and carried over, they don't block the date.
+- **Fixed time, variable scope**: milestones ship on their date; unfinished items move to the next milestone. Exit criteria are **targets**: misses are reported in the release notes and carried over, they don't block the date. **One exception:** a feature never ships ahead of the protection for its bug classes. If the check isn't ready, the feature moves to the next milestone with it (D31).
 - No hidden magic: every macro is inspectable via `vivuko expand`.
 - **Paved road:** everything `vivuko` generates passes every guard as generated. A guard finding in generated code is a framework bug, not agent work ([§18.2](07-agent-layer.md#182-the-paved-road-invariant)).
 - **Bugs die at the cheapest layer:** types first, then lints, checks, tests, review ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) bug-class map). A bug that reaches main adds a check at the layer that should have caught it ([§17](07-agent-layer.md#17-agent-workflow--skill-lifecycle)).
@@ -78,3 +82,4 @@
 | D28 | Motion + 3D | **the platform first**: CSS, View Transitions, scroll-driven animations, WAAPI; JS libraries only as islands and only under allowlisted licenses (so no GSAP); 3D as typed scene data behind a renderer port, three.js first ([§34](17-extensions-motion-3d.md#34-motion--3d)) |
 | D29 | Templates | **HTML-like `view!`** with `@if` / `@for` / `@match` and keyed lists, not RSX: agents and docs already know HTML, so examples paste in unchanged (Yew-style control flow, [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
 | D30 | Streaming | **per-route modes**: in-order and `async` from v0.1, out-of-order through Declarative Partial Updates from v0.4; head data is never deferred (`S0420`, [§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) |
+| D31 | Main goal | **agent-first, and hard to write bugs in**: stopping a bug class wins over convenience; every class in the map has a proof in the bug corpus ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)); the silent bug rate gates releases ([§18.6](07-agent-layer.md#186-friction-is-measured)); a feature waits for the protection of its bug classes |

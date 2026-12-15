@@ -140,7 +140,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] `vivuko guard --fast` with G3 rule pack + G4 core (`FN-NO-AUTH`, `RAW-HREF`, `INLINE-SCRIPT`, `SECRET-LITERAL`, `LOADER-WRITES`) + Claude Code hook + prek; `vivuko new` generates comment-free files
 - [ ] **force multipliers:** `vivuko dev --port auto`, `vivuko db branch` (parallel agents), eval harness + first 10 tasks on 2 agents (baseline)
 - [ ] `vivuko::test::TestApp`
-- [ ] type states, part 1 ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)): `#[derive(Id)]`, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Can<P>` + `#[derive(Permission)]` with the `#[repo]` mutation rule (`S0612`), injected `Clock` / `Rng`, `vivuko::types`; spike S8 in weeks 4–5
+- [ ] type states, part 1 ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)): `#[derive(Id)]`, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Can<P>` + `#[derive(Permission)]` with the `#[repo]` mutation rule (`S0612`), required read policy (`S0614`) and bounded lists (`S0615`), injected `Clock` / `Rng`, `vivuko::types`; spike S8 in weeks 4–5
 - [ ] pure `domain` layer in the app layout + its G6 rule; stateless lints (`G4-GLOBAL-MUTABLE-STATE`, `G4-WILDCARD-OWN-ENUM`)
 - [ ] `view!` control flow `@if` / `@for` / `@match` (`rstml-control-flow`); streaming SSR in-order + `ssr = "async"`; `S0420` (head reads deferred data)
 - [ ] extension hooks in the v0.1 specs: `extensions[]` in the manifest and `[ext.<name>]` in `Vivuko.toml` (week 4), `ext.<name>` state sections (week 6)
@@ -148,7 +148,8 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] spikes S4–S6 in week 3; manifest + `Vivuko.toml` v1 frozen by week 4, RPC wire + state v1 by week 6 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
 - [ ] ship-first basics ([§18](07-agent-layer.md#18-ship-first-loop-features-not-fights)): `vivuko fix`, `vivuko sync`, `vivuko status --json`; hooks split (PostToolUse `vivuko fix` + `vivuko check --changed`, Stop `vivuko guard --fast`); app layout + `#[repo]` / `db.<table>()`
 - [ ] self-hosting switch: `vivuko guard --fast` replaces `cargo xtask guard --fast` ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
-- [ ] eval harness records fight rate ([§18.6](07-agent-layer.md#186-friction-is-measured)); eval pass = `guard --fast` + hidden tests until v0.2
+- [ ] bug corpus for every map row whose check ships in v0.1, `G9-CLASS-UNTESTED` ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)); later milestones add entries with their checks
+- [ ] eval harness records fight rate and silent bug rate ([§18.6](07-agent-layer.md#186-friction-is-measured)); eval pass = `guard --fast` + hidden tests until v0.2
 - [ ] port traits + contract test harness for db and cache (in-memory adapters double as second implementations)
 - [ ] skills v1: `vivuko-routes`, `vivuko-data`, `vivuko-view`, `vivuko-db`, `vivuko-testing`, `vivuko-guard-fix`, `vivuko-debug`; `vivuko skills sync|lint|test`; `AGENTS.md` + `CLAUDE.md`
 - [ ] ratchet baseline + exception registry (`until`, `G9-EXCEPTION-ORPHAN`), `labs` / `agent` / `strict` profiles, `vivuko agent doctor`

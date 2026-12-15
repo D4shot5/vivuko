@@ -224,6 +224,7 @@ Rule: if a bug class can be a compile error, it is one. Guards and tests back th
 | `Secret<T>` | `vivuko::config` | secrets in logs, errors, traces and MCP output: no `Debug` / `Display` / `Serialize`; `expose()` is a disallowed method outside registry-backed exceptions | v0.1 |
 | `TrustedHtml` | `view!` escaping, or `sanitize()` (ammonia) | raw HTML injection: no constructor takes a plain `String` | v0.1 |
 | `Can<P>` (`#[derive(Permission)]`) | `user.can::<P>(target)?` via `vivuko-policy` | mutations without an authorization check, and "authorize row A, change row B": mutating `#[repo]` fns take a `Can<P>` that carries the actor, the target and the tenant (`S0612` if a mutating repo fn takes none) | v0.1 |
+| `#[repo(read = "public" \| "checked")]` | the repo's author; required, no default | reading a row the caller may not see: a repo without `read` doesn't compile (`S0614`). With `"checked"`, every reading fn also takes a `Can<P>`; `"public"` is an explicit choice, and changing a repo to it is a G5 review item | v0.1 |
 | `Clock`, `Rng` (injected) | `vivuko::time`, `vivuko::rand`; fakes in `vivuko::test` | time- and randomness-dependent flakes; `SystemTime::now`, `Instant::now`, `rand::rng` and `rand::random` are disallowed ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G2) | v0.1 |
 | `TenantDb` + `#[repo(tenant)]` | the `Tenant` extractor | cross-tenant reads and writes: tenant repos exist only on `TenantDb`, and `vivuko check` rejects any query in them that doesn't filter on the tenant (`S0611`, checked on the SQL) | v0.2 |
 | `#[repo(versioned)]` + `Version` | `vivuko gen resource` (default) | lost updates: every `update` in the repo must compare and bump `version` (`S0613`); no matched row → `R2110 stale write`, which forms show as "changed by someone else, reload" | v0.2 |
@@ -249,7 +250,7 @@ pub enum PostStatus {
     Archived,
 }
 
-#[repo(table = "posts", versioned)]
+#[repo(table = "posts", read = "public", versioned)]
 impl Posts {
     pub async fn rename(
         &self,
@@ -271,6 +272,8 @@ impl Posts {
 }
 ```
 - `Can<EditPost>` is the only way into `rename`, and it names the post and the actor, so the row that was authorized is the row that changes.
+- Posts are readable by anyone, so the repo says `read = "public"`. An `orders` repo says `read = "checked"`, and `find` takes a `Can<ViewOrder>`. Lists take one too and filter on its actor.
+- A repo fn that returns a list takes a `Page` (a limit plus a cursor) or has a literal `limit` in its SQL; otherwise `vivuko check` reports `S0615`.
 - With `#[repo(tenant)]`, every query in the repo must also filter on `can.tenant()` (`S0611`).
 - System work (jobs, cron, seeds, CLI tasks) gets its `Can<P>` from a `System` actor, and only for the permissions listed on its attribute (`#[job_done(EmbedDocs, can = [WriteEmbeddings])]`, [§14.4](06-python-and-data.md#144-l2-python-workers-over-vivukojobs1)); the audit records `job:<name>` as the actor, and a new system permission is a G5 review item like a new scope.
 - Missing traits and wrong types surface through `#[diagnostic::on_unimplemented]` marker traits ([§14.8](06-python-and-data.md#148-onboarding-python-developers)): ``S0311: `Untrusted<String>` can't be a redirect target; call `.parse::<T>()` first``.

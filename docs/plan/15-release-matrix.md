@@ -107,8 +107,9 @@ Before 1.0: one release per milestone, plus a nightly `next` channel. After 1.0:
 | Feature | Ships |
 |---|---|
 | lint set v2 + `overflow-checks`, `[bans.build]`, unsafe baseline (Q27), `bugs/` format | v0.0 |
-| typed ids, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Can<P>` + the `#[repo]` mutation rule, `Clock` / `Rng`, pure `domain` layer, stateless lints | 0.1 |
+| typed ids, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Can<P>` + the `#[repo]` mutation rule, required read policy (`S0614`), bounded lists (`S0615`), `Clock` / `Rng`, pure `domain` layer, stateless lints | 0.1 |
 | invariants after every test, T25 cancellation, T26 for db + cache, idempotency model (Q25), Miri (Q23), escape analysis | 0.1 |
+| bug corpus (`G9-CLASS-UNTESTED`), silent bug rate as a release gate | 0.1 |
 | `#[repo(versioned)]`, `#[derive(StateMachine)]`, `tx.after_commit`, `Money`, `Timestamp`, `TenantDb` | 0.2 |
 | scenario catalog + generated scenario tests, realistic test data, randomized `TZ`, protected seeds, `ratchet.toml` | 0.2 |
 | shared rate-limit store, tag versions, `S0902` / `S0903`, session + skew models, T24 multi-instance lane, squawk + T27 rehearsal | 0.2 |

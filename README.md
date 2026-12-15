@@ -23,7 +23,11 @@ and AI agents can call it safely.
 ## 💡 Why Vivuko
 
 Coding agents now write a lot of web code, and apps are increasingly called by agents as well as by people. Vivuko treats
-agents as first-class users in both roles:
+agents as first-class users in both roles.
+
+🎯 **The main goal: make bugs hard to write.** The compiler and the guards should stop a mistake before it merges, whether an
+agent or a person made it. No framework can promise zero bugs, so Vivuko plans to test each protection against real buggy code and
+publish how many bugs still slip through.
 
 - 🤖 **Agents as builders.** Errors are structured JSON with a stable code, a cause and a fix. Guards check every change,
   and generated code has to pass them too.
