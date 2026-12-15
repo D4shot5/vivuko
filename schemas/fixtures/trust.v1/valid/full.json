@@ -24,6 +24,9 @@
   "js_budget": { "runtime_gz": 1840, "worst_route_gz": 6120 },
   "new_deps": [{ "name": "foo", "vetted": false }],
   "new_tools": [{ "name": "delete", "scope": "posts:write", "confirm": true }],
+  "uncovered": [
+    { "class": "cross-tenant", "cause": "#[repo(external)] in src/db/reports.rs", "lost": ["S0611"] }
+  ],
   "protected_paths_touched": [],
   "needs_human": ["new_deps: foo (unvetted)"]
 }

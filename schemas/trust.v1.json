@@ -56,6 +56,35 @@
         }
       }
     },
+    "uncovered": {
+      "description": "Bug classes whose protection the app's own choices switched off, for the whole app and not only this commit. An empty list means nothing is switched off.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["class", "cause", "lost"],
+        "additionalProperties": false,
+        "properties": {
+          "class": {
+            "description": "The bug class, named as in bugs/*.toml.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "cause": {
+            "description": "The choice that switched the protection off, and where it is made.",
+            "type": "string",
+            "minLength": 1
+          },
+          "lost": {
+            "description": "The checks or types that no longer apply.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
     "protected_paths_touched": { "$ref": "#/$defs/names" },
     "needs_human": { "$ref": "#/$defs/names" }
   },

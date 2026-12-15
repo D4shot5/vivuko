@@ -1,0 +1,7 @@
+{
+  "schema": "vivuko.trust/1",
+  "commit": "a1b2c3d",
+  "guards": { "G5": "review" },
+  "uncovered": [{ "class": "Cross tenant", "cause": "#[repo(external)]", "lost": ["S0611"] }],
+  "needs_human": []
+}

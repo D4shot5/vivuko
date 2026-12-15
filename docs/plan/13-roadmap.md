@@ -124,7 +124,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [x] zero-comment policy from commit 1: `G3-COMMENT`, `G3-COMMENT-TS`, `G3-WORKAROUND`, `G1-CONFIG-COMMENT`, `exceptions.toml`
 - [ ] `#[vivuko::exception]`
 - [x] lint set v2 ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G2): casts, indexing, `expect`; disallowed wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels, local-disk writes, `thread_local!`; `overflow-checks = true` in release; `cargo-deny` `[bans.build]`, `cargo geiger` baseline in `supply-chain/unsafe.json`, `cargo vet` `unsafe-reviewed` criterion (Q27); `bugs/` format (`cargo xtask bug new` until `vivuko` exists)
-- [ ] optional `uncovered[]` in `trust.v1.json` before the freeze (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate))
+- [x] optional `uncovered[]` in `trust.v1.json` before the freeze (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate))
 - [x] extension hooks in the v0.0 specs: `EXT-<NAME>-NNN` in `vivuko.diag/1`, `pack` in `rules.toml` ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs))
 - [x] `cargo xtask guard --fast|--full` as the pre-`vivuko` guard runner ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
 - [x] spike S1: passed in part, provisional until the bench machine repeats it ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md))
