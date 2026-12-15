@@ -85,8 +85,13 @@
       "properties": {
         "file": { "$ref": "#/$defs/text" },
         "line": { "type": "integer", "minimum": 1 },
-        "col": { "type": "integer", "minimum": 1 }
+        "col": { "$ref": "#/$defs/col" }
       }
+    },
+    "col": {
+      "description": "1-based column, counted in Unicode characters, not in bytes or UTF-16 units.",
+      "type": "integer",
+      "minimum": 1
     },
     "tool_cause": {
       "type": "object",
@@ -124,9 +129,16 @@
       "required": ["line", "col", "replace", "with"],
       "additionalProperties": false,
       "properties": {
+        "file": {
+          "description": "The file to edit. Absent means the file of the diagnostic's location.",
+          "$ref": "#/$defs/text"
+        },
         "line": { "type": "integer", "minimum": 1 },
-        "col": { "type": "integer", "minimum": 1 },
-        "replace": { "type": "string" },
+        "col": { "$ref": "#/$defs/col" },
+        "replace": {
+          "description": "The text at this position. Empty means insert.",
+          "type": "string"
+        },
         "with": { "type": "string" }
       }
     },

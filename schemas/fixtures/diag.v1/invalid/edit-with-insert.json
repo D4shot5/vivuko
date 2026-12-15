@@ -1,0 +1,8 @@
+{
+  "schema": "vivuko.diag/1",
+  "code": "G4-TOOL-SCOPE",
+  "kind": "cause",
+  "title": "tool without scope",
+  "message": "`delete` is a tool but names no scope",
+  "fix": { "kind": "edit", "confidence": "high", "edits": [{ "line": 14, "col": 8, "insert": "(scope = \"posts:write\")" }] }
+}

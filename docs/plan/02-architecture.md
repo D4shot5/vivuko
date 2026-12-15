@@ -93,7 +93,7 @@ The action grammar is emitted by `vivuko-macros` as IR (into `OUT_DIR` and the m
 **B. v0.2 server-driven action** (works without JS)
 ```
 1 no JS           <form method=post action=/_fn/{id}> → POST → 303 redirect → full page
-2 with runtime    same form intercepted → POST → server returns HTML fragment → swap target
+2 with runtime    same form intercepted → POST → server returns HTML fragment → replaces the element with the same `id`
 3 validation      form errors render server-side into the same fragment
 ```
 

@@ -108,7 +108,7 @@ pub enum Confidence {
     Low,
 }
 
-/// One text replacement at a line and column of the diagnostic's file.
+/// One text replacement at a line and column, in the diagnostic's file unless it names another.
 ///
 /// ```
 /// use vivuko_diag::Edit;
@@ -119,11 +119,14 @@ pub enum Confidence {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Edit {
+    /// The file to edit; `None` means the file of the diagnostic's location.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
     /// 1-based line.
     pub line: usize,
-    /// 1-based column where `replace` starts.
+    /// 1-based column where `replace` starts, counted in characters.
     pub col: usize,
-    /// The text to replace.
+    /// The text to replace; empty inserts `with`.
     pub replace: String,
     /// The replacement.
     pub with: String,
@@ -143,11 +146,24 @@ impl Edit {
         with: impl Into<String>,
     ) -> Self {
         Self {
+            file: None,
             line,
             col,
             replace: replace.into(),
             with: with.into(),
         }
+    }
+
+    /// The same edit in another file than the diagnostic's.
+    ///
+    /// ```
+    /// let edit = vivuko_diag::Edit::new(8, 1, "", "logo = 1\n").in_file("Vivuko.toml");
+    /// assert_eq!(edit.file.as_deref(), Some("Vivuko.toml"));
+    /// ```
+    #[must_use]
+    pub fn in_file(mut self, file: impl Into<String>) -> Self {
+        self.file = Some(file.into());
+        self
     }
 }
 

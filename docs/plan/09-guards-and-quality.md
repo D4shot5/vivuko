@@ -438,7 +438,7 @@ vivuko guard ratchet [--tighten]  vivuko guard report --bugs  vivuko guard unsaf
   "title": "Tool without scope",
   "message": "#[tool] `like` has no scope; agents could call it with any token",
   "location": { "file": "src/routes/posts/{id}.rs", "line": 14, "col": 1 },
-  "fix": { "kind": "edit", "confidence": "high", "edits": [{ "line": 14, "col": 8, "insert": "(scope = \"posts:write\")" }] },
+  "fix": { "kind": "edit", "confidence": "high", "edits": [{ "line": 14, "col": 8, "replace": "", "with": "(scope = \"posts:write\")" }] },
   "forbidden_fixes": ["scope = \"*\"", "#[public] on a mutating fn"],
   "verify": "vivuko guard --fast --changed",
   "docs": "https://vivuko.dev/e/G4-TOOL-NO-SCOPE",

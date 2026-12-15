@@ -1,0 +1,13 @@
+{
+  "schema": "vivuko.diag/1",
+  "code": "S0520",
+  "kind": "cause",
+  "title": "asset not declared",
+  "message": "`assets::logo` is used in src/routes/index.rs but Vivuko.toml doesn't list it",
+  "location": { "file": "src/routes/index.rs", "line": 12, "col": 20 },
+  "fix": {
+    "kind": "edit",
+    "confidence": "high",
+    "edits": [{ "file": "Vivuko.toml", "line": 8, "col": 1, "replace": "", "with": "logo = \"logo.svg\"\n" }]
+  }
+}

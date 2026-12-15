@@ -53,7 +53,7 @@ Time-boxed to ≤ 2 days each. The dev runs them while agents do the scaffolding
 |---|---|---|---|---|
 | S1 | dev dylib split for < 3 s rebuilds | dylib split on a 50-route fixture, bench machine | route edit < 3 s | budget < 6 s; markup HMR carries the loop. Provisional result: passed in part, to be repeated on the bench machine ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)) |
 | S2 | `view!` on rstml 0.13 + syn 3 with good spans | 30 fixture templates (incl. `@if` / `@for` / `@match` from `rstml-control-flow`) and one 2,000-node template that must compile without `#![recursion_limit]`; rust-analyzer hover and completion inside `view!` | spans land on user code | vendor rstml (MIT) into `vivuko-macros` and fix spans there. Result: passed without vendoring, with our own control flow ([ADR-0002](../../rfcs/decisions/0002-view-parser.md)) |
-| S3 | runtime-js ≤ 2 KB | form interception + fragment swap + nav → rolldown, min + gz | ≤ 2048 B gz | 3 KB budget, nav in a lazy chunk |
+| S3 | runtime-js ≤ 2 KB | form interception + fragment swap + nav → rolldown, min + gz | ≤ 2048 B gz | 3 KB budget, nav in a lazy chunk. Result: passed, 1,997 B with everything v0.2 plans ([ADR-0003](../../rfcs/decisions/0003-browser-runtime.md)) |
 | S4 | per-route codegen + incremental compile | build.rs codegen over 200 routes; touch one route; route groups as crates above a shared app crate ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)) | within the S1 budget; type changes < 3 s with groups as crates | one generated module per route group |
 | S5 | rustc diagnostic remap | cargo `--message-format=json` → map expanded-code spans to user lines | 10 fixture errors remapped | keep rustc's message, append the S-code note |
 | S6 | per-test Postgres + `vivuko db branch` | template-DB clone per test on Postgres 18 | < 150 ms per test DB | schema-per-test |
@@ -67,8 +67,11 @@ Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 
 | Spec | File | Frozen by |
 |---|---|---|
 | `vivuko.diag/1`, `vivuko.trust/1` | `schemas/diag.v1.json`, `schemas/trust.v1.json` | v0.0 |
-| `rules.toml`, `tools.toml`, `exceptions.toml`, `vivuko.lock`, `fallbacks.toml` | `schemas/*.v1.json` | v0.0 |
-| `bugs/*.toml`, `.vivuko/guard/ratchet.toml`, `supply-chain/unsafe.json` | `schemas/bug.v1.json`, `schemas/ratchet.v1.json`, `schemas/unsafe.v1.json` | v0.0 |
+| `rules.toml`, `exceptions.toml`, `vivuko.lock` | `schemas/*.v1.json` | v0.0 |
+| `tools.toml` | `schemas/tools.v1.json` | v0.2 week 11, once it can describe a checksummed download (`vivuko tools fetch`: squawk, Tailwind, uv) |
+| `bugs/*.toml`, `supply-chain/unsafe.json` | `schemas/bug.v1.json`, `schemas/unsafe.v1.json` | v0.0 |
+| `.vivuko/fallbacks.toml` | `schemas/fallbacks.v1.json` (draft in v0.0) | v0.2 week 13, with the first fallback in runtime-js |
+| `.vivuko/guard/ratchet.toml` | `schemas/ratchet.v1.json` (draft in v0.0) | v0.2 week 17, before it is enforced; the week-8 baseline uses the draft |
 | `vivuko.manifest/1` | `schemas/manifest.v1.json` (draft in v0.0) | week 4 |
 | `Vivuko.toml` v1 | `schemas/vivuko-toml.v1.json` + `Vivuko.toml.example` | week 4 |
 | RPC wire (`X-Vivuko-Rpc: 1`) + resumable state (`vivuko/state;v=1`) | `schemas/rpc.v1.json`, `schemas/state.v1.json` | week 6 |
@@ -78,6 +81,8 @@ Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 
 | decision tables (`specs/*.toml`) | `schemas/spec.v1.json` | v0.3 week 19 |
 | `vivuko.ext/1` (draft: the hooks in [§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs)) | `schemas/ext.v1.json` | v0.3 week 19 (draft); stable in 1.1 with `vivuko-ext-motion` |
 | `vivuko.jobs/1` | `schemas/jobs.v1.json` | v0.4 week 29 |
+
+`schemas/frozen.sha256` lists every frozen schema with its hash, and the `js` job fails when one changes.
 
 A frozen spec changes only through an RFC and a version bump with an N−1 reader ([§24.5](10-stability-and-evergreen.md#245-every-persisted-format-is-versioned-n1-is-always-readable)).
 
