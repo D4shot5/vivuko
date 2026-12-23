@@ -1,7 +1,7 @@
 # Rebuild benchmark (spike S1)
 
 Measures how long a route edit takes from saving the file to the first response. It produced the numbers in
-[ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md).
+[ADR-0001](../../docs/decisions/0001-dev-rebuilds.md).
 
 ```sh
 cd js

@@ -9,7 +9,7 @@ use vivuko_diag::{Diagnostic, Location};
 use crate::guard::{Check, Format};
 use crate::{output, rules};
 
-const BUGS: &str = "bugs";
+const BUGS: &str = "docs/bugs";
 const CODE: &str = "G1-BUG-ENTRY";
 const FOUND_BY: [&str; 4] = ["dogfood", "user", "audit", "eval"];
 const LAYERS: [&str; 7] = [
@@ -49,7 +49,7 @@ pub(crate) fn new(root: &Path, request: &NewBug) -> ExitCode {
             "cargo xtask bug new",
             &[Check {
                 code: CODE,
-                label: "write bugs/BUG-NNNN.toml",
+                label: "write docs/bugs/BUG-NNNN.toml",
                 diagnostics,
             }],
             Format::Human,
@@ -373,7 +373,7 @@ mod tests {
 
     #[test]
     fn draft_numbers_the_next_bug_and_rejects_bad_flags() {
-        let existing = vec![("bugs/BUG-0042.toml".to_owned(), bug())];
+        let existing = vec![("docs/bugs/BUG-0042.toml".to_owned(), bug())];
         let request = NewBug {
             title: "  redirect drops the query string ".to_owned(),
             found_by: "user".to_owned(),
@@ -388,7 +388,7 @@ mod tests {
 
         let (path, text) = draft(&existing, &request, "0.0.0".to_owned()).unwrap();
 
-        assert_eq!(path, "bugs/BUG-0043.toml");
+        assert_eq!(path, "docs/bugs/BUG-0043.toml");
         assert_eq!(
             parse(&text).map(|b| (b.id, b.title)),
             Ok((

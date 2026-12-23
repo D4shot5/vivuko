@@ -82,7 +82,7 @@ click <Link to=routes::posts::id(43)>
 - `prefetch="intent"` (hover/focus) and `prefetch="viewport"` fetch the partial early into the `vivuko-query` cache.
 - Unchanged layouts are never re-rendered, so their DOM and signals survive navigation.
 - Deploy-id mismatch → full page load instead of a swap (version skew, [§4.4](02-architecture.md#44-flows-step-by-step) D).
-- Only framework links are intercepted: `<Link>` renders `<a data-nav>`. A plain `<a>` loads normally, so a link to a file or another app keeps working, Back included ([ADR-0003](../../rfcs/decisions/0003-browser-runtime.md)).
+- Only framework links are intercepted: `<Link>` renders `<a data-nav>`. A plain `<a>` loads normally, so a link to a file or another app keeps working, Back included ([ADR-0003](../decisions/0003-browser-runtime.md)).
 - JS off → ordinary link, full SSR page.
 - Partials have **their own URLs** (`/_nav/…`), so CDNs and browser caches can never mix full pages and partials, and no `Vary` header is needed (many CDNs ignore `Vary`).
 - A `/_nav/*` response inherits its page's cache policy: ISR/SSG partials are cacheable, personalized ones are `private`.

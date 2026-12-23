@@ -3,7 +3,7 @@ title = "ast-grep did not run"
 kind = "cause"
 severity = "error"
 since = "0.0.0"
-summary = "The anti-slop rule scan could not start ast-grep, or ast-grep printed a line that is not its JSON stream."
+summary = "The anti-slop rule scan could not start ast-grep, ast-grep printed a line that is not its JSON stream, or ast-grep scan -c .vivuko/guard/sgconfig.yml exited with an error and no error-severity finding."
 verify = "cargo xtask guard --fast"
 related = ["G0-TOOL-PIN"]
 
@@ -18,6 +18,12 @@ id = "version-drift"
 title = "Installed ast-grep emits another JSON shape"
 confirm = "cargo xtask tools"
 fix = "install the pinned ast-grep version"
+
+[[cause]]
+id = "scan-failed"
+title = "ast-grep scan failed before it reported a finding"
+confirm = "ast-grep scan -c .vivuko/guard/sgconfig.yml"
+fix = "fix what the ast-grep error names, such as a missing .vivuko/guard/sgconfig.yml or a rule file that does not parse"
 
 [[forbidden_fix]]
 pattern = "drop the G3 check from xtask/src/guard.rs"

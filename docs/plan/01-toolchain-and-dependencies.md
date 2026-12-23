@@ -61,12 +61,12 @@ strip = "debuginfo"                                      # symbols stay; split d
 |---|---|
 | `vivuko new --template minimal` cold build | baseline measured in v0.1, then fixed (target < 60 s) |
 | `vivuko new --template saas` cold build | tracked from the v0.1 baseline, regression ≤ +10% per release (expect minutes, not seconds) |
-| incremental rebuild after editing one route | text and logic edits < 3 s; edits that change a type < 6 s until spike S4 passes ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)) |
+| incremental rebuild after editing one route | text and logic edits < 3 s; edits that change a type < 6 s until spike S4 passes ([ADR-0001](../decisions/0001-dev-rebuilds.md)) |
 | markup edit → browser (HMR, no rebuild) | < 300 ms |
 | `vivuko guard --fast` on changed files | < 15 s |
 | macro expansion size per route | tracked, ≤ +10% per release |
 
-How: rustc compiles a crate as a unit, so per-route files only help incremental compilation. Spike S1 measured what helps ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)): on Windows a **dev-only dylib** (deps + framework prebuilt, only the features the app uses) with `rust-lld`; on Linux a static build is enough; on both, splitting the routes into crates helps type changes most, and spike S4 tests that. HMR covers markup. Also: light proc macros ([§4.2](02-architecture.md#42-crates)), `opt-level = 1` for deps, LLD (the default linker on x86_64 Linux). Budgets come from the measured v0.1 baseline, not from guesses.
+How: rustc compiles a crate as a unit, so per-route files only help incremental compilation. Spike S1 measured what helps ([ADR-0001](../decisions/0001-dev-rebuilds.md)): on Windows a **dev-only dylib** (deps + framework prebuilt, only the features the app uses) with `rust-lld`; on Linux a static build is enough; on both, splitting the routes into crates helps type changes most, and spike S4 tests that. HMR covers markup. Also: light proc macros ([§4.2](02-architecture.md#42-crates)), `opt-level = 1` for deps, LLD (the default linker on x86_64 Linux). Budgets come from the measured v0.1 baseline, not from guesses.
 
 ### 2.1 JS policy: Rust first, Bun as the minimal fallback
 | Need | Tool | Lang |
@@ -166,7 +166,7 @@ cargo_metadata     = "0.23"
 toml               = "1.2"
 ignore             = "0.4.35"
 rust-embed         = { version = "8.14", features = ["axum"] }
-mime_guess         = "2.0.5"            # last release 2024-06: admitted as "done/stable" (DEPENDENCIES.md)
+mime_guess         = "2.0.5"            # last release 2024-06: admitted as "done/stable" (docs/development/dependencies.md)
 subsecond          = "0.7.10"           # experimental flag only
 
 # ── batteries (wrapped by vivuko::*, users never import these) ─

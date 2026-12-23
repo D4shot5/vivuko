@@ -8,7 +8,7 @@
 > Base stack: **Rust 1.100.0 stable · edition 2024 · tokio · axum 0.8 · tower · hyper**
 > Versions checked against crates.io on 2026-12-11 (later additions on 2026-12-13). The full dependency set (core + batteries + compiler + tests) resolves cleanly: `cargo generate-lockfile`, 991 packages, 704 of them in release builds (1,102 with the extension and labs crates).
 > Timeline: **52 weeks to 1.0 with 1 senior dev + coding agents (default)**, or 34 weeks with 2 devs ([§26](13-roadmap.md#26-roadmap-1-senior-dev-default-or-2)).
-> Notation: `#` comments inside this plan's TOML/YAML/shell snippets are annotations for the reader. Committed and generated files carry **no comments** ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) zero-comment policy); their rationale lives in `DEPENDENCIES.md`, `rules.toml`, `exceptions.toml`, ADRs and commit messages.
+> Notation: `#` comments inside this plan's TOML/YAML/shell snippets are annotations for the reader. Committed and generated files carry **no comments** ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) zero-comment policy); their rationale lives in `docs/development/dependencies.md`, `rules.toml`, `exceptions.toml`, ADRs and commit messages.
 > Status: complete plan for review, 2026-12-13. Split into topic files; the README holds the index and the § map.
 
 ## 1. Vision + Core Pillars
@@ -63,7 +63,7 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 | D11 | Complex client logic | **TS islands** with props typed from Rust; web-component and web-worker islands join in 1.1, Rust/Wasm islands through `vivuko-ext-wasm` ([§33.6](17-extensions-motion-3d.md#336-island-kinds-beyond-ts-11)) |
 | D11b | Components | `#[component]` in core, with props as fn arguments (the props struct is generated); UI components as owned source from a registry ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
 | D11c | Styling | **one suggested path**: `theme.toml` tokens + Tailwind v4 standalone + `Variants` + `cn!`, with `style!` as escape hatch; an app can choose plain CSS instead ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
-| D12 | `view!` parser | `rstml` 0.13 (on syn 3) + our own control flow and attribute/action grammar ([ADR-0002](../../rfcs/decisions/0002-view-parser.md)) |
+| D12 | `view!` parser | `rstml` 0.13 (on syn 3) + our own control flow and attribute/action grammar ([ADR-0002](../decisions/0002-view-parser.md)) |
 | D13 | Resumable state | JSON in `<script type="vivuko/state">`, escaped ([§11](04-frontend-and-rendering.md#11-rendering-security-details)) |
 | D14 | DB | built-in `vivuko::db` on `sqlx` 0.9 (Postgres default, SQLite). No custom ORM: `#[repo]` groups compile-checked `query!` fns per table and adds `db.<table>()` ([§18.8](07-agent-layer.md#188-app-layout-vivuko-new)) |
 | D15 | Auth | built-in `vivuko::auth` on the core policy engine `vivuko-policy`, shared by humans *and* agents ([§7](03-api-and-batteries.md#7-batteries-included-one-crate)) |
@@ -71,7 +71,7 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 | D17 | Config | `Vivuko.toml` + env |
 | D18 | Errors | `vivuko::Error` (`thiserror` 2) + `Result<T>` |
 | D19 | Docs | mdBook (examples run by `mdbook test`) + `llms.txt` in crate |
-| D20 | Governance | BDFL until 1.0, `rfcs/` folder |
+| D20 | Governance | BDFL until 1.0; RFCs in `docs/rfcs/`, decisions in [`docs/decisions/`](../decisions/README.md) |
 | D21 | Python | **host, don't embed**: Python workers over `vivuko.jobs/1` + generated Python clients; Python never in the request path; PyO3 only in labs ([§14](06-python-and-data.md#14-python--data-interop)) |
 | D22 | ML inference | **train in Python, serve ONNX in Rust**: `ort` behind the `Ml` port, `ort-candle` as the pure-Rust second adapter ([§14.3](06-python-and-data.md#143-l1-in-process-no-python)) |
 | D23 | Data exports | `arrow` + `parquet` + `rust_xlsxwriter` in Rust; Polars stays on the Python side ([§14.3](06-python-and-data.md#143-l1-in-process-no-python)) |

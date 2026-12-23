@@ -79,7 +79,7 @@ Install each tool when its check turns on ([§21](09-guards-and-quality.md#21-qu
 | Merges | squash only, trailers kept (`Fixes-Code:`, `Vivuko-Gen:`, `Agent:`) |
 | CODEOWNERS | every protected path ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G5 / G9 config) |
 | Signed commits | required for the `strict` profile |
-| Security | `SECURITY.md`, private vulnerability reporting on |
+| Security | `.github/SECURITY.md`, private vulnerability reporting on |
 | crates.io | `vivuko` + `vivuko-*` reserved with placeholder 0.0.0 crates, each with `repository` set to the active repo (crates.io's usage policy may remove name-only crates); trusted publishing configured by week 10 |
 | PyPI | `vivuko-py`, `vivuko-django` (free on 2026-12-14) reserved by v0.5: a pending trusted publisher doesn't hold a name, but a project created in a PyPI organization does, with no upload (web UI; PyPI admins approve new organizations with no fixed timeline, so request one in week 1); failing that, the first upload holds each name. Trusted publishing by 1.1 |
 | Domain | `vivuko.dev` (unregistered when D1 was locked on 2026-12-14; register it in week 1) |
@@ -100,7 +100,7 @@ Install each tool when its check turns on ([§21](09-guards-and-quality.md#21-qu
 | Guard runner | v0.0: `cargo xtask guard --fast`; from v0.1: `vivuko guard --fast` ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists)) |
 | Hooks (framework repo) | pre-commit via `prek` → the guard runner above |
 | Hooks (apps, from v0.1) | PostToolUse → `vivuko fix --changed && vivuko check --changed --json`; Stop → `vivuko guard --fast --changed --json` ([§18.1](07-agent-layer.md#181-the-feature-loop-one-command-per-step)) |
-| Knowledge | framework repo: `AGENTS.md` + `dev-skills/` `fw-*` ([§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo)); apps: `AGENTS.md` + synced skills ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat)) |
+| Knowledge | framework repo: `AGENTS.md` + `.agents/skills/` `fw-*` + `.claude/agents/` + [`docs/workflow/`](../workflow/README.md) ([§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo)); apps: `AGENTS.md` + synced skills ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat)) |
 | Setup check | from v0.1: `vivuko agent doctor` |
 | Compute budget | alerts at 80% of the monthly agent budget |
 | Work intake | only tasks from `tasks/<milestone>/` that `cargo xtask plan-check` accepts ([§25.8](11-build-kit.md#258-readiness-check-before-every-milestone)) |

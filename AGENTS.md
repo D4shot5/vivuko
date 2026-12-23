@@ -2,6 +2,7 @@
 
 This file is for coding agents and humans building the framework itself. It is never shipped to users.
 The full plan lives in [docs/plan/](docs/plan/README.md); read the task file first, then the plan file for its area.
+For any other doc, start at [docs/README.md](docs/README.md).
 
 ## Milestone
 
@@ -16,32 +17,49 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 | `crates/vivuko-diag` | `vivuko.diag/1` diagnostics in the §15 shape (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`; `kind` and `title` filled from the registry by `Entry::describe`), `Error` + `Status`, the code registry format (`Entry`, `Family`) and its wording lint | unit tests next to each module, doctests |
 | `crates/vivuko-diag/codes/` | the code registry: one `<code>.toml` per code; every code the repo emits needs one (`G1-DIAG-ENTRY`, `G1-DIAG-MESSAGE`) | `xtask` `diag_registry` tests |
 | `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools`, `cargo xtask bug new` | unit tests next to each module |
-| `bugs/` | escape analysis: one `BUG-NNNN.toml` per bug that reached `main` (`vivuko.bug/1`, `G1-BUG-ENTRY`) | `xtask` `bugs` tests |
-| `rfcs/decisions/` | ADRs, `NNNN-<slug>.md` from `TEMPLATE.md`, each with `review_by` and `revisit_when` (`G1-ADR-ENTRY`) | `xtask` `adr` tests |
+| `docs/bugs/` | escape analysis: one `BUG-NNNN.toml` per bug that reached `main` (`vivuko.bug/1`, `G1-BUG-ENTRY`) | `xtask` `bugs` tests |
+| `docs/decisions/` | ADRs, `NNNN-<slug>.md` from `TEMPLATE.md`, each with `review_by` and `revisit_when` (`G1-ADR-ENTRY`) | `xtask` `adr` tests |
 | `js/` | the only framework JS: a Bun 1.4.5 workspace (`runtime-js/`, `tests/`, and `rebuild-bench/`, the S1 rebuild benchmark); TypeScript 7, biome, happy-dom | `bun test` (90% lines and functions), CI job `js` |
+| `docs/spikes/` | prototypes behind ADR-0002 and ADR-0003; not in the workspace, not built by CI, never depended on | their own checks, see [`docs/spikes/README.md`](docs/spikes/README.md) |
+| `.agents/skills/` | the `fw-*` skills, the one source for every agent tool | `xtask` `skills` tests (`G1-SKILL-LINT`) |
+| `.claude/` | Claude Code files: `CLAUDE.md` (imports this file), `skills/` (one link per skill into `.agents/skills/`), `agents/` (the subagents), `settings.json` (deny rules, a git-state hook after compaction) | `skills/` links: `G1-SKILL-LINT` |
 
 Layer rule: `vivuko-diag` depends on nothing in the workspace; every other crate may depend on it
 ([§4.1](docs/plan/02-architecture.md#41-layer-stack-who-may-call-whom)).
 
-## Dev skills
+## Skills
 
-Read the skill before a task it covers. They follow the Agent Skills format and are linted by `G1-SKILL-LINT`.
+Read the skill before a task it covers. They live in `.agents/skills/`, follow the Agent Skills format and are linted by `G1-SKILL-LINT`.
+Which tool reads which folder, and symlinks on Windows: [docs/development/setup.md](docs/development/setup.md#agent-tools).
 
 | Skill | Use when |
 |---|---|
-| [`dev-skills/fw-add-diag-code`](dev-skills/fw-add-diag-code/SKILL.md) | the framework emits a new diagnostic code or changes what one says |
-| [`dev-skills/fw-add-guard-rule`](dev-skills/fw-add-guard-rule/SKILL.md) | adding, refining, promoting or retiring a guard rule |
-| [`dev-skills/fw-add-wire-format`](dev-skills/fw-add-wire-format/SKILL.md) | adding or changing a `schemas/*.v1.json` format or a file it describes |
-| [`dev-skills/fw-caveman`](dev-skills/fw-caveman/SKILL.md) | the user asks for caveman mode, terse replies or fewer tokens |
-| [`dev-skills/fw-caveman-commit`](dev-skills/fw-caveman-commit/SKILL.md) | the user asks for a terse commit message |
-| [`dev-skills/fw-caveman-review`](dev-skills/fw-caveman-review/SKILL.md) | the user asks for terse review comments |
+| [`.agents/skills/fw-dispatch`](.agents/skills/fw-dispatch/SKILL.md) | you manage a change: direct or delegate, brief, model and effort, review |
+| [`.agents/skills/fw-before-report`](.agents/skills/fw-before-report/SKILL.md) | you are about to hand back a report on finished work |
+| [`.agents/skills/fw-fix-bug`](.agents/skills/fw-fix-bug/SKILL.md) | fixing a bug: failing test, cause, class sweep, bug record |
+| [`.agents/skills/fw-docs`](.agents/skills/fw-docs/SKILL.md) | editing `docs/`, `AGENTS.md` or `README.md`, or a change makes them untrue |
+| [`.agents/skills/fw-spike`](.agents/skills/fw-spike/SKILL.md) | an unknown needs a spike, up to its ADR and `docs/spikes/` |
+| [`.agents/skills/fw-ship-pr`](.agents/skills/fw-ship-pr/SKILL.md) | the owner wants a change committed, pushed, opened as a PR or merged |
+| [`.agents/skills/fw-add-diag-code`](.agents/skills/fw-add-diag-code/SKILL.md) | the framework emits a new diagnostic code or changes what one says |
+| [`.agents/skills/fw-add-guard-rule`](.agents/skills/fw-add-guard-rule/SKILL.md) | adding, refining, promoting or retiring a guard rule |
+| [`.agents/skills/fw-add-wire-format`](.agents/skills/fw-add-wire-format/SKILL.md) | adding or changing a `schemas/*.v1.json` format or a file it describes |
+| [`.agents/skills/fw-caveman`](.agents/skills/fw-caveman/SKILL.md) | the user asks for caveman mode, terse replies or fewer tokens |
+| [`.agents/skills/fw-caveman-commit`](.agents/skills/fw-caveman-commit/SKILL.md) | the user asks for a terse commit message |
+| [`.agents/skills/fw-caveman-review`](.agents/skills/fw-caveman-review/SKILL.md) | the user asks for terse review comments |
 
 The other `fw-*` skills of [§25.3](docs/plan/11-build-kit.md#253-agent-kit-for-the-framework-repo) land with the code they teach.
+
+## Working method
+
+The main session plans, briefs, reviews every diff and runs the final checks; subagents implement
+([docs/workflow/README.md](docs/workflow/README.md)). Subagents in `.claude/agents/`: `lane-writer` (one writer per lane),
+`verifier` (cold read-only review of risky changes), `scout` (read-only `path:line` lookups).
+Subagents make no git changes; commit, push, PR and merge happen only on the owner's word.
 
 ## Fast loop
 
 ```sh
-cargo xtask guard --fast          # fmt, typos, config comments, diag registry, rules.toml, dev skills, clippy strict, ast-grep rules
+cargo xtask guard --fast          # fmt, typos, config comments, diag registry, rules.toml, skills, clippy strict, ast-grep rules
 cargo nextest run -p <crate>      # tests for one crate
 cargo xtask guard --full          # what CI runs: adds rule fixtures, rustdoc, cargo deny, cargo vet, cargo shear, unsafe ratchet, all tests, doctests
 cargo xtask unsafe [--update]     # unsafe uses per dependency vs supply-chain/unsafe.json
@@ -55,12 +73,12 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
 
 - **Zero comments.** No `//` or `/* */` in Rust, no comments in TS, no `#` comments in TOML or YAML, no comments in JSON.
   `///` and `//!` docs on public items are the exception, and every public fn carries a runnable doctest.
-  Say it with a name, a type or a test; put the why in an ADR (`rfcs/decisions/`) or the commit message.
+  Say it with a name, a type or a test; put the why in an ADR (`docs/decisions/`) or the commit message.
 - **No `#[allow]`.** An exception is an entry in `.vivuko/guard/exceptions.toml` plus `#[expect(lint, reason = "EXC-NNNN")]`.
 - **No panics in library code:** no `unwrap`, `expect`, `panic!`, indexing or slicing that can panic, lossy `as` casts.
-- **No wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels or local-disk writes** (`clippy.toml`).
-- **Every dependency** goes in `[workspace.dependencies]`, passes `cargo deny`, and gets a line in `DEPENDENCIES.md`.
-  A new build script needs an `allow-build-scripts` entry in `deny.toml`.
+- **No wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels or local-disk writes** (`.config/clippy.toml`).
+- **Every dependency** goes in `[workspace.dependencies]`, passes `cargo deny`, and gets a line in `docs/development/dependencies.md`.
+  A new build script needs an `allow-build-scripts` entry in `.config/deny.toml`.
 - **Every new dependency or version bump passes `cargo vet`**: an audit (`cargo vet certify`) or an imported one. Exemptions only cover the v0.0 tree.
 - **Unsafe in dependencies only shrinks** (`supply-chain/unsafe.json`, Q27). A count may grow only in a PR that admits or bumps that crate
   with a `cargo vet certify <crate> <version> --criteria unsafe-reviewed` audit; then run `cargo xtask unsafe --update`.
@@ -76,8 +94,8 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
 
 ## Protected paths (human review, CODEOWNERS)
 
-`.vivuko/guard/`, `sgconfig.yml`, `Cargo.toml`, `rust-toolchain.toml`, `clippy.toml`, `deny.toml`, `.config/`, `.cargo/`,
-`.github/`, `xtask/`, `schemas/`, `tasks/**/accept/`, `supply-chain/`, `CODEOWNERS`, `AGENTS.md`.
+`.vivuko/guard/`, `Cargo.toml`, `rust-toolchain.toml`, `.config/`, `.cargo/`, `.github/`, `xtask/`, `schemas/`,
+`tasks/**/accept/`, `supply-chain/`, `.agents/`, `.claude/`, `AGENTS.md`.
 Don't loosen a lint, a threshold or a rule to make a change pass.
 
 ## Fix protocol
@@ -85,6 +103,6 @@ Don't loosen a lint, a threshold or a rule to make a change pass.
 1. Read the diagnostic code and its `fix`.
 2. Fix the cause in the code. Never silence the check.
 3. A bug fix lands with a test that fails before the fix and passes after it. A bug that reached `main` also gets
-   `cargo xtask bug new "<title>" --found-by … --class … --layer …` (see `bugs/README.md`); the fix fills `fixed_by`
+   `cargo xtask bug new "<title>" --found-by … --class … --layer …` (see `docs/bugs/README.md`); the fix fills `fixed_by`
    with the check it adds at that layer, and the commit carries `Fixes-Bug: BUG-NNNN`.
 4. Rerun `cargo xtask guard --fast`, then open the PR. Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore:` …).

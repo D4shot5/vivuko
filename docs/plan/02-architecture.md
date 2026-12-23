@@ -250,12 +250,11 @@ vivuko/
 ├─ fuzz/                      # cargo-fuzz harness: own workspace, nightly only (Q9)
 ├─ evals/tasks/*.toml         # agent skill evals (§16)
 ├─ tasks/<milestone>/*.toml   # framework task files + accept/ tests (§25.1)
-├─ bugs/                      # escape analysis, one TOML per bug (§17)
-├─ dev-skills/               # framework-repo agent skills, never shipped (§25.3)
+├─ .agents/skills/            # framework-repo agent skills, one source for every agent tool, never shipped (§25.3)
+├─ .claude/                   # CLAUDE.md = "@../AGENTS.md", skills/ = one link per skill, agents/ = subagents
 ├─ schemas/                   # versioned contracts: manifest, diag, trust, state, jobs, Vivuko.toml
 ├─ crates/vivuko-diag/{codes,examples}/ # one TOML per code + bad → good examples (§15); not workspace members
 ├─ ecosystem.toml             # crater-style opt-in repos
-├─ DEPENDENCIES.md            # admission log (§22)
 ├─ js/                        # ONLY place with framework JS (Bun workspace)
 │  ├─ package.json  bun.lock  bunfig.toml  tsconfig.json  biome.json
 │  ├─ runtime-js/             # resumable runtime (TS) + *.test.ts
@@ -267,8 +266,15 @@ vivuko/
 │  └─ tests/                  # pytest: unit (T21); vivuko.jobs/1 contract (T22)
 ├─ examples/{hello,blog-sqlx,agent-tools,saas}/
 ├─ docs/  (mdBook + llms.txt)
-├─ rfcs/
+│  ├─ plan/                    # this plan
+│  ├─ workflow/  architecture/ # how changes are made, the code as it is today
+│  ├─ development/             # setup.md, dependencies.md = admission log (§22)
+│  ├─ decisions/               # ADRs with revisit_when
+│  ├─ rfcs/guard/              # rule proposals
+│  ├─ bugs/                    # escape analysis, one TOML per bug (§17)
+│  └─ spikes/                  # prototypes behind the ADRs, outside the workspace (§25.4)
 ├─ .vivuko/guard/rules/*.yml  # G3 ast-grep rules
+├─ .vivuko/guard/sgconfig.yml # ast-grep config: rules/, rule-tests/
 ├─ .vivuko/guard/rules.toml   # rule lifecycle metadata (§23)
 ├─ .vivuko/guard/tools.toml   # pinned tools + adapters
 ├─ .vivuko/guard/baseline.json # ratchet baseline (only shrinks)
@@ -276,12 +282,11 @@ vivuko/
 ├─ .vivuko/guard/exceptions.toml # exception registry (protected; §20)
 ├─ skills.lock  skills-targets.toml   # third-party skill pins, per-agent install paths
 ├─ .vivuko/fallbacks.toml     # platform fallbacks with removal conditions (§24.2)
-├─ rfcs/decisions/  rfcs/guard/       # ADRs with revisit_when, rule proposals
-├─ clippy.toml  deny.toml  supply-chain/  CODEOWNERS  dprint.json  committed.toml
-├─ AGENTS.md  CLAUDE.md       # CLAUDE.md = "@AGENTS.md"
+├─ supply-chain/  dprint.json  committed.toml
+├─ AGENTS.md                  # rules for every agent tool; .claude/CLAUDE.md imports it
 ├─ .sqlx/                     # sqlx offline query data (examples), drift-checked
 ├─ .pre-commit-config.yaml    # prek → vivuko guard --fast
-├─ .config/nextest.toml
+├─ .config/{nextest,clippy,deny}.toml  # Clippy finds its file through CLIPPY_CONF_DIR in .cargo/config.toml
 ├─ docker-compose.test.yml
-└─ .github/workflows/{ci.yml,e2e.yml,nightly.yml,weekly.yml,future.yml}
+└─ .github/{CODEOWNERS,SECURITY.md,workflows/{ci.yml,e2e.yml,nightly.yml,weekly.yml,future.yml}}
 ```

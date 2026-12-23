@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git commit --no-verify*)",
+      "Bash(git commit * --no-verify*)",
+      "Bash(git commit -n *)",
+      "Bash(git commit * -n *)",
+      "Bash(git commit * -n)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git push * +*)",
+      "PowerShell(git commit --no-verify*)",
+      "PowerShell(git commit * --no-verify*)",
+      "PowerShell(git commit -n *)",
+      "PowerShell(git commit * -n *)",
+      "PowerShell(git commit * -n)",
+      "Bash(git push -uf*)",
+      "Bash(git push * -uf*)",
+      "Bash(git commit -an*)",
+      "Bash(git commit * -an*)",
+      "Bash(git commit -nm*)",
+      "Bash(git commit * -nm*)",
+      "Bash(git -c core.hooksPath*)",
+      "PowerShell(git push -uf*)",
+      "PowerShell(git push * -uf*)",
+      "PowerShell(git commit -an*)",
+      "PowerShell(git commit * -an*)",
+      "PowerShell(git commit -nm*)",
+      "PowerShell(git commit * -nm*)",
+      "PowerShell(git -c core.hooksPath*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { echo \"Git state after compaction. It wins over the summary:\"; git --no-optional-locks log -1 --oneline; echo \"$(git --no-optional-locks status --short | wc -l) changed paths, the list below may be cut:\"; git --no-optional-locks status --short --branch; } 2>&1 | head -n 40",
+            "timeout": 10,
+            "statusMessage": "Reading git state"
+          }
+        ]
+      }
+    ]
+  }
+}

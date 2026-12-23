@@ -49,7 +49,7 @@ All schemas live in `schemas/` and are published. Fixture tests: the current rea
 - From v0.5 (once the dogfood app exists): RCs soak ≥ 1 week in it before final.
 - `cargo xtask release` refuses to publish unless its gates pass, including the freshness gate ([§24.7](#247-freshness-gate-on-every-release-10-above-all)). Gates phase in:
   - from v0.1: semver-checks, public API diff reviewed, changelog (from `committed` commits), skills version bumped ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat))
-  - from v0.1: bug corpus green (`G9-CLASS-UNTESTED`, [§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)), no open `bugs/` entry that is a security or data-loss bug, and no silent bug in a mapped class ([§18.6](07-agent-layer.md#186-friction-is-measured))
+  - from v0.1: bug corpus green (`G9-CLASS-UNTESTED`, [§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)), no open `docs/bugs/` entry that is a security or data-loss bug, and no silent bug in a mapped class ([§18.6](07-agent-layer.md#186-friction-is-measured))
   - from v0.1, per battery: the integration bar ([§7](03-api-and-batteries.md#7-batteries-included-one-crate)); a battery below it ships as `preview`, off by default
   - from v0.3: codemods tested, docs versioned
   - from v0.5: compat suite; the ecosystem run joins when it ships (1.1 with 1 dev, v0.5 with 2)
@@ -65,10 +65,10 @@ All schemas live in `schemas/` and are published. Fixture tests: the current rea
 | **Backpressure** | default body limits, concurrency limits, timeouts all enforced | PR |
 | **Upgrade under load** | rolling deploy N → N+1 with old tabs open: zero failed actions (version skew path) | per release |
 
-### Dependency admission policy (`DEPENDENCIES.md`, enforced by G7)
+### Dependency admission policy (`docs/development/dependencies.md`, enforced by G7)
 A new dependency needs all of these, recorded with a one-line rationale:
 1. a release in the last 12 months, or vetted as "done/stable"
-2. a license on the `deny.toml` allowlist
+2. a license on the `.config/deny.toml` allowlist
 3. a `cargo vet` audit or a trusted-publisher import (`cargo vet init` exempts the existing tree; audits are imported from public sets such as Mozilla, Google and Bytecode Alliance; the rule covers new deps and version bumps)
 4. an `unsafe` + native-code review (Q27): a `cargo vet` `unsafe-reviewed` audit if it runs `unsafe` code in the request path, an entry in the `cargo-deny` `[bans.build]` allowlist if it runs a build script, and its `cargo geiger` count added to `supply-chain/unsafe.json`
 5. its MSRV ≤ ours; no second major of a **direct** dependency. Transitive duplicates go on a budgeted `cargo deny` skip list (budget ≤ 5; today 5: `syn`, `tower-http`, `toml`, `thiserror`, `rand`, so the next one needs an upstream fix or a swap first; [§6](01-toolchain-and-dependencies.md#6-dependencies-workspacedependencies))
@@ -86,7 +86,7 @@ Python dependencies follow the same rules, checked by `uv audit` and the 7-day `
 | Browsers | Chrome/Edge, Firefox, Safari: last 2 versions | Chrome per PR, others nightly |
 
 ### Security process
-`SECURITY.md` · GitHub private advisories · RustSec advisory for every fix · 90-day embargo · patched releases for current + LTS.
+`.github/SECURITY.md` · GitHub private advisories · RustSec advisory for every fix · 90-day embargo · patched releases for current + LTS.
 
 ---
 
@@ -164,7 +164,7 @@ Every exception lives in `.vivuko/guard/exceptions.toml` with `until` + `issue` 
 ### 4. Proposals, not edits: agents can move rules forward safely
 - Agents can't edit guards (`G9-LOOSEN`), but they **can propose**:
   `vivuko guard propose G4-RAW-HREF --change "allow external https links" --evidence <trace>`
-  → writes `rfcs/guard/NNNN.md` + a shadow variant of the rule on a branch → evals run old vs new → a human decides.
+  → writes `docs/rfcs/guard/NNNN.md` + a shadow variant of the rule on a branch → evals run old vs new → a human decides.
 - Same for skills: `vivuko skills propose <skill>` → patch + A/B eval report.
 - Result: there's a fast, visible channel for progress, and loosening is never silent.
 
@@ -236,7 +236,7 @@ ci-nightly    = "nightly-YYYY-MM-DD"   # pinned, bumped monthly (§2)
 | D21 PyO3 labs-only | a measured need a worker can't meet (latency budget, data size) |
 | ty as the Python type checker | it breaks the adapter contract or falls behind the typing spec; mypy is the second adapter |
 
-Every ADR in `rfcs/decisions/` carries `revisit_when` + `review_by`; `vivuko doctor` lists the due reviews.
+Every ADR in `docs/decisions/` carries `revisit_when` + `review_by`; `vivuko doctor` lists the due reviews.
 
 ---
 

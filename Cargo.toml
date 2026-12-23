@@ -66,6 +66,13 @@ disallowed_methods = "deny"
 disallowed_types = "deny"
 disallowed_macros = "deny"
 
+[workspace.metadata.typos.files]
+ignore-hidden = false
+extend-exclude = [".git/"]
+
+[workspace.metadata.typos.default.extend-words]
+CPY = "CPY"
+
 [profile.dev]
 debug = "line-tables-only"
 

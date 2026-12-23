@@ -1,0 +1,7 @@
+id = "BUG-0001"
+title = "A failed ast-grep scan passed the guard"
+found_by = "dogfood"
+found_in = "0.0.0"
+class = "silent-tool-failure"
+should_have_caught = "unit"
+fixed_by = ["xtask/src/ast_grep.rs"]

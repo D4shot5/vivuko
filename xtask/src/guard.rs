@@ -80,7 +80,7 @@ const DENY: Step = Step {
     program: "cargo",
     args: &["deny", "--locked", "check"],
     env: &[],
-    fix: "drop or replace the dependency; skips need a DEPENDENCIES.md entry",
+    fix: "drop or replace the dependency; skips need a line in docs/development/dependencies.md",
     install: "cargo install --locked cargo-deny",
 };
 
@@ -160,17 +160,17 @@ fn collect(root: &Path, mode: Mode) -> Vec<Check> {
         },
         Check {
             code: "G1-SKILL-LINT",
-            label: "dev-skills: frontmatter, codes, paths",
+            label: ".agents/skills: frontmatter, codes, paths; .claude/skills links",
             diagnostics: skills::check(root),
         },
         Check {
             code: "G1-BUG-ENTRY",
-            label: "bugs/*.toml (vivuko.bug/1)",
+            label: "docs/bugs/*.toml (vivuko.bug/1)",
             diagnostics: bugs::check(root),
         },
         Check {
             code: "G1-ADR-ENTRY",
-            label: "rfcs/decisions ADR format",
+            label: "docs/decisions ADR format",
             diagnostics: adr::check(root),
         },
         from_step(root, &CLIPPY),
@@ -214,5 +214,59 @@ fn from_step(root: &Path, step: &Step) -> Check {
         code: step.code,
         label: step.label,
         diagnostics: tool::check(root, step),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    fn root() -> &'static Path {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap_or_else(|| Path::new("."))
+    }
+
+    fn clippy_conf_dir(cargo_config: &str) -> Option<String> {
+        let config: toml::Table = toml::from_str(cargo_config).ok()?;
+        let entry = config.get("env")?.get("CLIPPY_CONF_DIR")?;
+        if entry.get("relative")?.as_bool()? {
+            entry.get("value")?.as_str().map(str::to_owned)
+        } else {
+            None
+        }
+    }
+
+    #[test]
+    fn clippy_finds_its_config_through_a_relative_cargo_env_entry() {
+        let cargo_config = std::fs::read_to_string(root().join(".cargo/config.toml")).unwrap();
+        let dir = clippy_conf_dir(&cargo_config)
+            .expect(".cargo/config.toml needs [env] CLIPPY_CONF_DIR = { value = \"<dir>\", relative = true }, or Clippy silently runs without its config");
+
+        assert!(
+            root().join(&dir).join("clippy.toml").is_file(),
+            "CLIPPY_CONF_DIR = {dir:?} holds no clippy.toml"
+        );
+    }
+
+    #[test]
+    fn a_clippy_conf_dir_that_is_missing_or_not_marked_relative_is_rejected() {
+        assert_eq!(
+            clippy_conf_dir("[env]\nCLIPPY_CONF_DIR = { value = \".config\", relative = true }\n"),
+            Some(".config".to_owned())
+        );
+        assert_eq!(
+            clippy_conf_dir("[env]\nCLIPPY_CONF_DIR = \".config\"\n"),
+            None
+        );
+        assert_eq!(
+            clippy_conf_dir("[env]\nCLIPPY_CONF_DIR = { value = \".config\" }\n"),
+            None
+        );
+        assert_eq!(
+            clippy_conf_dir("[env]\nCLIPPY_CONF_DIR = { value = \".config\", relative = false }\n"),
+            None
+        );
+        assert_eq!(clippy_conf_dir("[alias]\nxtask = \"run\"\n"), None);
     }
 }

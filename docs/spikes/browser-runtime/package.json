@@ -1,0 +1,14 @@
+{
+  "name": "browser-runtime-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "size": "node checks/size.ts",
+    "browsers": "node checks/browsers.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.0",
+    "playwright": "1.65.0",
+    "rolldown": "1.5.0"
+  }
+}

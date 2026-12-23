@@ -43,7 +43,7 @@ publish how many bugs still slip through.
 - ☁️ **Stateless servers.** Any server will be able to answer any request, with no sticky sessions. Sessions, jobs and files
   live in shared stores, and UI state lives in the page.
 - 📏 **Measured, not promised.** Risky ideas are tested before they're built, and the results are published even when they
-  miss the target, as in [ADR-0001](rfcs/decisions/0001-dev-rebuilds.md) on rebuild times.
+  miss the target, as in [ADR-0001](docs/decisions/0001-dev-rebuilds.md) on rebuild times.
 
 ## ✨ Features
 
@@ -127,15 +127,15 @@ async fn like(id: PostId, user: Auth, db: Db) -> Result<u32> {
 | 🎨 Styling | [Tailwind CSS](https://tailwindcss.com) v4 standalone, no Node.js needed | 🗓️ v0.2 |
 | 🤖 Agent protocol | [Model Context Protocol](https://modelcontextprotocol.io) | 🗓️ from v0.1 |
 
-There is no Node.js or npm in the toolchain. [DEPENDENCIES.md](DEPENDENCIES.md) records why each dependency is here.
+There is no Node.js or npm in the toolchain. [The dependency log](docs/development/dependencies.md) records why each dependency is here.
 
 ## 📍 Project status
 
 **Current milestone: v0.0, foundations.**
 
 - ✅ **In place:** the workspace, CI on Linux, macOS and Windows, the guard runner, the diagnostics registry, the first v1
-  schemas, seven of them frozen, and experiments for [rebuild times](rfcs/decisions/0001-dev-rebuilds.md), the
-  [`view!` macro](rfcs/decisions/0002-view-parser.md) and the [browser runtime](rfcs/decisions/0003-browser-runtime.md).
+  schemas, seven of them frozen, and experiments for [rebuild times](docs/decisions/0001-dev-rebuilds.md), the
+  [`view!` macro](docs/decisions/0002-view-parser.md) and the [browser runtime](docs/decisions/0003-browser-runtime.md).
 - 🔨 **Still open:** the task files for v0.1 and some tooling.
 
 The server core comes next, in v0.1. The [roadmap](docs/plan/13-roadmap.md#v00-foundations-weeks-12) has the full checklist.
@@ -203,14 +203,19 @@ cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag
 | [`crates/vivuko-diag`](crates/vivuko-diag) | Diagnostics, errors and the code registry |
 | [`xtask`](xtask) | Repository tooling behind `cargo xtask` |
 | [`js`](js) | The start of the browser runtime, its tests and the rebuild benchmark |
+| [`docs/spikes`](docs/spikes) | Throwaway prototypes that tested the riskiest ideas |
 | [`schemas`](schemas) | Versioned JSON Schemas |
-| [`.vivuko/guard`](.vivuko/guard) | Guard rules, tool pins and exceptions |
-| [`bugs`](bugs) | Records of bugs that reached `main`, and the check each one added |
-| [`rfcs/decisions`](rfcs/decisions) | Architecture decision records |
-| [`docs/plan`](docs/plan/README.md) | The framework plan |
+| [`.vivuko/guard`](.vivuko/guard) | Guard rules, the ast-grep config, tool pins and exceptions |
+| [`.config`](.config) | Clippy, cargo-deny and nextest settings |
+| [`docs/bugs`](docs/bugs) | Records of bugs that reached `main`, and the check each one added |
+| [`docs/decisions`](docs/decisions) | Architecture decision records |
+| [`docs`](docs/README.md) | How the repo works today: workflow, setup, architecture |
+| [`docs/plan`](docs/plan/README.md) | The framework plan: what will be built, and when |
+| [`.agents/skills`](.agents/skills) | Skills for coding agents working on the framework, one source for every agent tool |
+| [`.claude`](.claude) | Claude Code entry point, links to the skills, and subagents |
 
-Contributors and coding agents both start with [AGENTS.md](AGENTS.md). To report a vulnerability, see
-[SECURITY.md](SECURITY.md).
+Contributors and coding agents both start with [AGENTS.md](AGENTS.md), then [docs/README.md](docs/README.md). To report a
+vulnerability, see [SECURITY.md](.github/SECURITY.md).
 
 ## ❓ FAQ
 

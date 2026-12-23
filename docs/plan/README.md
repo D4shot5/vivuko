@@ -10,6 +10,7 @@
 
 | You are… | Read, in this order |
 |---|---|
+| working in the repo today | [docs/README](../README.md) → [workflow](../workflow/README.md) → [setup](../development/setup.md); the plan says what will be built, those docs say how the repo works now |
 | **starting the build this week** | [11 Build Kit](11-build-kit.md) → [12 Environments](12-environments.md) → [14 Week by Week](14-week-by-week.md) (weeks 1–2) |
 | an agent or dev picking up a task | the task file in `tasks/<milestone>/` → the reference file for its area (below) → [07 Agent Layer](07-agent-layer.md) [§18](07-agent-layer.md#18-ship-first-loop-features-not-fights) |
 | planning or tracking progress | [15 Release Matrix](15-release-matrix.md) → [14 Week by Week](14-week-by-week.md) → [13 Roadmap](13-roadmap.md) |

@@ -5,7 +5,7 @@ severity = "error"
 since = "0.0.0"
 summary = "ast-grep test reports a rule in .vivuko/guard/rules/ that misses an invalid case or flags a valid case from its fixture in .vivuko/guard/rule-tests/."
 fix = "fix the rule or the fixture so every invalid case is flagged and every valid case passes"
-verify = "ast-grep test --skip-snapshot-tests"
+verify = "ast-grep test -c .vivuko/guard/sgconfig.yml --skip-snapshot-tests"
 related = ["G3-AST-GREP"]
 
 [[forbidden_fix]]
