@@ -72,7 +72,7 @@ An extension isn't done until agents can use it without sweat:
 - `vivuko ext new <name>` scaffolds the crate, `vivuko-ext.toml`, an empty agent pack and its tests.
 - `vivuko ext check` (T28): capabilities match registrations, contract tests pass, generators are green as generated, budgets hold, evals meet the bar.
 - Tiers follow the skills registry ([§17](07-agent-layer.md#17-agent-workflow--skill-lifecycle)): **official** (in the framework repo, versioned with it), **verified** (reviewed, signed, passes T28), **community** (pinned by checksum, never auto-updated).
-- Dependency admission ([§22](10-stability-and-evergreen.md#22-stability-engineering)) covers every extension dependency, Rust and JS alike. Official extensions accept only licenses on the `deny.toml` allowlist. Example: GSAP is free to use but proprietary, under a revocable license that bars competing no-code animation tools, so no official extension depends on it; an app can still add it through an npm island.
+- Dependency admission ([§22](10-stability-and-evergreen.md#22-stability-engineering)) covers every extension dependency, Rust and JS alike. Official extensions accept only licenses on the `.config/deny.toml` allowlist. Example: GSAP is free to use but proprietary, under a revocable license that bars competing no-code animation tools, so no official extension depends on it; an app can still add it through an npm island.
 - JS packages of an extension are pinned in its own Bun package, under the same cooldown and update rules as `js/` ([§2.1](01-toolchain-and-dependencies.md#21-js-policy-rust-first-bun-as-the-minimal-fallback)).
 
 ### 33.5 Extension map

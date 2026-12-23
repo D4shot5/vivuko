@@ -303,7 +303,7 @@ approved = "@lead"
 | what the code does | a better name, a smaller function, a newtype (`PostId`, not `Uuid`) |
 | an invariant or edge case | a test named after it (`rejects_expired_magic_link`), or a type that makes the bad state unrepresentable |
 | how to use an API | a doctest in `///` (it runs in CI) |
-| why this design | an ADR in `rfcs/decisions/` |
+| why this design | an ADR in `docs/decisions/` |
 | why this change | the commit message / PR description (`committed` checks the format) |
 | why this rule is broken here | an `exceptions.toml` entry + `#[expect(…, reason = "EXC-…")]` |
 | TODO | an issue, linked from the PR |
@@ -546,7 +546,7 @@ vivuko skills lint && vivuko skills test                  # G0/G1 (§16)
 cargo msrv verify                                         # G0 (Q6)
 cargo hack check --feature-powerset --depth 1 --no-dev-deps  # G0 (Q4)
 cargo clippy --workspace --all-targets                    # G2 (+ Q2 expanded fixtures)
-ast-grep scan && similarity-rs --changed                  # G3 (+ Q13)
+ast-grep scan -c .vivuko/guard/sgconfig.yml && similarity-rs --changed                  # G3 (+ Q13)
 vivuko check --json                                       # G4
 vivuko guard policy --base origin/main                    # G5
 vivuko guard arch                                         # G6

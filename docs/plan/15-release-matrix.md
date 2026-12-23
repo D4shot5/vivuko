@@ -107,7 +107,7 @@ Before 1.0: one release per milestone, plus a nightly `next` channel. After 1.0:
 
 | Feature | Ships |
 |---|---|
-| lint set v2 + `overflow-checks`, `[bans.build]`, unsafe baseline (Q27), `bugs/` format | v0.0 |
+| lint set v2 + `overflow-checks`, `[bans.build]`, unsafe baseline (Q27), `docs/bugs/` format | v0.0 |
 | typed ids, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Can<P>` + the `#[repo]` mutation rule, required read policy (`S0614`), bounded lists (`S0615`), `Clock` / `Rng`, pure `domain` layer, stateless lints | 0.1 |
 | invariants after every test, T25 cancellation, T26 for db + cache, idempotency model (Q25), Miri (Q23), escape analysis | 0.1 |
 | bug corpus (`G9-CLASS-UNTESTED`), silent bug rate as a release gate | 0.1 |

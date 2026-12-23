@@ -3,9 +3,9 @@ title = "Dev skill breaks the skill format"
 kind = "cause"
 severity = "error"
 since = "0.0.0"
-summary = "A dev-skills/<name>/SKILL.md has no frontmatter, an unknown key, a name that differs from its folder or is not fw-<words>, a description over 1024 chars or without \"Use when\" and \"Not for\", a body over 300 lines, a code with no registry entry, a backticked path that does not exist, or no line in AGENTS.md."
-mechanism = "guard --fast reads every dev-skills/*/SKILL.md, checks the frontmatter against the Agent Skills limits and the stricter ones in §17, and checks every code and path the skill names against the registry and the tree."
-fix = "fix the line the message names; a renamed file or code is renamed in the skill in the same change"
+summary = "A .agents/skills/<name>/SKILL.md has no frontmatter, an unknown key, a name that differs from its folder or is not fw-<words>, a description over 1024 chars or without \"Use when\" and \"Not for\", a body over 300 lines, a code with no registry entry, a backticked path that does not exist, or no line in AGENTS.md; or .claude/skills/<name> is missing, is a folder or points elsewhere instead of linking to ../../.agents/skills/<name> (or, in a Windows checkout without symlinks, holding that target as its text), an entry in .claude/skills has no skill, or .claude/skills itself is a link."
+mechanism = "guard --fast reads every .agents/skills/*/SKILL.md, checks the frontmatter against the Agent Skills limits and the stricter ones in §17, and checks every code and path the skill names against the registry and the tree; then it reads each entry of .claude/skills without following links and compares it with the skill folders, since Claude Code reads only .claude/skills and several other agents read only .agents/skills."
+fix = "fix the line the message names; a renamed file or code is renamed in the skill in the same change; a skill added, renamed or deleted in .agents/skills gets its link in .claude/skills added, renamed or deleted with it"
 verify = "cargo xtask guard --fast"
 related = ["G1-DIAG-ENTRY"]
 

@@ -4,7 +4,7 @@ kind = "cause"
 severity = "error"
 since = "0.0.0"
 summary = "cargo shear found a dependency in a crate's Cargo.toml that no code in that crate uses."
-fix = "remove it from the crate's Cargo.toml, and from [workspace.dependencies] and DEPENDENCIES.md when no other crate uses it"
+fix = "remove it from the crate's Cargo.toml, and from [workspace.dependencies] and docs/development/dependencies.md when no other crate uses it"
 verify = "cargo shear"
 
 [[forbidden_fix]]

@@ -1,0 +1,15 @@
+* @D4shot5
+
+/.vivuko/guard/ @D4shot5
+/Cargo.toml @D4shot5
+/rust-toolchain.toml @D4shot5
+/.config/ @D4shot5
+/.cargo/ @D4shot5
+/.github/ @D4shot5
+/xtask/ @D4shot5
+/schemas/ @D4shot5
+/tasks/**/accept/ @D4shot5
+/supply-chain/ @D4shot5
+/AGENTS.md @D4shot5
+/.agents/ @D4shot5
+/.claude/ @D4shot5

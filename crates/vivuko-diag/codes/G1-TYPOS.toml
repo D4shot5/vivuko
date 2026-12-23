@@ -8,5 +8,5 @@ fix = "fix the spelling, or run typos --write-changes and review the diff"
 verify = "typos"
 
 [[forbidden_fix]]
-pattern = "add the misspelled word to _typos.toml"
+pattern = "add the misspelled word to [workspace.metadata.typos] in Cargo.toml"
 reason = "the allow list is for real identifiers and acronyms; a real misspelling would stay in names and docs"

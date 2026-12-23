@@ -5,7 +5,7 @@ use vivuko_diag::{Diagnostic, Location};
 
 use crate::{rules, skills};
 
-const DECISIONS: &str = "rfcs/decisions";
+const DECISIONS: &str = "docs/decisions";
 const CODE: &str = "G1-ADR-ENTRY";
 const NOT_ADRS: [&str; 2] = ["README.md", "TEMPLATE.md"];
 const REQUIRED: [&str; 7] = [
@@ -199,7 +199,7 @@ fn fields(adr: &Adr, lines: &[&str], end: usize, ids: &BTreeSet<String>) -> Vec<
     check(
         "superseded_by",
         &|id| id != expected && ids.contains(id),
-        "another ADR in rfcs/decisions",
+        "another ADR in docs/decisions",
         &mut problems,
     );
     let superseded = values
@@ -235,7 +235,7 @@ mod tests {
     }
 
     fn filled() -> String {
-        std::fs::read_to_string(root().join("rfcs/decisions/TEMPLATE.md"))
+        std::fs::read_to_string(root().join("docs/decisions/TEMPLATE.md"))
             .unwrap()
             .replace("ADR-NNNN", "ADR-0001")
             .replace("<the decision in a few words>", "Dev dylib split")
@@ -252,7 +252,7 @@ mod tests {
 
     fn messages(text: &str, ids: &[&str]) -> Vec<String> {
         let adr = Adr {
-            path: "rfcs/decisions/0001-dev-dylib-split.md".to_owned(),
+            path: "docs/decisions/0001-dev-dylib-split.md".to_owned(),
             number: "0001".to_owned(),
             text: text.to_owned(),
         };
@@ -262,7 +262,7 @@ mod tests {
             .map(|diagnostic| {
                 diagnostic
                     .message
-                    .replace("rfcs/decisions/0001-dev-dylib-split.md: ", "")
+                    .replace("docs/decisions/0001-dev-dylib-split.md: ", "")
             })
             .collect()
     }
@@ -279,7 +279,7 @@ mod tests {
 
     #[test]
     fn an_unfilled_template_is_rejected() {
-        let template = std::fs::read_to_string(root().join("rfcs/decisions/TEMPLATE.md")).unwrap();
+        let template = std::fs::read_to_string(root().join("docs/decisions/TEMPLATE.md")).unwrap();
 
         let found = messages(&template, &[]);
 
@@ -310,7 +310,7 @@ mod tests {
         );
         assert_eq!(
             messages(&pointed, &["ADR-0001"]),
-            ["superseded_by `ADR-0002` is not another ADR in rfcs/decisions"]
+            ["superseded_by `ADR-0002` is not another ADR in docs/decisions"]
         );
         assert_eq!(
             messages(&pointed, &["ADR-0001", "ADR-0002"]),

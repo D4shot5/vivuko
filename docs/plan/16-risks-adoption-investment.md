@@ -50,7 +50,7 @@
 | 4 | Error messages | S/G code + span + fix + docs link for everything |
 | 5 | Compile-time budgets | public and enforced ([§2](01-toolchain-and-dependencies.md#2-toolchain)) |
 | 6 | Agent-first proof | demo: an agent ships a feature end-to-end, guards green, no human edits |
-| 7 | Trust | `trust.json`, guards, audit before 1.0, `SECURITY.md` |
+| 7 | Trust | `trust.json`, guards, audit before 1.0, `.github/SECURITY.md` |
 | 8 | Docs | tutorial, guides, reference, cookbook, tested examples |
 | 9 | Stability | semver + editions, lockstep, `vivuko upgrade`, upgrade cost published per release ([§24.8](10-stability-and-evergreen.md#248-upgrade-cost-is-a-published-number)) |
 | 10 | Proof in production | dogfood app + case study |

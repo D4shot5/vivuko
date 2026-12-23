@@ -111,10 +111,10 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [x] CI: guard (G0–G2, G7), test (T1 tiers + Windows T2), js, beta; pinned CI nightly
 - [x] `vivuko::Error` + `not_found()` / `forbidden()` as error values, `redirect()` as a `Redirect` value
 - [x] `vivuko-diag` registry: code families (S/R/D/G/APP), one TOML per code, `kind` cause/symptom, `G1-DIAG-MESSAGE` lint
-- [x] lint set, `clippy.toml`, `deny.toml`, `cargo vet init`, `typos`, CODEOWNERS
+- [x] lint set, `.config/clippy.toml`, `.config/deny.toml`, `cargo vet init`, `typos`, CODEOWNERS
 - [x] nextest config, `js/` Bun scaffold, xtask skeleton
 - [ ] compose, `[env.test]`
-- [x] `DEPENDENCIES.md`
+- [x] `docs/development/dependencies.md`
 - [ ] Q14–Q17 hygiene (dprint, cargo-sort, rumdl, lychee, ripsecrets, zizmor, committed), Q6 MSRV
 - [x] `schemas/` with v1 of manifest, diag, trust
 - [ ] stability tier attributes
@@ -123,16 +123,16 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [x] `future.yml` lane skeleton (Rust beta/nightly first), `.vivuko/fallbacks.toml` format, `vivuko.lock` format
 - [x] zero-comment policy from commit 1: `G3-COMMENT`, `G3-COMMENT-TS`, `G3-WORKAROUND`, `G1-CONFIG-COMMENT`, `exceptions.toml`
 - [ ] `#[vivuko::exception]`
-- [x] lint set v2 ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G2): casts, indexing, `expect`; disallowed wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels, local-disk writes, `thread_local!`; `overflow-checks = true` in release; `cargo-deny` `[bans.build]`, `cargo geiger` baseline in `supply-chain/unsafe.json`, `cargo vet` `unsafe-reviewed` criterion (Q27); `bugs/` format (`cargo xtask bug new` until `vivuko` exists)
+- [x] lint set v2 ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G2): casts, indexing, `expect`; disallowed wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels, local-disk writes, `thread_local!`; `overflow-checks = true` in release; `cargo-deny` `[bans.build]`, `cargo geiger` baseline in `supply-chain/unsafe.json`, `cargo vet` `unsafe-reviewed` criterion (Q27); `docs/bugs/` format (`cargo xtask bug new` until `vivuko` exists)
 - [x] optional `uncovered[]` in `trust.v1.json` before the freeze (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate))
 - [x] extension hooks in the v0.0 specs: `EXT-<NAME>-NNN` in `vivuko.diag/1`, `pack` in `rules.toml` ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs))
 - [x] `cargo xtask guard --fast|--full` as the pre-`vivuko` guard runner ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
-- [x] spike S1: passed in part, provisional until the bench machine repeats it ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md))
-- [x] spike S2: passed ([ADR-0002](../../rfcs/decisions/0002-view-parser.md))
-- [x] spike S3 by the dev while agents scaffold: passed ([ADR-0003](../../rfcs/decisions/0003-browser-runtime.md)) ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
-- [x] framework `AGENTS.md` + the first `dev-skills/` (`fw-*`); the others land with the code they teach
+- [x] spike S1: passed in part, provisional until the bench machine repeats it ([ADR-0001](../decisions/0001-dev-rebuilds.md))
+- [x] spike S2: passed ([ADR-0002](../decisions/0002-view-parser.md))
+- [x] spike S3 by the dev while agents scaffold: passed ([ADR-0003](../decisions/0003-browser-runtime.md)) ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
+- [x] framework `AGENTS.md` + the first `.agents/skills/` (`fw-*`), the subagents in `.claude/agents/` and the workflow in [`docs/workflow/`](../workflow/README.md); the other skills land with the code they teach
 - [ ] task files with acceptance tests for v0.1, `cargo xtask plan-check` ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task), [§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo), [§25.8](11-build-kit.md#258-readiness-check-before-every-milestone))
-- [x] from the day-1 checklist: protected `main` with required checks, squash merges, private vulnerability reporting, `SECURITY.md`, CI runners
+- [x] from the day-1 checklist: protected `main` with required checks, squash merges, private vulnerability reporting, `.github/SECURITY.md`, CI runners
 - [ ] rest of the day-1 checklist ([§25.7](11-build-kit.md#257-day-1-checklist)): org, registries, domain, bots, bench machine, services
 - [x] v0.0 specs frozen; `tools.toml`, `fallbacks.toml` and `ratchet.toml` freeze in v0.2, when they are first used for real ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
 - **Exit:** CI green on an empty workspace; S1–S3 ADRs written; `plan-check` green for v0.1
@@ -155,7 +155,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] pure `domain` layer in the app layout + its G6 rule; stateless lints (`G4-GLOBAL-MUTABLE-STATE`, `G4-WILDCARD-OWN-ENUM`)
 - [ ] `view!` control flow `@if` / `@for` / `@match` (own rstml custom nodes); streaming SSR in-order + `ssr = "async"`; `S0420` (head reads deferred data)
 - [ ] extension hooks in the v0.1 specs: `extensions[]` in the manifest and `[ext.<name>]` in `Vivuko.toml` (week 4), `ext.<name>` state sections (week 6)
-- [ ] correctness harness: invariants after every test, T25 `cancel_each_await`, T26 for the db + cache ports, the idempotency model (Q25) before the idempotency code, Miri nightly (Q23); `bugs/` files from here on (`G8-BUG-LAYER` turns on with G8 in v0.2)
+- [ ] correctness harness: invariants after every test, T25 `cancel_each_await`, T26 for the db + cache ports, the idempotency model (Q25) before the idempotency code, Miri nightly (Q23); `docs/bugs/` files from here on (`G8-BUG-LAYER` turns on with G8 in v0.2)
 - [ ] spikes S4–S6 in week 3; manifest + `Vivuko.toml` v1 frozen by week 4, RPC wire + state v1 by week 6 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
 - [ ] ship-first basics ([§18](07-agent-layer.md#18-ship-first-loop-features-not-fights)): `vivuko fix`, `vivuko sync`, `vivuko status --json`; hooks split (PostToolUse `vivuko fix` + `vivuko check --changed`, Stop `vivuko guard --fast`); app layout + `#[repo]` / `db.<table>()`
 - [ ] self-hosting switch: `vivuko guard --fast` replaces `cargo xtask guard --fast` ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
@@ -171,7 +171,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 ### v0.2: Server-Driven Interactivity + App Basics (weeks 11–18)
 - [ ] no-JS forms + actions + fragment swaps, redirects, flash messages
 - [ ] loader cache + invalidation, prefetch on intent/viewport
-- [ ] runtime-js v1 (form interception, swaps, client nav on the Navigation API + dated `history` fallback, scroll restoration, pending UI) ≤ 2 KB
+- [ ] runtime-js v1 (form interception, swaps, client nav on the Navigation API + dated `history` fallback, scroll restoration, pending UI) ≤ 2 KB, with form sending and form restore on demand ([ADR-0003](../decisions/0003-browser-runtime.md))
 - [ ] SPA navigation protocol: `/_nav/…?l=<layout hash>` partial URLs (`text/vnd.vivuko.nav`), `<vivuko-outlet>`, head patches, `G4-NAV-CACHE`
 - [ ] markup HMR, Tailwind v4 standalone pinned in `tools.toml` + `vivuko tools fetch` (checksummed cache, CI + docker caching), scoped `style!` escape hatch, deploy-id + version skew
 - [ ] `vivuko::form`, `session`, `cache`, `auth` (password, magic link, OAuth), `vivuko add auth` (tracked in `vivuko.lock`, 3-way merge on upgrade)
@@ -197,7 +197,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - **Exit:** a full CRUD app with login works with JS off and enhanced with JS on; e2e T14 green; its CRUD parts come from `vivuko gen resource` with zero guard findings
 
 ### v0.3: Resumable Client + Runtime Agents (weeks 19–28)
-- [ ] forms, form restore and signals as chunks of their own, so the first script stays ≤ 2 KB ([ADR-0003](../../rfcs/decisions/0003-browser-runtime.md))
+- [ ] signals as a chunk of their own, so the first script stays ≤ 2 KB ([ADR-0003](../decisions/0003-browser-runtime.md))
 - [ ] signals, action grammar + event modifiers, action IR → `vivuko-compiler` (oxc) in `vivuko build`, optimistic + rollback, View Transitions, handler-chunk prefetch on idle/visible (`modulepreload`)
 - [ ] per-instance signals namespaced by `use_id()`, state patches scoped per `<vivuko-outlet>`
 - [ ] core behaviors: `use:dialog`, `use:popover` (+ fallback positioning), `use:dismiss`, `use:roving_focus`, `use:focus_trap`; `G4-BEHAVIOR-ARIA`

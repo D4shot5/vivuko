@@ -18,7 +18,7 @@
 - every new code has a registry entry, an example and a triggering test ([§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes))
 - docs example compiles; the matching skill is updated (generated blocks via `vivuko sync`)
 - changelog fragment; schema version bumped if a format changed ([§22](10-stability-and-evergreen.md#22-stability-engineering))
-- a task that adds a protocol (lease, retry, approval, cache freshness) lands its Q25 model and T26 tests first; a bug-fix task carries its `bugs/BUG-NNNN.toml` ([§17](07-agent-layer.md#17-agent-workflow--skill-lifecycle))
+- a task that adds a protocol (lease, retry, approval, cache freshness) lands its Q25 model and T26 tests first; a bug-fix task carries its `docs/bugs/BUG-NNNN.toml` ([§17](07-agent-layer.md#17-agent-workflow--skill-lifecycle))
 
 ### 25.2 Guards before `vivuko` exists
 | Weeks (1 dev) | Guard runner | Switch-over |
@@ -32,10 +32,16 @@ Pre-commit and agent hooks point at `cargo xtask guard --fast` in v0.0, then at 
 ### 25.3 Agent kit for the framework repo
 Separate from the user-facing skills ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat)): never shipped, not counted in the 25-skill cap.
 - **`AGENTS.md` (framework):** crate map + layer rule ([§4.1](02-architecture.md#41-layer-stack-who-may-call-whom)), where each crate's tests live, fast loops (`cargo xtask guard --fast`, `cargo nextest run -p <crate>`), protected paths, the fix protocol, zero comments.
-- **Dev skills** in `dev-skills/`:
+- **Dev skills** in `.agents/skills/`, linked into `.claude/skills/` for Claude Code:
 
 | Skill | Steps it encodes |
 |---|---|
+| `fw-dispatch` | direct or delegate → lanes → brief checked against the tree → model and effort → review every diff → cold review for risky work → final checks |
+| `fw-before-report` | a writer's self-check: diff against the brief, the lane's checks with real exit codes, workarounds first, bail word |
+| `fw-fix-bug` | reproduce → failing test first → cause → sweep the class → fix → `cargo xtask bug new` when the bug reached `main` → a check at the layer that missed it → `Fixes-Bug:` trailer |
+| `fw-docs` | one home per fact → plain style, § numbers kept → README kept true → typos and link check |
+| `fw-spike` | one question → the number that decides → fallback chosen in advance → prototype in `docs/spikes/` → ADR → plan and README corrected |
+| `fw-ship-pr` | branch → `cargo xtask guard --full` → on the owner's word: Conventional Commit → PR → required checks green → squash merge with `--match-head-commit` |
 | `fw-add-diag-code` | registry TOML → bad → good example → trybuild / integration test → message snapshot |
 | `fw-add-guard-rule` | ast-grep rule or `vivuko check` rule → pass + fail fixtures → `rules.toml` entry in `shadow` |
 | `fw-add-battery` | port trait → 2 adapters → contract tests → `vivuko::test` fake → skill → docs |
@@ -46,15 +52,18 @@ Separate from the user-facing skills ([§16](07-agent-layer.md#16-agent-knowledg
 | `fw-add-wire-format` | `schemas/*.v1.json` → N−1 reader → fixtures ([§24.5](10-stability-and-evergreen.md#245-every-persisted-format-is-versioned-n1-is-always-readable)) |
 | `fw-caveman`, `fw-caveman-commit`, `fw-caveman-review` | on request only: terse chat replies, commit messages and review comments; files stay in normal prose |
 
+- **Subagents** in `.claude/agents/`: `lane-writer` (changes the files its brief names, no git), `verifier` (cold review of risky changes), `scout` (read-only lookups).
+- **Workflow docs** in [`docs/workflow/`](../workflow/README.md): roles, the protocol, lanes and the risk card, testing, guards, docs. The docs hold the rules and the why; the skills hold the steps and link back.
+
 ### 25.4 Spikes: unknowns first, with fallbacks decided in advance
-Time-boxed to ≤ 2 days each. The dev runs them while agents do the scaffolding. Each result is an ADR.
+Time-boxed to ≤ 2 days each. The dev runs them while agents do the scaffolding. Each result is an ADR. Prototypes live in [`docs/spikes/`](../spikes/README.md), outside the workspace, until the real code takes over their tests.
 
 | # | Unknown | Spike | Pass | If it fails |
 |---|---|---|---|---|
-| S1 | dev dylib split for < 3 s rebuilds | dylib split on a 50-route fixture, bench machine | route edit < 3 s | budget < 6 s; markup HMR carries the loop. Provisional result: passed in part, to be repeated on the bench machine ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)) |
-| S2 | `view!` on rstml 0.13 + syn 3 with good spans | 30 fixture templates (incl. `@if` / `@for` / `@match` from `rstml-control-flow`) and one 2,000-node template that must compile without `#![recursion_limit]`; rust-analyzer hover and completion inside `view!` | spans land on user code | vendor rstml (MIT) into `vivuko-macros` and fix spans there. Result: passed without vendoring, with our own control flow ([ADR-0002](../../rfcs/decisions/0002-view-parser.md)) |
-| S3 | runtime-js ≤ 2 KB | form interception + fragment swap + nav → rolldown, min + gz | ≤ 2048 B gz | 3 KB budget, nav in a lazy chunk. Result: passed, 1,997 B with everything v0.2 plans ([ADR-0003](../../rfcs/decisions/0003-browser-runtime.md)) |
-| S4 | per-route codegen + incremental compile | build.rs codegen over 200 routes; touch one route; route groups as crates above a shared app crate ([ADR-0001](../../rfcs/decisions/0001-dev-rebuilds.md)) | within the S1 budget; type changes < 3 s with groups as crates | one generated module per route group |
+| S1 | dev dylib split for < 3 s rebuilds | dylib split on a 50-route fixture, bench machine | route edit < 3 s | budget < 6 s; markup HMR carries the loop. Provisional result: passed in part, to be repeated on the bench machine ([ADR-0001](../decisions/0001-dev-rebuilds.md)) |
+| S2 | `view!` on rstml 0.13 + syn 3 with good spans | 30 fixture templates (incl. `@if` / `@for` / `@match` from `rstml-control-flow`) and one 2,000-node template that must compile without `#![recursion_limit]`; rust-analyzer hover and completion inside `view!` | spans land on user code | vendor rstml (MIT) into `vivuko-macros` and fix spans there. Result: passed without vendoring, with our own control flow ([ADR-0002](../decisions/0002-view-parser.md)) |
+| S3 | runtime-js ≤ 2 KB | form interception + fragment swap + nav → rolldown, min + gz | ≤ 2048 B gz | 3 KB budget, nav in a lazy chunk. Result: passed, 1,737 B for v0.2 with form sending on demand ([ADR-0003](../decisions/0003-browser-runtime.md)) |
+| S4 | per-route codegen + incremental compile | build.rs codegen over 200 routes; touch one route; route groups as crates above a shared app crate ([ADR-0001](../decisions/0001-dev-rebuilds.md)) | within the S1 budget; type changes < 3 s with groups as crates | one generated module per route group |
 | S5 | rustc diagnostic remap | cargo `--message-format=json` → map expanded-code spans to user lines | 10 fixture errors remapped | keep rustc's message, append the S-code note |
 | S6 | per-test Postgres + `vivuko db branch` | template-DB clone per test on Postgres 18 | < 150 ms per test DB | schema-per-test |
 | S7 | action IR → JS with oxc | 10 grammar fixtures → JS → run in happy-dom | output matches fixtures | grammar trimmed to what passes; the rest goes through islands |
@@ -69,7 +78,7 @@ Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 
 | `vivuko.diag/1`, `vivuko.trust/1` | `schemas/diag.v1.json`, `schemas/trust.v1.json` | v0.0 |
 | `rules.toml`, `exceptions.toml`, `vivuko.lock` | `schemas/*.v1.json` | v0.0 |
 | `tools.toml` | `schemas/tools.v1.json` | v0.2 week 11, once it can describe a checksummed download (`vivuko tools fetch`: squawk, Tailwind, uv) |
-| `bugs/*.toml`, `supply-chain/unsafe.json` | `schemas/bug.v1.json`, `schemas/unsafe.v1.json` | v0.0 |
+| `docs/bugs/*.toml`, `supply-chain/unsafe.json` | `schemas/bug.v1.json`, `schemas/unsafe.v1.json` | v0.0 |
 | `.vivuko/fallbacks.toml` | `schemas/fallbacks.v1.json` (draft in v0.0) | v0.2 week 13, with the first fallback in runtime-js |
 | `.vivuko/guard/ratchet.toml` | `schemas/ratchet.v1.json` (draft in v0.0) | v0.2 week 17, before it is enforced; the week-8 baseline uses the draft |
 | `vivuko.manifest/1` | `schemas/manifest.v1.json` (draft in v0.0) | week 4 |
@@ -91,7 +100,7 @@ The dev owns the critical path. Agents work lanes that depend only on frozen spe
 
 | Milestone | Critical path (dev) | Agent lanes (parallel worktrees) |
 |---|---|---|
-| v0.0 | spikes S1–S3, workspace + CI design | CI workflows, lint config (incl. `[bans.build]`, unsafe baseline), `bugs/` format, `cargo xtask guard`, diag registry scaffold, schemas, task files for v0.1 |
+| v0.0 | spikes S1–S3, workspace + CI design | CI workflows, lint config (incl. `[bans.build]`, unsafe baseline), `docs/bugs/` format, `cargo xtask guard`, diag registry scaffold, schemas, task files for v0.1 |
 | v0.1 | route scanner → manifest → generated Router → RPC → `view!` static → `#[repo]` + `Can<P>` (after S8) | type-state derives (`Id`, `Valid`, `Secret`, `TrustedHtml`, `Permission`); idempotency model (Q25); invariants + T25 harness; Miri job; batteries `db` / `config` / `time` / `sync` / `security` behind ports; diag codes + `vivuko explain`; G3 / G4 rules + fixtures; skills v1; eval tasks; `blog-sqlx` |
 | v0.2 | forms + actions + swaps → runtime-js v1 → SPA nav | `versioned`, `StateMachine`, outbox, `Money`, `Timestamp`, `TenantDb`; scenario catalog; session + skew models; T24 `Cluster`; squawk + T27; `ratchet.toml`; `session` / `cache` / `auth`; `vivuko gen resource` + T23; G5–G9 + `trust.json`; static components; Q-checks |
 | v0.3 | signals + action grammar compiler → stateless `/mcp` | extension hooks in the action IR + islands ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs)); `Untrusted`, `Confirmed`, confirm model; Kani proofs; Q24 oracles; decision tables; behaviors; TS islands; diagnose rules; MCP tests; fuzz / loom / turmoil |
@@ -106,7 +115,7 @@ The dev owns the critical path. Agents work lanes that depend only on frozen spe
 - **Bots + services:** hosted Renovate or Dependabot, release-plz, CodSpeed, trusted publishing for crates.io and PyPI.
 - **CI:** T1 / T2 runners (Linux x86_64 + aarch64, macOS, Windows), one fixed bench machine for budgets, Postgres 18 + Redis services, cache for pinned tools.
 - **Agents:** seats for 2 agents (Claude Code + Codex CLI); API keys in a secrets vault, never in the repo; one worktree per agent; compute alerts at 80% of the monthly budget.
-- **Security:** `SECURITY.md`; audit quotes requested in week 1.
+- **Security:** `.github/SECURITY.md`; audit quotes requested in week 1.
 
 ### 25.8 Readiness check before every milestone
 `cargo xtask plan-check` reads `tasks/**/*.toml` and fails when:

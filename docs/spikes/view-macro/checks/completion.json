@@ -1,0 +1,58 @@
+{
+  "after_dot": {
+    "template": "<p>{post.|}</p>",
+    "expect": "title"
+  },
+  "after_dot_prefix": {
+    "template": "<p>{&post.ti|}</p>",
+    "expect": "title"
+  },
+  "in_nested_if": {
+    "template": "@if post.likes > 1 { <p>{post.|}</p> }",
+    "expect": "likes"
+  },
+  "local_variable": {
+    "template": "<p>{po|}</p>",
+    "expect": "post"
+  },
+  "attr_value_braces": {
+    "template": "<p id={post.|}></p>",
+    "expect": "likes"
+  },
+  "attr_value_bare": {
+    "template": "<p id=post.|></p>",
+    "expect": "likes"
+  },
+  "component_name": {
+    "template": "<Bad| />",
+    "expect": "Badge"
+  },
+  "prop_name": {
+    "template": "<Badge la| />",
+    "expect": "label"
+  },
+  "method_chain": {
+    "template": "<p>{post.title.to_upp|}</p>",
+    "expect": "to_uppercase"
+  },
+  "if_condition": {
+    "template": "@if post.| { <p></p> }",
+    "expect": "likes"
+  },
+  "for_expr": {
+    "template": "@for x in post.| { <p></p> }",
+    "expect": "title"
+  },
+  "prop_value_braces": {
+    "template": "<Badge label={post.|} />",
+    "expect": "title"
+  },
+  "second_error_elsewhere": {
+    "template": "<p>{post.|}</p><i>\"x\"</b>",
+    "expect": "title"
+  },
+  "unclosed_parent": {
+    "template": "<section><p>{post.|}</p>",
+    "expect": "title"
+  }
+}

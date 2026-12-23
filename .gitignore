@@ -2,3 +2,5 @@
 junit.xml
 node_modules/
 /js/coverage/
+/.claude/settings.local.json
+/.claude/worktrees/

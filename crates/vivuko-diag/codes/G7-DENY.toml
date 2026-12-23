@@ -17,13 +17,13 @@ fix = "bump the crate to a fixed version, or replace it"
 id = "duplicate-version"
 title = "Two versions of one crate in the tree"
 confirm = "cargo deny --locked check bans"
-fix = "align the versions; a skip entry needs a DEPENDENCIES.md line"
+fix = "align the versions; a skip entry needs a line in docs/development/dependencies.md"
 
 [[cause]]
 id = "build-script"
 title = "A new crate has a build script"
 confirm = "cargo deny --locked check bans"
-fix = "read the build script, then add an allow-build-scripts entry in deny.toml in the PR that admits the crate"
+fix = "read the build script, then add an allow-build-scripts entry in .config/deny.toml in the PR that admits the crate"
 
 [[cause]]
 id = "license"
@@ -32,5 +32,5 @@ confirm = "cargo deny --locked check licenses"
 fix = "replace the crate"
 
 [[forbidden_fix]]
-pattern = "ignore the advisory id in deny.toml"
+pattern = "ignore the advisory id in .config/deny.toml"
 reason = "the vulnerable code still ships"
