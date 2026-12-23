@@ -17,7 +17,7 @@
 | T7 | DB | `#[sqlx::test]` + `testcontainers` Postgres | PR linux |
 | T8 | external API mocks, recorded from real provider sandboxes (`vivuko test record`); fixtures expire after 90 days (`G8-FIXTURE-EXPIRED`) | `wiremock` | every PR |
 | T9 | CLI: `vivuko new → check → build` in a temp dir | `assert_cmd`, `predicates`, `tempfile` | every PR, all OS |
-| T10 | MCP: tools/list snapshot, scope deny, confirm, audit, **redaction**, untrusted marking | `rmcp` client | every PR |
+| T10 | MCP: tools/list snapshot, scope deny, **redaction**, untrusted marking (from v0.1); confirm, audit table, N−1 clients (from v0.3) | `rmcp` client | every PR |
 | T11 | JS runtime | `bun test` + `happy-dom` (kept small; real behavior lives in e2e) | every PR |
 | T12 | JS budgets: runtime ≤ 2048 B gz; per-route budgets in `js`, `wasm` and `assets` categories ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs)) | `cargo xtask size` | every PR |
 | T13 | TS SDK + Query hooks: `tsc --noEmit` + `bun test` vs live server | Bun | every PR |
@@ -88,7 +88,7 @@ async fn double_submit_creates_one_post(app: TestApp) -> Result<()> {
 log = "warn"
 database_url = "${DATABASE_URL}"
 hmr = false
-agent.tokens.signing_key = "test-only-not-secret"
+agent.tokens.signing_key = "test-only-not-secret"   # signs the tokens vivuko::auth issues (v0.2)
 agent.confirm = "auto-approve"     # test only; anywhere else → hard error S0901
 ```
 - `VIVUKO_ENV=test` selects `[env.test]`. `TEST_LOG=1` → `with_test_writer()`.

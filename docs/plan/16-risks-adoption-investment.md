@@ -16,7 +16,7 @@
 | Version skew | deploy-id, stable fn ids, asset retention, soft reload |
 | State XSS | escaped JSON + proptest + `G4-STATE-LEAK` |
 | Context slicing accuracy | dep graph from macro metadata + `syn::visit` |
-| MCP security / prompt injection | default-deny scopes, `confirm`, audit, rate limits, redaction, untrusted output marking |
+| MCP security / prompt injection | default-deny scopes, `Untrusted<T>` inputs, `confirm` for destructive tools (none before it ships), audit, rate limits, redaction, untrusted output marking |
 | Semver under batteries | foundation-only re-exports, owned types, lockstep versions |
 | Upstream churn | pinned deps, weekly bump PRs, wrappers absorb breaks |
 | Scope creep | fixed date / variable scope; extensions after 1.0 |
@@ -49,7 +49,7 @@
 | 3 | Works without JS, great with JS | progressive enhancement by default |
 | 4 | Error messages | S/G code + span + fix + docs link for everything |
 | 5 | Compile-time budgets | public and enforced ([§2](01-toolchain-and-dependencies.md#2-toolchain)) |
-| 6 | Agent-first proof | demo: an agent ships a feature end-to-end, guards green, no human edits |
+| 6 | Agent-first proof | demo: an agent ships a feature end-to-end, guards green, no human edits; then another agent calls its tool on `/mcp` |
 | 7 | Trust | `trust.json`, guards, audit before 1.0, `.github/SECURITY.md` |
 | 8 | Docs | tutorial, guides, reference, cookbook, tested examples |
 | 9 | Stability | semver + editions, lockstep, `vivuko upgrade`, upgrade cost published per release ([§24.8](10-stability-and-evergreen.md#248-upgrade-cost-is-a-published-number)) |
@@ -66,7 +66,7 @@ Positioning:
 - vs **Leptos / Dioxus / Yew**: no hydration, no Wasm required, batteries, agent-first, guards. We took their best ideas: `@if` / `@for` templates, keyed lists and compile-time signal rules (Yew); streaming modes, typed forms and island children (Leptos); typed assets and, behind spike S9, hot-patching (Dioxus). Their components can run inside Wasm islands (`vivuko-ext-wasm`) from 1.1
 - vs **Loco**: typed routing + resumable UI + agent layer + one crate
 - vs **Topcoat**: TanStack-grade routing/data, MCP + guards, TS bridge, batteries
-- vs **TanStack Start / Next**: Rust performance + safety, single binary, batteries, agents as builders and callers
+- vs **TanStack Start / Next**: Rust performance + safety, single binary, batteries, agents first, as builders and callers through MCP, tools and skills
 - vs **Django / FastAPI**: typed + compiled, one binary, modern frontend built in, agent layer in core; Python kept for ML through workers and clients ([§14](06-python-and-data.md#14-python--data-interop))
 
 ---
@@ -75,7 +75,7 @@ Positioning:
 
 | Stage | 1 dev | 2 devs | Spend on | Gate to continue |
 |---|---|---|---|---|
-| **A: Proof** | wk 1–10 | wk 1–8 | dev(s), agent compute, designer (brand + site, first 3 weeks) | `blog-sqlx` + agent demo working; launch-post traction |
+| **A: Proof** | wk 1–10 | wk 1–8 | dev(s), agent compute, designer (brand + site, first 3 weeks) | `blog-sqlx` + agent demo working (an agent adds a tool, an MCP client calls it); launch-post traction |
 | **B: Core** | wk 11–28 | wk 9–22 | + part-time writer from v0.3 | ≥ 80% of v0.2 + v0.3 exit targets met; outside contributors merging PRs |
 | **C: Production** | wk 29–44 | wk 23–30 | **book the audit** (wk 30 / wk 16), designer again (v0.5) | first production users outside the team; dogfood app live |
 | **D: 1.0** | wk 45–52 | wk 31–34 | audit + fixes, launch, devrel | audit closed; 1.0 out |

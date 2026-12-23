@@ -120,7 +120,7 @@ Install each tool when its check turns on ([§21](09-guards-and-quality.md#21-qu
 | Phase | Week | Jobs turned on |
 |---|---|---|
 | 1 | 1 (v0.0) | `guard` (G0–G2 + G7 via `cargo xtask guard`), `test` (tier T1: ubuntu x86_64 + arm64, macOS arm64), `test-windows` (T2), `js`, `beta` (Rust beta, allowed to fail), `future.yml` skeleton (Rust beta / nightly); `cargo deny` includes `[bans.build]` and the Q27 unsafe baseline |
-| 1b | 9 (v0.1) | `guard` switches to `vivuko guard --fast` + G3 / G4; `nightly.yml` starts with Q23 Miri; `weekly.yml` T20 evals from week 10 |
+| 1b | 9 (v0.1) | `guard` switches to `vivuko guard --fast` + G3 / G4, plus the first part of `vivuko guard policy` (`G5-SCOPE-UNKNOWN`, and `G9-LOOSEN` for `Vivuko.toml#guard`); `nightly.yml` starts with Q23 Miri; `weekly.yml` T20 evals from week 10 |
 | 2 | 13 (v0.2) | `guard` runs `vivuko guard --full` (G5–G9, `trust.json`, PR comment); `db` (postgres:18 + redis services); `e2e` (Chrome, T14 + T16); `db` takes over T7 / T25 / T26 (testcontainers in `test` until then) and adds T24 from week 15; `quality` (Q-checks as they land, squawk from week 16); T27 rehearsal in nightly; T23 paved road in `test` |
 | 3 | 34 (v0.4) | `nightly.yml` (chaos, T17, T18, fuzz, loom, turmoil, Q25 deep model runs, traffic replay), `weekly.yml` soak 6 h, `future.yml` full lane, `bench` (CodSpeed) |
 | 4 | 37 (v0.5) | `py` (CPython 3.13, 3.15, 3.15t: T21, ruff, ty, `uv audit`; T22 joins in 1.1 with the worker SDK), T15 cross-browser in nightly, compat suite (the ecosystem run joins in 1.1) |

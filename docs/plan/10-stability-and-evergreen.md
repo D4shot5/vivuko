@@ -208,7 +208,7 @@ ci-nightly    = "nightly-YYYY-MM-DD"   # pinned, bumped monthly (§2)
 | Bun / TypeScript / biome | monthly | bot PR → `js` job (T11, T13) |
 | uv / ruff / ty / pytest | monthly, after the 7-day cooldown | bot PR → `py` job (T21, T22); new ruff/ty findings → baseline in the bump PR |
 | CPython | every October release | the `py` matrix moves to the three newest minors + the newest free-threaded build |
-| MCP spec / `rmcp` | per release | protocol version negotiation; dev MCP + `/mcp` advertise supported versions; T10 runs on N and N−1 |
+| MCP spec / `rmcp` | per release | protocol version negotiation; dev MCP + `/mcp` advertise supported versions; T10 runs on N and N−1 (from v0.3) |
 | Agent Skills spec | per release | conformance fixtures in `vivuko skills lint`; per-agent install paths in `skills-targets.toml` (data, not code) |
 | agents + models | weekly | eval matrix ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat)) flags regressions and improvements |
 

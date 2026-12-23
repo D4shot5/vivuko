@@ -1,6 +1,6 @@
 # `vivuko` Framework Plan
 
-> **The full-stack framework where agents are first-class users, as builders and as callers.**
+> **The full-stack framework where agents come first: they build your app and call it, through MCP, tools and skills.**
 > Rust 1.100.0 · edition 2024 · tokio · axum 0.8 · tower · hyper. 1.0 in 52 weeks with 1 senior dev + coding agents (34 weeks with 2 devs).
 > Status: complete plan for review, 2026-12-13. Name locked: `vivuko` ([D1](00-overview.md#3-decisions), 2026-12-14; it replaces `ponto`, which failed the trademark check). These files replace the single `rust-framework-plan.md`.
 
@@ -24,7 +24,7 @@
 ### What to build (reference, by type)
 | File | Sections | Inside |
 |---|---|---|
-| [00-overview.md](00-overview.md) | [§1](00-overview.md#1-vision--core-pillars), [§3](00-overview.md#3-decisions) | pitch, the main goal, 10 pillars, the rules, decisions D1–D32 |
+| [00-overview.md](00-overview.md) | [§1](00-overview.md#1-vision--core-pillars), [§3](00-overview.md#3-decisions) | pitch, the main goal, 10 pillars, the rules, decisions D1–D33 |
 | [01-toolchain-and-dependencies.md](01-toolchain-and-dependencies.md) | [§2](01-toolchain-and-dependencies.md#2-toolchain), [§6](01-toolchain-and-dependencies.md#6-dependencies-workspacedependencies) | Rust toolchain, compile budgets, JS + Python policies, every pinned crate and tool |
 | [02-architecture.md](02-architecture.md) | [§4](02-architecture.md#4-architecture--topology), [§5](02-architecture.md#5-workspace-layout) | layer stack, crates, production process, flows, dev loop, build pipeline, stateless instances, repo layout |
 | [03-api-and-batteries.md](03-api-and-batteries.md) | [§7](03-api-and-batteries.md#7-batteries-included-one-crate), [§8](03-api-and-batteries.md#8-public-api-surface) | batteries with ship dates, extensions, generators, route file, action grammar, islands, CLI, type states |
@@ -104,6 +104,7 @@ Section numbers are permanent: every `§` reference in these files is a link, an
 | S / R / D / G / APP / EXT codes | diagnostic codes: static, runtime, dev tooling, guard, app-defined, extension | [§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes), [§33](17-extensions-motion-3d.md#33-extension-contract-grow-without-breaking) |
 | `vivuko.diag/1` | the JSON every check and error emits | [§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes) |
 | `labs` / `agent` / `strict` | guard profiles (lanes) | [§23](10-stability-and-evergreen.md#23-evolution-without-friction-rules-must-not-freeze-progress) |
+| agent surface | a feature is done only when an agent can reach it through MCP or `--json`, a skill teaches it, and its failures have codes with a fix | [§1](00-overview.md#1-vision--core-pillars) |
 | silent bug rate | eval runs with green guards but a failing hidden test ÷ runs with green guards | [§18](07-agent-layer.md#18-ship-first-loop-features-not-fights) |
 | integration bar | what a battery must show before `vivuko new` turns it on: features, cost, agent results, swapping | [§7](03-api-and-batteries.md#7-batteries-included-one-crate) |
 | `uncovered` | a bug-class map row that an app's own choices switched off; listed in `vivuko status` and `trust.json` | [§7](03-api-and-batteries.md#7-batteries-included-one-crate) |
@@ -124,7 +125,7 @@ Section numbers are permanent: every `§` reference in these files is a link, an
 | agent pack | skills, codes, guard pack, MCP eyes, generators and evals: what every extension ships | [§33](17-extensions-motion-3d.md#33-extension-contract-grow-without-breaking) |
 | island fallback | the static HTML or poster an island shows without JS; required | [§33](17-extensions-motion-3d.md#33-extension-contract-grow-without-breaking) |
 | island kinds | `ts` (1.0); `web-component` and `web-worker` (core, 1.1); `wasm` (`vivuko-ext-wasm`, 1.1) | [§33.6](17-extensions-motion-3d.md#336-island-kinds-beyond-ts-11) |
-| streaming modes | per-route `ssr = "in-order" \| "async" \| "out-of-order"` | [§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa) |
+| streaming modes | per-route `ssr = "in-order" \| "async"` from v0.2, `"out-of-order"` from v0.4 | [§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa) |
 | typed assets | the `assets::` module generated from `assets/`; a missing file is a compile error | [§7](03-api-and-batteries.md#7-batteries-included-one-crate) |
 | `plan-check` | `cargo xtask plan-check`: the executable "no gaps" rule | [§25](11-build-kit.md#25-build-kit-zero-gaps-on-day-1) |
 

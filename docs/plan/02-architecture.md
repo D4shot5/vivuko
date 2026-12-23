@@ -84,9 +84,9 @@ The action grammar is emitted by `vivuko-macros` as IR (into `OUT_DIR` and the m
 ```
 1 tower layers    trace, request-id, compression, timeout, hash-based CSP, cache headers
 2 axum Router     match /posts/{id} → typed params { id: PostId }
-3 loaders         __root ∥ _layout ∥ {id}     (tokio::try_join!), defer() parts stream later
+3 loaders         __root ∥ _layout ∥ {id}     (tokio::try_join!); defer() parts stream later (v0.2)
 4 vivuko-query    cache hit → return | miss → DB
-5 render          stream HTML in the route's mode (in-order · async · out-of-order) + escaped state + runtime.js (~2 KB) + deploy-id
+5 render          HTML in the route's mode (whole page in v0.1; in-order · async v0.2, out-of-order v0.4) + escaped state + runtime.js (~2 KB) + deploy-id
 6 browser         interactive at once, no hydration
 ```
 
@@ -118,17 +118,17 @@ The action grammar is emitted by `vivuko-macros` as IR (into `OUT_DIR` and the m
 5 schema          migrations are expand/contract, so N−1 code keeps working during a rolling deploy
 ```
 
-**E. Agent tool call** `tools/call like`
+**E. Agent tool call** `tools/call like` (from v0.1; `confirm` and the audit table from v0.3; what v0.1 and v0.2 lack: [§11](04-frontend-and-rendering.md#11-rendering-security-details))
 ```
 1 /mcp            stateless MCP 2026-07-28: no session, any instance answers; rmcp handles JSON-RPC
-2 auth            agent JWT · scope posts:write · shared rate limit keyed on Mcp-Name (§4.7)
-3 confirm?        yes → the call returns input_required with the approval request (MRTR);
+2 auth            agent bearer token · scope posts:write · shared rate limit keyed on Mcp-Name (v0.2, §4.7)
+3 confirm? (v0.3) yes → the call returns input_required with the approval request (MRTR);
                   the agent retries the same call with the answer; clients without it get an
                   approval URL (/_vivuko/approvals); approvals live in Postgres, expiry 15 min → R4010
 4 server fn       like() runs, same code as the browser path; idempotency key = the tool's
                   idempotency_key argument (a retried MCP request gets a new request id)
 5 output          user-data fields marked untrusted (prompt-injection surface)
-6 audit           agent, tool, args, result, approval → stored
+6 audit           agent, tool, args, result, approval → trace event (v0.1), stored in Postgres (v0.3)
 ```
 
 ### 4.5 Dev loop (`vivuko dev`)
@@ -184,13 +184,13 @@ OUTPUT
 | CSRF | nothing: `Origin` + `Sec-Fetch-Site` checks | — | nothing to share |
 | idempotency results (24 h) | Postgres (`vivuko_idempotency`) | no | a retry on another instance replays the stored result |
 | approvals + confirm requests | Postgres; expiry checked in SQL (`now()`) | no | instance clocks never decide expiry |
-| rate limits | security limits (login, magic links, password reset, `/mcp`) on a shared `RateLimitStore` (Redis GCRA); the rest per instance (`governor`) | local shield only | security limits on the memory store in production → `S0902`; `/mcp` limits key on the `Mcp-Name` header |
+| rate limits | security limits (login, magic links, password reset, `/mcp`) on a shared `RateLimitStore` (Redis GCRA); the rest per instance (`governor`) | local shield only | security limits on the memory store in production → `S0902`; `/mcp` limits key on the `Mcp-Name` header. The shared store lands in v0.2; in v0.1 the `/mcp` limits are per instance and `S0902` stops a production start with them ([§11](04-frontend-and-rendering.md#11-rendering-security-details)) |
 | cache + ISR render cache | moka per instance, plus Redis or object storage | yes (droppable) | freshness comes from **tag versions** in the shared store, never from broadcast timing (below) |
 | jobs + cron | Postgres or Redis (apalis) | no | each cron slot enqueues once: `job_key = <cron>@<slot>` |
 | realtime fan-out | Redis pub/sub or Postgres `LISTEN/NOTIFY` | in-proc only in dev | SSE resumes on any instance via `Last-Event-ID` + a bounded per-channel log |
 | uploads + files | `vivuko::storage` (object storage) | bounded streaming buffers | local-disk writes are disallowed ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) G2); large uploads go straight to storage with presigned URLs |
 | background work | `#[job]` (durable) | `vivuko::sync::spawn` for best-effort tasks, drained on shutdown | anything that must finish after a restart is a job |
-| MCP | nothing: `/mcp` speaks the stateless 2026-07-28 transport | no | `confirm` uses multi round-trip requests: the retried call carries the approval, and any instance checks it in Postgres; N−1 clients get a random `Mcp-Session-Id` that holds no server state |
+| MCP | nothing: `/mcp` speaks the stateless 2026-07-28 transport | no | `confirm` uses multi round-trip requests: the retried call carries the approval, and any instance checks it in Postgres; N−1 clients (from v0.3) get a random `Mcp-Session-Id` that holds no server state |
 | UI state | the page (resumable state in the HTML) | no per-connection component state | nothing to replicate (unlike LiveView or Blazor Server) |
 | migrations | run once per deploy as a release step, under a Postgres advisory lock | — | instances never migrate on boot (`S0903`) |
 

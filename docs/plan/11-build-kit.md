@@ -16,6 +16,7 @@
 **Done:**
 - acceptance tests green; guards green (`cargo xtask guard` before the switch-over, `vivuko guard` after)
 - every new code has a registry entry, an example and a triggering test ([§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes))
+- an agent can use it without reading the framework's source: reachable through MCP or a `--json` command, taught by a skill, and its failures have codes with a fix (the agent surface rule, [§1](00-overview.md#1-vision--core-pillars))
 - docs example compiles; the matching skill is updated (generated blocks via `vivuko sync`)
 - changelog fragment; schema version bumped if a format changed ([§22](10-stability-and-evergreen.md#22-stability-engineering))
 - a task that adds a protocol (lease, retry, approval, cache freshness) lands its Q25 model and T26 tests first; a bug-fix task carries its `docs/bugs/BUG-NNNN.toml` ([§17](07-agent-layer.md#17-agent-workflow--skill-lifecycle))
@@ -24,7 +25,7 @@
 | Weeks (1 dev) | Guard runner | Switch-over |
 |---|---|---|
 | 1–2 (v0.0) | `cargo xtask guard --fast\|--full`: rustfmt, clippy, typos, ast-grep (`G3-COMMENT`, `G3-COMMENT-TS`, `G3-WORKAROUND`, `G1-CONFIG-COMMENT`), cargo-deny / vet / shear; same rule files, same `vivuko.diag/1` JSON | — |
-| 3–10 (v0.1) | `vivuko guard --fast` self-hosts; the xtask command becomes a thin alias | once `vivuko-guard` passes its own suite |
+| 3–10 (v0.1) | `vivuko guard --fast` self-hosts; the xtask command becomes a thin alias; from week 9 CI also runs `vivuko guard policy` for `G5-SCOPE-UNKNOWN` and `G9-LOOSEN` on `Vivuko.toml#guard` | once `vivuko-guard` passes its own suite |
 | 11+ (v0.2) | `vivuko guard --full` on every framework PR (G5–G9) | — |
 
 Pre-commit and agent hooks point at `cargo xtask guard --fast` in v0.0, then at `vivuko guard`.
@@ -70,7 +71,7 @@ Time-boxed to ≤ 2 days each. The dev runs them while agents do the scaffolding
 | S8 | type states that agents use without fighting ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)) | `Can<P>`, typed ids and `#[repo(versioned)]` prototyped on plain axum + sqlx; 6 eval tasks × 2 agents, with and without the types, run as a script in the agent worktrees (the eval harness arrives in week 10) | pass rate not lower, fight rate ≤ 15%, fewer silent bugs with the types than without ([§18.6](07-agent-layer.md#186-friction-is-measured)) | security types (`Can`, `TenantDb`, `Secret`, `TrustedHtml`) stay mandatory; the rest become generator defaults plus guard checks |
 | S9 | Rust hot-patching with Subsecond at our integration points | `subsecond::call` around route dispatch, loaders, server fns and component render on the 50-route fixture; 500 patch cycles | no crash; a patch applies in < 1 s on the bench machine; DB pools, caches and dev MCP state survive | the S1 setup stays the inner loop and `subsecond` stays experimental |
 
-Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 (agents build the prototype, the dev writes the ADR), S9 in week 15 (with markup HMR), S7 in the last two weeks of v0.2 (before v0.3 needs it).
+Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 (agents build the prototype, the dev writes the ADR), S7 in the last two weeks of v0.2 (before v0.3 needs it), S9 in v0.3 week 24 (nothing waits for it).
 
 ### 25.5 Specs freeze before the code that uses them
 | Spec | File | Frozen by |
@@ -101,9 +102,9 @@ The dev owns the critical path. Agents work lanes that depend only on frozen spe
 | Milestone | Critical path (dev) | Agent lanes (parallel worktrees) |
 |---|---|---|
 | v0.0 | spikes S1–S3, workspace + CI design | CI workflows, lint config (incl. `[bans.build]`, unsafe baseline), `docs/bugs/` format, `cargo xtask guard`, diag registry scaffold, schemas, task files for v0.1 |
-| v0.1 | route scanner → manifest → generated Router → RPC → `view!` static → `#[repo]` + `Can<P>` (after S8) | type-state derives (`Id`, `Valid`, `Secret`, `TrustedHtml`, `Permission`); idempotency model (Q25); invariants + T25 harness; Miri job; batteries `db` / `config` / `time` / `sync` / `security` behind ports; diag codes + `vivuko explain`; G3 / G4 rules + fixtures; skills v1; eval tasks; `blog-sqlx` |
-| v0.2 | forms + actions + swaps → runtime-js v1 → SPA nav | `versioned`, `StateMachine`, outbox, `Money`, `Timestamp`, `TenantDb`; scenario catalog; session + skew models; T24 `Cluster`; squawk + T27; `ratchet.toml`; `session` / `cache` / `auth`; `vivuko gen resource` + T23; G5–G9 + `trust.json`; static components; Q-checks |
-| v0.3 | signals + action grammar compiler → stateless `/mcp` | extension hooks in the action IR + islands ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs)); `Untrusted`, `Confirmed`, confirm model; Kani proofs; Q24 oracles; decision tables; behaviors; TS islands; diagnose rules; MCP tests; fuzz / loom / turmoil |
+| v0.1 | route scanner → manifest → generated Router → RPC → `#[tool]` + stateless `/mcp` → `view!` static → `#[repo]` + `Can<P>` (after S8) | type-state derives (`Id`, `Valid`, `Secret`, `TrustedHtml`, `Permission`); `Untrusted` for tool inputs; the four `G4` tool rules + `G5-SCOPE-UNKNOWN`; MCP tests (T10); idempotency model (Q25); invariants + T25 harness; Miri job; batteries `db` / `config` / `time` / `sync` / `security` behind ports; diag codes + `vivuko explain`; G3 / G4 rules + fixtures; skills v1; eval tasks; `blog-sqlx` + `agent-tools` |
+| v0.2 | forms + actions + swaps → runtime-js v1 → SPA nav → `defer()` + streaming | `vivuko fmt`; `versioned`, `StateMachine`, outbox, `Money`, `Timestamp`, `TenantDb`; scenario catalog; session + skew models; T24 `Cluster`; squawk + T27; `ratchet.toml`; `session` / `cache` / `auth`; `vivuko gen resource` + T23; G5–G9 + `trust.json`; static components; Q-checks |
+| v0.3 | signals + action grammar compiler → tool approvals (`confirm`) → spike S9 | extension hooks in the action IR + islands ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs)); `Confirmed`, confirm model; Kani proofs; Q24 oracles; decision tables; behaviors; TS islands; diagnose rules; approval tests (T10); fuzz / loom / turmoil |
 | v0.4 | SSG / ISR two-stage build → styling toolkit | jobs / cron / ISR / outbox models (week 28); recorded fixtures; traffic replay; browser profiles; `vivuko doctor --deploy`; storage / mail / jobs + `vivuko.jobs/1`; OpenAPI + `sdk.ts`; presets; chaos + soak |
 | v0.5 | `vivuko upgrade` codemods + editions | starter set; PWA; docs + tutorial; compat suite; `py/` + Python client |
 | v1.0 | audit fixes, API freeze | freshness sprint, release candidates, benchmarks, launch material |
@@ -135,6 +136,6 @@ The milestone starts only when `plan-check` is green. This is the "no gaps" rule
 3. `rustup toolchain install 1.100.0`; scaffold the workspace + `[workspace.dependencies]` + CI guards (v0.0).
 4. Route scanner → `manifest.json` first (codegen, dev MCP, context and guards all read it).
 5. Set up the force multipliers early: 2 coding agents in separate worktrees, `cargo xtask guard --fast` + G3 rule pack (self-hosted as `vivuko guard` in v0.1), the first eval tasks.
-6. `view!` on rstml + `vivuko fmt` prototype; dev MCP skeleton reading the manifest.
+6. dev MCP skeleton reading the manifest; `#[tool]` on `/mcp` as soon as RPC works; `view!` on rstml after it.
 7. Get security-audit quotes now; book the slot by week 30 (1 dev) or week 16 (2 devs).
 8. Run the day-1 checklist ([§25.7](#257-day-1-checklist)) and spikes S1–S3 ([§25.4](#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); write the v0.1 task files with acceptance tests until `cargo xtask plan-check` is green ([§25.8](#258-readiness-check-before-every-milestone)).

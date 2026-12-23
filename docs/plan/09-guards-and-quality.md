@@ -50,7 +50,7 @@
 | Layer | Catches | Tool | When |
 |---|---|---|---|
 | **G0 compile** | type errors, hallucinated APIs, `unsafe` | rustc 1.100, `unsafe_code = "forbid"`, rustc warnings = errors in CI; Python: `ty check` (warnings = errors) | fast |
-| **G1 hygiene** | formatting (incl. `view!` bodies), typos | `rustfmt`, `vivuko fmt --check`, `typos-cli` 1.53; Python: `ruff format --check` | fast |
+| **G1 hygiene** | formatting (incl. `view!` bodies), typos | `rustfmt`, `vivuko fmt --check` (from v0.2), `typos-cli` 1.53; Python: `ruff format --check` | fast |
 | **G2 clippy strict** | unwrap/expect/panic/todo/dbg/print, indexing that can panic, lossy casts, any `#[allow]` (only registry-backed `#[expect]`), blocking in async, giant fns; disallowed: wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels, local-disk writes, `thread_local!` | `clippy` + `clippy.toml`; Python: `ruff check` (`select = ["ALL"]`) | fast |
 | **G3 anti-slop** | comments (incl. commented-out code and TODOs), workaround attributes, placeholders, swallowed errors, hollow tests, sleep in tests | `ast-grep` 0.51 rules (Rust, TS, Python) | fast |
 | **G4 framework** | framework misuse, a11y, CSP breaks, secrets, effects inside transactions, instance-local state, catch-all arms on own enums | `vivuko check` (syn + manifest, stable) | fast |
@@ -76,7 +76,7 @@ Types first, then lints, then checks, then tests, then review. A bug that slips 
 | SQL injection | compile-checked `query!`; `sqlx::query` disallowed | — |
 | secrets in logs, errors or MCP output | `Secret<T>` | T10 redaction, `G4-SECRET-LITERAL`, Q16 |
 | LLM or webhook data driving actions | `Untrusted<T>` (`S0311`) | T10 untrusted marking |
-| destructive tool without approval | `Confirmed<Op>` (framework-internal) | `G4-DESTRUCTIVE-NO-CONFIRM`, T10 |
+| destructive tool without approval | `S0304`: `#[tool]` refuses an `#[effect(destructive)]` fn (all of them until v0.3, then those without `confirm`); from v0.3 also `Confirmed<Op>` (framework-internal) | `G4-DESTRUCTIVE-NO-CONFIRM` (finds destructive fns that aren't marked, by name), T10 |
 | lost updates | `#[repo(versioned)]` → `R2110` | concurrent-edit scenario ([§19](08-testing.md#19-testing-environments)) |
 | illegal status transitions | `#[derive(StateMachine)]` | generated transition property test |
 | effects of rolled-back transactions | `tx.after_commit` / `tx.enqueue` (outbox) | `G4-EFFECT-IN-TX`, Q25 outbox model |
@@ -333,7 +333,7 @@ Existing violations go into the ratchet baseline ([§23](10-stability-and-evergr
 | `G4-FN-NO-AUTH` | mutating `#[server]` without an auth extractor, `#[require(…)]` (which authenticates) or explicit `#[public]` |
 | `G4-TOOL-NO-DOC` | `#[tool]` without `///` (it's the agent-facing description) |
 | `G4-TOOL-NO-SCOPE` | `#[tool]` without `scope` |
-| `G4-DESTRUCTIVE-NO-CONFIRM` | `#[effect(destructive)]` or `delete*`/`refund*`/`pay*`/`transfer*` without `confirm` |
+| `G4-DESTRUCTIVE-NO-CONFIRM` | `#[effect(destructive)]` or `delete*`/`refund*`/`pay*`/`transfer*` without `confirm`. `confirm` ships in v0.3; before that `#[tool]` doesn't accept it, so no destructive `#[tool]` passes ([§11](04-frontend-and-rendering.md#11-rendering-security-details)) |
 | `G4-LOADER-WRITES` | loader calls a mutating API (loaders are read-only) |
 | `G4-RAW-HREF` | `href="/…"` string in `view!` → `routes::…` |
 | `G4-INLINE-SCRIPT` | `<script>` / `on*=""` strings in `view!` (breaks CSP) |
@@ -405,7 +405,7 @@ Hard fails:
 - `G9-FOREIGN-TYPE`: an upstream type outside the [§1](00-overview.md#1-vision--core-pillars) allowlist appears in the public API (Q8).
 - `G9-WORKAROUND-FIX` / `G9-SYMPTOM-FIX` / `G9-CODE-UNTESTED`: see [§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes). `G9-CLASS-UNTESTED`: a bug-class map row without a passing corpus entry. `G9-UI-LOCAL-DRIFT`: see [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style). `G9-SPEC-DRIFT`, `G9-UNUSED-COMPONENT`, UI baseline protection: see [§13](05-ui-and-components.md#13-agentic-ui-authoring).
 - `G9-SKILL-DRIFT`: a shipped skill doesn't match the crate version, or references a missing command, code or path ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat)).
-- `G5-SCOPE-UNKNOWN`: a tool scope isn't in `allowed_scopes` (blocks merge until approved; never the inner loop).
+- `G5-SCOPE-UNKNOWN`: a tool scope isn't in `allowed_scopes` (blocks merge until approved; never the inner loop). It runs in CI from v0.1, before the rest of G5, because tools ship in v0.1. `G9-LOOSEN` for `Vivuko.toml#guard` starts in the same week: adding a scope to the list is itself a change that needs human approval.
 - `G5-DESTRUCTIVE-MIGRATION`: `DROP` / column removal without the `allow-destructive` label.
 - `G5-WORKER-DB-ACCESS`: a worker's environment gets database credentials (Python computes, Rust persists; [§14.4](06-python-and-data.md#144-l2-python-workers-over-vivukojobs1)).
 - `G5-MODEL-CHANGE`: a new or changed model file hash in the manifest; reviewed like a migration ([§14.3](06-python-and-data.md#143-l1-in-process-no-python)).
@@ -495,7 +495,7 @@ The framework repo passes its own `vivuko guard --full` on every PR. Our crates 
 | Q6 | **MSRV is real** | `rust-version = "1.100"` verified, not assumed | `cargo-msrv` 0.19 `verify` | G0 · PR |
 | Q7 | **Public API diff** | every PR shows exactly which public items changed | `cargo-public-api` 0.53 `diff` → PR comment | G9 · PR |
 | Q8 | **No foreign types in public API** | enforces the facade rule (allowlist from [§1](00-overview.md#1-vision--core-pillars): tokio, axum, tower, tower-http, http, serde) outside the opt-in `vivuko::raw` | `cargo-public-api` output scanned → `G9-FOREIGN-TYPE` | G9 · PR |
-| Q9 | **Fuzzing** | parsers face hostile input: route matcher, search decoder, `view!`/action grammar parser, RPC decoder, state escaper, MCP JSON-RPC, multipart, cookies | `cargo-fuzz` + `libfuzzer-sys` 0.4 with `arbitrary` 1.5 inputs; the same targets run on stable in PRs as corpus replay + random inputs (`tests/fuzz`). Not `bolero`: its derive crate pins `indexmap = "=2.11.2"`, which can't resolve next to `toml` 1.2 (verified) | G8 · PR (replay) + nightly (1 h) |
+| Q9 | **Fuzzing** | parsers face hostile input: route matcher, search decoder, `view!`/action grammar parser, RPC decoder, state escaper, MCP JSON-RPC (from v0.2), multipart, cookies | `cargo-fuzz` + `libfuzzer-sys` 0.4 with `arbitrary` 1.5 inputs; the same targets run on stable in PRs as corpus replay + random inputs (`tests/fuzz`). Not `bolero`: its derive crate pins `indexmap = "=2.11.2"`, which can't resolve next to `toml` 1.2 (verified) | G8 · PR (replay) + nightly (1 h) |
 | Q10 | **Concurrency correctness** | query cache, rate limiter, session store, job claiming: no races or lost updates | `loom` 0.7 (exhaustive interleavings) | G8 · nightly |
 | Q11 | **Deterministic network simulation** | RPC retries, realtime reconnects, jobs under partitions / latency / drops, reproducible from a seed | `turmoil` 0.7 | G8 · nightly |
 | Q12 | **Bounded proofs** | six security properties, proved for every input up to a bound: the state escaper never emits `</script`; path normalization never leaves the root; `Search` keys are canonical; the `Origin` check has no bypass; cookie parsing never panics; rate-limit math never overflows | `kani-verifier` 0.68 (own toolchain), on the pure fns these properties live in | G8 · weekly from v0.3; the full set (route matcher ambiguity and more) 1.1 · v0.5 |
