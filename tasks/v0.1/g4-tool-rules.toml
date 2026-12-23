@@ -1,0 +1,18 @@
+id = "g4-tool-rules"
+title = "Guard rules for tools"
+kind = "build"
+week = 7
+lane = "agents"
+days = 1.5
+goal = "vivuko check finds a tool without a description, without a scope, without safe retries, and a destructive function by its name."
+crates = ["vivuko-guard"]
+api = """
+#[server(idempotency = "off")] turns the idempotency key off
+#[effect(idempotent)] says that a repeat is harmless
+G4-TOOL-NO-SCOPE never has fix.confidence = "high": a person chooses the scope
+"""
+codes = ["G4-TOOL-NO-DOC", "G4-TOOL-NO-SCOPE", "G4-TOOL-NOT-IDEMPOTENT", "G4-DESTRUCTIVE-NO-CONFIRM"]
+plan = ["§20", "§11"]
+depends_on = ["g4-server-rules", "tool-macro"]
+agent_surface = "cli: vivuko check --json"
+skill = "vivuko-guard-fix"

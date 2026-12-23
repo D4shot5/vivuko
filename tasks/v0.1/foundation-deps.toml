@@ -1,0 +1,18 @@
+id = "foundation-deps"
+title = "Admit the foundation crates"
+kind = "build"
+week = 3
+lane = "agents"
+days = 2.0
+goal = "tokio, axum, tower, tower-http, hyper, http, sqlx, jiff, rand, tracing, tempfile, proptest, syn, quote and proc-macro2 are in the workspace, pinned, audited or imported in cargo vet, allowed by cargo deny, and logged with a reason."
+crates = ["vivuko"]
+paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md", ".config/deny.toml"]
+api = """
+pub use axum;
+pub use http;
+pub use tokio;
+pub use tower;
+pub use tower_http;
+"""
+plan = ["§3", "§22"]
+agent_surface = "none: a dependency change; cargo xtask guard --full reports on it"

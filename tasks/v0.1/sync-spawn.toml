@@ -1,0 +1,20 @@
+id = "sync-spawn"
+title = "Tracked background tasks and async locks"
+kind = "build"
+week = 3
+lane = "agents"
+days = 1.0
+goal = "A task started with vivuko::sync::spawn is finished before shutdown, and no unbounded queue exists."
+crates = ["vivuko"]
+api = """
+pub fn spawn<F>(task: F) where F: Future<Output = ()> + Send + 'static
+pub fn channel<T>(capacity: usize) -> (Sender<T>, Receiver<T>)
+pub use tokio::sync::{Mutex, OnceCell, RwLock};
+impl Tasks { pub fn new() -> Tasks; pub async fn run<F: Future>(&self, app: F) -> F::Output; pub async fn drain(&self, budget: Duration) -> Drained }
+impl Drained { pub fn finished(&self) -> usize; pub fn cancelled(&self) -> usize; pub fn panicked(&self) -> usize }
+
+spawn adds to the Tasks whose run it is called in; shutdown calls drain
+"""
+plan = ["§7", "§4.7"]
+depends_on = ["foundation-deps"]
+agent_surface = "none: a library API; clippy names it when tokio::spawn is used"

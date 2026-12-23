@@ -1,7 +1,7 @@
 ---
 id: ADR-0001
 title: Split the app for fast rebuilds, use the dev dylib on Windows only
-status: proposed
+status: accepted
 date: 2026-12-15
 owner: "@D4shot5"
 review_by: 2027-02-19

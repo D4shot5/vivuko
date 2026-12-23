@@ -1,0 +1,17 @@
+id = "clock-rng"
+title = "Injected clock and random numbers"
+kind = "build"
+week = 3
+lane = "agents"
+days = 1.5
+goal = "Time and randomness come from injected values, so a test sets the time and repeats a seed."
+crates = ["vivuko", "vivuko-testing"]
+api = """
+pub trait Clock: Send + Sync { fn now(&self) -> Timestamp; }
+impl Timestamp { pub fn parse(text: &str) -> Result<Timestamp>; pub fn plus(self, by: Duration) -> Option<Timestamp> }
+impl FakeClock { pub fn at(start: Timestamp) -> FakeClock; pub fn advance(&self, by: Duration) }
+impl Rng { pub fn seeded(seed: u64) -> Rng; pub fn next_u64(&mut self) -> u64 }
+"""
+plan = ["§7", "§8.6"]
+depends_on = ["foundation-deps"]
+agent_surface = "none: a library API; vivuko-testing teaches it"

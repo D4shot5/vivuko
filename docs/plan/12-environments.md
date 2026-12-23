@@ -99,7 +99,7 @@ Install each tool when its check turns on ([§21](09-guards-and-quality.md#21-qu
 | Databases | v0.0: one compose DB per worktree name; from v0.1: `vivuko db branch` (ephemeral DB per worktree) |
 | Guard runner | v0.0: `cargo xtask guard --fast`; from v0.1: `vivuko guard --fast` ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists)) |
 | Hooks (framework repo) | pre-commit via `prek` → the guard runner above |
-| Hooks (apps, from v0.1) | PostToolUse → `vivuko fix --changed && vivuko check --changed --json`; Stop → `vivuko guard --fast --changed --json` ([§18.1](07-agent-layer.md#181-the-feature-loop-one-command-per-step)) |
+| Hooks (apps, from v0.1) | PostToolUse → `vivuko fix --changed --hook`, `vivuko check --changed --hook`; Stop → `vivuko guard --fast --changed --hook` ([§18.1](07-agent-layer.md#181-the-feature-loop-one-command-per-step)) |
 | Knowledge | framework repo: `AGENTS.md` + `.agents/skills/` `fw-*` + `.claude/agents/` + [`docs/workflow/`](../workflow/README.md) ([§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo)); apps: `AGENTS.md` + synced skills ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat)) |
 | Setup check | from v0.1: `vivuko agent doctor` |
 | Compute budget | alerts at 80% of the monthly agent budget |
@@ -222,7 +222,7 @@ Test config in `Vivuko.toml`:
 log = "warn"
 database_url = "${DATABASE_URL}"
 hmr = false
-agent.tokens.signing_key = "test-only-not-secret"
+agent.signing_key = "test-only-not-secret"
 agent.confirm = "auto-approve"
 ```
 `agent.confirm = "auto-approve"` anywhere outside `[env.test]` is a hard error (`S0901`). Tests bind `127.0.0.1:0`, never fixed ports, and reach no network except localhost and wiremock ([§19](08-testing.md#19-testing-environments)).

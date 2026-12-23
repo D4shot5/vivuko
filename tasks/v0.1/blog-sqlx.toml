@@ -1,0 +1,16 @@
+id = "blog-sqlx"
+title = "Example: a blog with only vivuko as a dependency"
+kind = "build"
+week = 10
+lane = "agents"
+days = 1.5
+goal = "blog-sqlx has only vivuko in its Cargo.toml, passes the guard, and an agent added one of its routes through the dev MCP server."
+crates = ["vivuko"]
+paths = ["examples/blog-sqlx"]
+api = """
+FixtureApp::example("blog-sqlx"): the routes /, /archive (added by an agent), /posts, /posts/new, /posts/{id}
+"""
+plan = ["§26"]
+depends_on = ["permission-tokens", "app-layout", "dev-mcp-full"]
+agent_surface = "mcp: routes.list on the running example"
+skill = "vivuko-routes"

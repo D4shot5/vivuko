@@ -1,0 +1,14 @@
+id = "spike-route-codegen"
+title = "Spike S4: per-route codegen and route groups as crates"
+kind = "spike"
+spike = "S4"
+pass = "One route edit rebuilds within the ADR-0001 budget, and a type change rebuilds in under 3 s with route groups as crates."
+fallback = "One generated module per route group, all in one crate."
+week = 3
+lane = "dev"
+days = 1.5
+goal = "We know how fast one route edit rebuilds in a 200-route app, with routes in one crate and with route groups as crates above a shared app crate."
+paths = ["docs/spikes/route-codegen"]
+plan = ["§25.4", "§8.1"]
+adrs = ["ADR-0001"]
+agent_surface = "none: a decision record, read as Markdown"

@@ -1,0 +1,21 @@
+id = "extractors"
+title = "Extractors as function arguments"
+kind = "build"
+week = 5
+lane = "dev"
+days = 1.0
+goal = "A loader or server function gets typed params, search, the database and the user by naming them as arguments, and every Db in one request is the same transaction."
+crates = ["vivuko-server", "vivuko-macros"]
+api = """
+impl AppParts { pub fn state<T: Clone + Send + Sync + 'static>(self, value: T) -> AppParts }
+pub struct State<T>(pub T);
+pub trait Extract: Sized { fn extract(request: &axum::http::request::Parts) -> impl Future<Output = Result<Self>> + Send; }
+
+#[loader]
+async fn load(id: PostId, search: PostSearch, db: Db, likes: State<Likes>) -> Result<Post>
+arguments: a path param by its name, a Search struct, Db, State<T>, Arc<dyn Clock>, Rng, any type with Extract
+load::handler() -> axum::routing::MethodRouter  answers GET with the loader's value as JSON
+"""
+plan = ["§8.1"]
+depends_on = ["compile-probe", "app-router", "typed-links-search", "db-pool-query"]
+agent_surface = "none: a macro input; vivuko-routes teaches it"

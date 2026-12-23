@@ -9,6 +9,7 @@ mod guard;
 mod output;
 mod rules;
 mod skills;
+mod tasks;
 mod tool;
 mod tools;
 mod unsafety;
@@ -22,6 +23,7 @@ use guard::{Format, Mode};
 const USAGE: &str = "usage: cargo xtask guard [--fast | --full] [--json]
        cargo xtask unsafe [--update] [--json]
        cargo xtask tools [--json | --install-spec [TOOL...] | --nightly]
+       cargo xtask plan-check [--json | --tests]
        cargo xtask bug new \"<title>\" --found-by <dogfood|user|audit|eval> --class <kebab-case>
                            --layer <types|lint|unit|property|scenario|e2e|review> [--found-in X.Y.Z]";
 
@@ -30,6 +32,7 @@ enum Command {
     Guard(Mode, Format),
     Unsafe(unsafety::Action, Format),
     Tools(tools::Action),
+    PlanCheck(tasks::Action),
     BugNew(bugs::NewBug),
 }
 
@@ -47,6 +50,7 @@ fn main() -> ExitCode {
         Command::Guard(mode, format) => guard::run(&root, mode, format),
         Command::Unsafe(action, format) => unsafety::run(&root, action, format),
         Command::Tools(action) => tools::run(&root, action),
+        Command::PlanCheck(action) => tasks::run(&root, action),
         Command::BugNew(request) => bugs::new(&root, &request),
     }
 }
@@ -57,6 +61,7 @@ fn parse(args: &[String]) -> Option<Command> {
         "guard" => parse_guard(flags),
         "unsafe" => parse_unsafe(flags),
         "tools" => parse_tools(flags).map(Command::Tools),
+        "plan-check" => parse_plan_check(flags).map(Command::PlanCheck),
         "bug" => parse_bug(flags).map(Command::BugNew),
         _ => None,
     }
@@ -103,6 +108,15 @@ fn parse_tools(flags: &[String]) -> Option<tools::Action> {
     }
 }
 
+fn parse_plan_check(flags: &[String]) -> Option<tasks::Action> {
+    match flags {
+        [] => Some(tasks::Action::Check(Format::Human)),
+        [flag] if flag == "--json" => Some(tasks::Action::Check(Format::Json)),
+        [flag] if flag == "--tests" => Some(tasks::Action::Tests),
+        _ => None,
+    }
+}
+
 fn parse_bug(args: &[String]) -> Option<bugs::NewBug> {
     let (action, rest) = args.split_first()?;
     let (title, mut flags) = rest.split_first()?;
@@ -145,7 +159,7 @@ fn workspace_root() -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::{Command, Format, Mode, bugs::NewBug, parse, tools, unsafety::Action};
+    use super::{Command, Format, Mode, bugs::NewBug, parse, tasks, tools, unsafety::Action};
 
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|arg| (*arg).to_owned()).collect()
@@ -241,6 +255,24 @@ mod tests {
         );
         assert_eq!(parse(&args(&["tools", "--nightly", "x"])), None);
         assert_eq!(parse(&args(&["tools", "--install-spec", "--json"])), None);
+    }
+
+    #[test]
+    fn plan_check_takes_json_or_tests_but_not_both() {
+        assert_eq!(
+            parse(&args(&["plan-check"])),
+            Some(Command::PlanCheck(tasks::Action::Check(Format::Human)))
+        );
+        assert_eq!(
+            parse(&args(&["plan-check", "--json"])),
+            Some(Command::PlanCheck(tasks::Action::Check(Format::Json)))
+        );
+        assert_eq!(
+            parse(&args(&["plan-check", "--tests"])),
+            Some(Command::PlanCheck(tasks::Action::Tests))
+        );
+        assert_eq!(parse(&args(&["plan-check", "--tests", "--json"])), None);
+        assert_eq!(parse(&args(&["plan-check", "--fast"])), None);
     }
 
     #[test]

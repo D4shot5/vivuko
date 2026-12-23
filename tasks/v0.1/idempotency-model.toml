@@ -1,0 +1,21 @@
+id = "idempotency-model"
+title = "Model the idempotency protocol before the code"
+kind = "build"
+week = 5
+lane = "agents"
+days = 1.5
+goal = "A checked model shows that a repeated, concurrent or interrupted call never has its effect twice, and the same steps can drive the real code."
+crates = ["vivuko-testing"]
+paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md", "tests/models"]
+api = """
+pub enum Step { Begin { key: u8, body: u8 }, Finish { key: u8 }, Crash { key: u8 }, Expire { key: u8 } }
+pub trait IdempotencyStore { fn apply(&mut self, step: Step) -> Outcome; }
+pub enum Outcome { Run, Replay, Busy, Mismatch, Finished, Released, Ignored }
+impl Model { pub fn new() -> Model }
+impl IdempotencyStore for Model
+pub fn explore<S: IdempotencyStore + Clone>(start: S, depth: usize) -> Explored
+impl Explored { pub fn states(&self) -> usize; pub fn double_run(&self) -> Option<&[Step]> }
+"""
+plan = ["§21", "§11"]
+depends_on = ["foundation-deps"]
+agent_surface = "none: a model"

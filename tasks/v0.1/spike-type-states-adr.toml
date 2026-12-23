@@ -1,0 +1,14 @@
+id = "spike-type-states-adr"
+title = "Spike S8, part 3: decide the type states"
+kind = "spike"
+spike = "S8"
+pass = "With the types, the pass rate is not lower, the fight rate is at most 15%, and there are fewer silent bugs."
+fallback = "Ship only the types that met the numbers; the others become lints."
+week = 5
+lane = "dev"
+days = 0.5
+goal = "An ADR says which type states ship in v0.1, with the eval numbers."
+paths = ["docs/decisions"]
+plan = ["§25.4", "§8.6"]
+depends_on = ["spike-type-states-evals"]
+agent_surface = "none: a decision record, read as Markdown"

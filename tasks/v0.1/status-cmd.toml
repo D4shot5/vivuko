@@ -1,0 +1,19 @@
+id = "status-cmd"
+title = "vivuko status with uncovered protections"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1.0
+goal = "vivuko status says what is broken, what is next, and which protections the app's choices switched off."
+crates = ["vivuko-cli", "vivuko-guard"]
+api = """
+vivuko status [--json]
+--json prints {"broken": [Diagnostic], "next": [{"code", "file", "do"}], "uncovered": [{"class", "cause", "lost"}]}
+exit code 1 when something is broken; an uncovered protection alone is 0
+FixtureApp::copy("own-db-client"): the minimal app with a database client of its own
+"""
+plan = ["§18.1", "§7"]
+reads = ["trust.v1"]
+depends_on = ["guard-fast", "use-adapters"]
+agent_surface = "cli: vivuko status --json"
+skill = "vivuko-guard-fix"

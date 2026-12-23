@@ -60,7 +60,7 @@ strip = "debuginfo"                                      # symbols stay; split d
 | Metric | Budget |
 |---|---|
 | `vivuko new --template minimal` cold build | baseline measured in v0.1, then fixed (target < 60 s) |
-| `vivuko new --template saas` cold build | tracked from the v0.1 baseline, regression ≤ +10% per release (expect minutes, not seconds) |
+| `vivuko new --template saas` cold build | tracked from v0.5, when the template exists, regression ≤ +10% per release (expect minutes, not seconds) |
 | incremental rebuild after editing one route | text and logic edits < 3 s; edits that change a type < 6 s until spike S4 passes ([ADR-0001](../decisions/0001-dev-rebuilds.md)) |
 | markup edit → browser (HMR, no rebuild) | < 300 ms |
 | `vivuko guard --fast` on changed files | < 15 s |

@@ -1,0 +1,31 @@
+id = "mcp-endpoint"
+title = "Tools on a stateless /mcp"
+kind = "build"
+week = 7
+lane = "dev"
+days = 2.0
+goal = "An MCP client lists and calls the app's tools on /mcp without a session, a request whose headers, _meta and body disagree is refused before any code runs, and /mcp is one adapter of an agent-protocol port. It doesn't exist when there is no tool or agent.enabled is off."
+crates = ["vivuko-agent"]
+paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md"]
+api = """
+impl TestApp { pub fn agent(&self, token: &str) -> Agent }
+impl Agent { pub async fn tools(&self) -> Result<Vec<Tool>>; pub async fn call(&self, name: &str, args: serde_json::Value) -> Result<ToolResult> }
+impl ToolResult { pub fn is_error(&self) -> bool; pub fn code(&self) -> Option<&str>; pub fn json(&self) -> &serde_json::Value }
+impl Tool { pub fn name(&self) -> &str; pub fn description(&self) -> &str; pub fn input_schema(&self) -> &serde_json::Value }
+POST /mcp, one request without a session, MCP 2026-07-28
+request headers: Content-Type: application/json, Accept: application/json, text/event-stream, MCP-Protocol-Version, Mcp-Method, and Mcp-Name for tools/call
+_meta: io.modelcontextprotocol/protocolVersion and io.modelcontextprotocol/clientCapabilities
+400 -32020: a header is missing or differs from the body; 400 -32602: _meta has no such key, or tools/call names no tool; 400 -32022: unknown version, with data.supported = ["2026-07-28"]
+406: Accept does not name both application/json and text/event-stream; 415: the content is not application/json
+server/discover answers supportedVersions, capabilities.tools and resultType: "complete"; so does every tools/call
+
+pub trait AgentProtocol: Send + Sync + 'static { fn path(&self) -> &str; fn answer(&self, tools: ToolSet, request: axum::http::Request<Vec<u8>>) -> impl Future<Output = Result<axum::http::Response<Vec<u8>>>> + Send; }
+impl ToolSet { pub fn list(&self) -> Vec<ToolInfo>; pub async fn call(&self, name: &str, args: serde_json::Value) -> Result<serde_json::Value> }
+pub struct ToolInfo { pub name: String, pub description: String, pub input_schema: serde_json::Value }
+impl AppParts { pub fn agent_protocol(self, protocol: impl AgentProtocol) -> AppParts }
+MCP is the first AgentProtocol and always on; a ToolSet belongs to the caller and does every check itself, so an adapter can't skip one
+"""
+plan = ["§4.2", "§11"]
+depends_on = ["tool-macro", "app-router", "test-app", "vivuko-toml-v1"]
+agent_surface = "mcp: tools/list, tools/call"
+skill = "vivuko-server-fns-tools"

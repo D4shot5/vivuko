@@ -1,0 +1,17 @@
+id = "invariants-cancel"
+title = "Invariants after every test, cancelled calls included"
+kind = "build"
+week = 8
+lane = "agents"
+days = 1.5
+goal = "After each test the app's invariant queries return no rows, also when a call is dropped at any await."
+crates = ["vivuko-testing"]
+api = """
+pub async fn cancel_each_await<F, Fut>(app: &TestApp, call: F) -> Result<u32>
+impl TestApp { pub fn invariants(self, sql: &str) -> TestApp; pub async fn check_invariants(&self) -> Result<()> }
+pub async fn run_test<F, Fut>(app: TestApp, body: F) -> Result<()> where F: FnOnce(TestApp) -> Fut
+"""
+plan = ["§19"]
+depends_on = ["test-app", "server-fn", "test-cmd"]
+agent_surface = "cli: vivuko test --json names the broken invariant"
+skill = "vivuko-testing"

@@ -1,0 +1,18 @@
+id = "policy-core"
+title = "One policy engine for people and agents"
+kind = "build"
+week = 5
+lane = "agents"
+days = 1.5
+goal = "One engine decides from an actor and an action whether something is allowed, the default is no, and a scope never grants more than it names. Rules about one row come with Can<P>."
+crates = ["vivuko-policy"]
+api = """
+impl Policy { pub fn builder() -> PolicyBuilder; pub fn allows(&self, actor: &Actor, action: &str) -> bool }
+impl PolicyBuilder { pub fn role(self, role: &str, actions: &[&str]) -> Self; pub fn build(self) -> Result<Policy> }
+impl Actor { pub fn anonymous() -> Actor; pub fn user(id: &str, roles: &[&str]) -> Actor; pub fn agent(name: &str, scopes: &[&str]) -> Actor }
+S0907: a role names an action that is not <thing>:<verb> in small letters
+"""
+codes = ["S0907"]
+plan = ["§7", "§11"]
+depends_on = ["foundation-deps"]
+agent_surface = "none: a library API; vivuko-server-fns-tools teaches scopes"

@@ -1,0 +1,19 @@
+id = "ratchet-exceptions"
+title = "Old findings only shrink, exceptions expire"
+kind = "build"
+week = 8
+lane = "agents"
+days = 1.5
+goal = "Existing findings go into a baseline that can only get smaller, and every exception has a reason, an owner and an end date."
+crates = ["vivuko-guard"]
+api = """
+vivuko guard ratchet --tighten
+writes .vivuko/guard/baseline.json when there is none, later only removes from it; exit code 1 when a finding is not in it
+#[vivuko::exception("EXC-0001")]
+"""
+codes = ["G9-EXCEPTION-ORPHAN", "G9-ALLOW-EXPIRED"]
+plan = ["§23", "§20"]
+reads = ["exceptions.v1"]
+depends_on = ["guard-fast"]
+agent_surface = "cli: vivuko guard --fast --json"
+skill = "vivuko-guard-fix"

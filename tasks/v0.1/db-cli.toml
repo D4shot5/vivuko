@@ -1,0 +1,22 @@
+id = "db-cli"
+title = "vivuko db new, migrate, reset, seed and prepare"
+kind = "build"
+week = 4
+lane = "agents"
+days = 1.5
+goal = "The database commands work on a real app, prepare writes offline query data, and stale offline data is an error with a fix."
+crates = ["vivuko-cli", "vivuko-db"]
+api = """
+vivuko db new <name> [--json]          writes a migration below migrations/ and prints its path
+vivuko db migrate [--json]             runs the migrations that have not run yet
+vivuko db reset [--json]               drops everything, then migrates
+vivuko db seed [--json]                runs seeds/*.sql
+vivuko db prepare [--check] [--json]   writes .sqlx/; with --check it only compares
+
+FixtureApp::copy gives an app with a database its own empty one
+"""
+codes = ["S0601", "R2201"]
+plan = ["§7", "§8.5"]
+depends_on = ["cli-skeleton", "db-pool-query"]
+agent_surface = "cli: vivuko db <command> --json"
+skill = "vivuko-db"

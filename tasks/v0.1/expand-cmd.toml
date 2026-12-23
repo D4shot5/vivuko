@@ -1,0 +1,17 @@
+id = "expand-cmd"
+title = "vivuko expand"
+kind = "build"
+week = 7
+lane = "agents"
+days = 0.5
+goal = "vivuko expand <file> shows the code our macros write for one file."
+crates = ["vivuko-cli"]
+api = """
+vivuko expand <file> [--json]
+stdout is the file as Rust code with our macros expanded; other macros stay as written
+with --json an error is a vivuko.diag/1 report
+"""
+plan = ["§8.5", "§1"]
+depends_on = ["tool-macro", "cli-skeleton", "server-fn"]
+agent_surface = "cli: vivuko expand <file>"
+skill = "vivuko-debug"

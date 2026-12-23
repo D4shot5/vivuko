@@ -1,0 +1,17 @@
+id = "g4-markup-rules"
+title = "Guard rules for markup"
+kind = "build"
+week = 6
+lane = "agents"
+days = 1.0
+goal = "vivuko check finds a link written as a string and an inline script or on* handler in view!."
+crates = ["vivuko-guard"]
+api = """
+G4-RAW-HREF on a known route has fix.kind = "edit", fix.confidence = "high": href="/posts" becomes href=routes::posts::index()
+G4-RAW-HREF on an unknown path has fix.kind = "manual"
+"""
+codes = ["G4-RAW-HREF", "G4-INLINE-SCRIPT"]
+plan = ["§20"]
+depends_on = ["g4-server-rules"]
+agent_surface = "cli: vivuko check --json"
+skill = "vivuko-guard-fix"

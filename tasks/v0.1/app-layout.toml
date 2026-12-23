@@ -1,0 +1,17 @@
+id = "app-layout"
+title = "The app layout and its import rules"
+kind = "build"
+week = 9
+lane = "dev"
+days = 0.5
+goal = "vivuko new writes the fixed folders, and domain code that imports the database or is async is an error."
+crates = ["vivuko-cli", "vivuko-guard"]
+api = """
+G6-LAYER is on the line of the import, the path or the async fn
+every app has src/routes/, src/domain/, src/services/ and src/db/
+"""
+codes = ["G6-LAYER"]
+plan = ["§18.8", "§20"]
+depends_on = ["new-app", "guard-fast"]
+agent_surface = "cli: vivuko guard --fast --json"
+skill = "vivuko-db"

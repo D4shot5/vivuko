@@ -88,7 +88,7 @@ async fn double_submit_creates_one_post(app: TestApp) -> Result<()> {
 log = "warn"
 database_url = "${DATABASE_URL}"
 hmr = false
-agent.tokens.signing_key = "test-only-not-secret"   # signs the tokens vivuko::auth issues (v0.2)
+agent.signing_key = "test-only-not-secret"   # signs the tokens vivuko::auth issues (v0.2)
 agent.confirm = "auto-approve"     # test only; anywhere else → hard error S0901
 ```
 - `VIVUKO_ENV=test` selects `[env.test]`. `TEST_LOG=1` → `with_test_writer()`.

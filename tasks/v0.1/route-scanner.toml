@@ -1,0 +1,23 @@
+id = "route-scanner"
+title = "Scan src/routes into a route tree"
+kind = "build"
+week = 3
+lane = "dev"
+days = 1.5
+goal = "The files under src/routes become one ordered route tree with params, catch-all routes, layouts and index routes, and a wrong file name is an error with a fix."
+crates = ["vivuko-router"]
+api = """
+impl RouteTree { pub fn scan(app: &Path) -> Result<RouteTree, Report>; pub fn from_files(files: &[(&str, &str)]) -> Result<RouteTree, Report>; pub fn routes(&self) -> &[Route] }
+impl Route { pub fn id(&self) -> &str; pub fn path(&self) -> &str; pub fn file(&self) -> &str; pub fn kind(&self) -> RouteKind; pub fn params(&self) -> &[Param] }
+pub enum RouteKind { Layout, Page }
+impl Param { pub fn name(&self) -> &str; pub fn is_rest(&self) -> bool }
+
+from_files: the path below src/routes and the text of each file
+S0101: a file name that is no route; S0102: two files answer the same URL
+order: a fixed part before a param, a param before a catch-all, a layout before its pages
+"""
+codes = ["S0101", "S0102"]
+plan = ["§8.1", "§9"]
+depends_on = ["foundation-deps"]
+agent_surface = "cli: vivuko check --json reports S0101 and S0102"
+skill = "vivuko-routes"

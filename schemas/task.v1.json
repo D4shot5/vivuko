@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/D4shot5/vivuko/schemas/task.v1.json",
+  "title": "vivuko.task/1",
+  "description": "One framework task (tasks/vN.N/<id>.toml): what is true when it is done, where it changes the repo, what it reads, freezes and depends on, and how an agent reaches the result. A build task is judged by tasks/vN.N/accept/<id>.rs, a spike by its pass line.",
+  "type": "object",
+  "required": ["id", "title", "kind", "week", "lane", "days", "goal", "plan", "agent_surface"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "#/$defs/kebab" },
+    "title": { "$ref": "#/$defs/text" },
+    "kind": { "enum": ["build", "spike"] },
+    "week": { "type": "integer", "minimum": 1, "maximum": 104 },
+    "lane": { "enum": ["dev", "agents"] },
+    "days": { "enum": [0.5, 1, 1.5, 2] },
+    "goal": { "$ref": "#/$defs/text" },
+    "crates": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(xtask|vivuko(-[a-z0-9]+)*)$" }
+    },
+    "paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[^/\\\\:][^\\\\:]*$",
+        "not": { "pattern": "(^|/)\\.\\.(/|$)" }
+      }
+    },
+    "api": { "$ref": "#/$defs/text" },
+    "codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(S0[1-9][0-9]{2}|R[1-9][0-9]{3}|D0[1-9][0-9]{2}|G[0-9]-[A-Z0-9]+(-[A-Z0-9]+)*)$"
+      }
+    },
+    "plan": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^§[0-9]+(\\.[0-9]+)?$" }
+    },
+    "reads": { "$ref": "#/$defs/specs" },
+    "freezes": { "$ref": "#/$defs/specs" },
+    "adrs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^ADR-[0-9]{4}$" }
+    },
+    "depends_on": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/kebab" }
+    },
+    "agent_surface": { "type": "string", "pattern": "^(mcp|cli|none): .*\\S" },
+    "skill": { "type": "string", "pattern": "^vivuko(-[a-z0-9]+)+$" },
+    "spike": { "type": "string", "pattern": "^S[0-9]+$" },
+    "pass": { "$ref": "#/$defs/text" },
+    "fallback": { "$ref": "#/$defs/text" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "spike" } } },
+      "then": {
+        "required": ["spike", "pass", "fallback"],
+        "properties": { "spike": true, "pass": true, "fallback": true }
+      },
+      "else": {
+        "required": ["api"],
+        "properties": { "api": true, "spike": false, "pass": false, "fallback": false }
+      }
+    },
+    {
+      "if": { "properties": { "agent_surface": { "type": "string", "pattern": "^(mcp|cli): " } } },
+      "then": { "required": ["skill"], "properties": { "skill": true } }
+    },
+    {
+      "anyOf": [
+        { "required": ["crates"], "properties": { "crates": { "type": "array", "minItems": 1 } } },
+        { "required": ["paths"], "properties": { "paths": { "type": "array", "minItems": 1 } } }
+      ]
+    }
+  ],
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "kebab": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "specs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$" }
+    }
+  }
+}

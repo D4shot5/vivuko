@@ -1,0 +1,26 @@
+id = "untrusted-inputs"
+title = "Untrusted<T> for tool inputs"
+kind = "build"
+week = 7
+lane = "agents"
+days = 1.5
+goal = "Text from an agent can't reach a redirect, an outgoing URL or an SQL identifier before it is parsed."
+crates = ["vivuko", "vivuko-agent"]
+api = """
+impl Untrusted<String> { pub fn parse<T: FromStr>(self) -> Result<T> }
+impl Deserialize for Untrusted<T>, and Debug, which prints Untrusted(..) and never the text
+impl FromStr for LocalPath, HttpsUrl, SqlName, each with pub fn as_str(&self) -> &str
+pub fn vivuko::redirect(to: impl RedirectTarget) -> Redirect
+pub fn vivuko::client::get(url: impl OutgoingUrl) -> vivuko::client::Request
+pub fn vivuko::db::identifier(name: impl IdentifierName) -> vivuko::db::Identifier
+HttpsUrl takes https only
+S0311 is on the line of the use, or of the tool argument that is a plain String
+pub struct LocalPath
+pub struct HttpsUrl
+pub struct SqlName
+"""
+codes = ["S0311"]
+plan = ["§8.6"]
+depends_on = ["compile-probe", "tool-macro"]
+agent_surface = "cli: vivuko check --json reports S0311"
+skill = "vivuko-server-fns-tools"

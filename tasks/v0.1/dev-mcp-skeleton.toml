@@ -1,0 +1,24 @@
+id = "dev-mcp-skeleton"
+title = "The dev MCP server lists routes and functions"
+kind = "build"
+week = 5
+lane = "agents"
+days = 1.5
+goal = "In a dev build an agent connects over MCP and asks for routes and functions; a release build doesn't contain the server."
+crates = ["vivuko-agent"]
+api = """
+impl AppParts { pub fn dev_mcp(self, manifest: Manifest) -> AppParts }
+
+/_dev/mcp, only in dev builds
+403 for a Host that is not localhost, 127.0.0.1 or [::1], and for a request from another site
+routes.list {}  answer: {"routes": [ the routes of the manifest ]}
+fns.list {}     answer: {"fns": [ the functions of the manifest ]}
+
+impl DevAgent { pub fn connect(app: axum::Router) -> DevAgent; pub async fn tools(&self) -> Result<Vec<String>>; pub async fn call(&self, name: &str, args: serde_json::Value) -> Result<serde_json::Value> }
+impl FixtureApp { pub fn binary(&self, profile: &str) -> Result<Vec<u8>> }
+"""
+plan = ["§16", "§4.2"]
+reads = ["manifest.v1"]
+depends_on = ["manifest-v1", "app-router", "app-entry", "cli-skeleton"]
+agent_surface = "mcp: routes.list, fns.list"
+skill = "vivuko-routes"

@@ -1,0 +1,18 @@
+id = "g4-server-rules"
+title = "Guard rules for server code"
+kind = "build"
+week = 5
+lane = "agents"
+days = 1.5
+goal = "vivuko check finds a changing server function without auth, a secret written as a literal, and a loader that writes."
+crates = ["vivuko-guard"]
+api = """
+G4 findings are sorted by file and line; G4-FN-NO-AUTH is on the fn line, G4-LOADER-WRITES on the writing call
+query!("update …"), query!("insert …") and query!("delete …") change data, and so does a call to a #[server] function that does
+db.<table>().update…(…) and db.<table>().delete…(…) change data too
+"""
+codes = ["G4-FN-NO-AUTH", "G4-SECRET-LITERAL", "G4-LOADER-WRITES"]
+plan = ["§20"]
+depends_on = ["check-json"]
+agent_surface = "cli: vivuko check --json"
+skill = "vivuko-guard-fix"

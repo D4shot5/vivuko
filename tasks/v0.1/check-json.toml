@@ -1,0 +1,18 @@
+id = "check-json"
+title = "vivuko check --json"
+kind = "build"
+week = 4
+lane = "agents"
+days = 1.5
+goal = "vivuko check reads the manifest and the source and reports every static finding with file, line, code and fix."
+crates = ["vivuko-cli"]
+api = """
+vivuko check [--changed] [--json]
+
+findings are sorted by file, line and code
+"""
+plan = ["§15", "§8.5"]
+reads = ["diag.v1", "manifest.v1"]
+depends_on = ["cli-skeleton", "manifest-v1"]
+agent_surface = "cli: vivuko check --json"
+skill = "vivuko-guard-fix"

@@ -1,0 +1,21 @@
+id = "view-static"
+title = "view! for static markup"
+kind = "build"
+week = 8
+lane = "dev"
+days = 2.0
+goal = "view! turns HTML-like markup into escaped HTML, and a mistake is reported on the tag that has it."
+crates = ["vivuko-macros", "vivuko-render"]
+paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md"]
+api = """
+fn page(post: Post) -> View { view! { <h1>{post.title}</h1> } }
+impl View { pub fn to_html(&self) -> String }
+view! { <a href=&post.url title="…">"quoted text" {value} <br></a> }
+the outside dependencies of vivuko-macros: proc-macro2, quote, rstml, syn
+"""
+codes = ["S0201", "S0202"]
+plan = ["§12"]
+adrs = ["ADR-0002"]
+depends_on = ["compile-probe", "loaders-ssr"]
+agent_surface = "cli: vivuko check --json reports S0201 and S0202"
+skill = "vivuko-view"

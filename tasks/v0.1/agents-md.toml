@@ -1,0 +1,22 @@
+id = "agents-md"
+title = "A generated AGENTS.md"
+kind = "build"
+week = 7
+lane = "agents"
+days = 1.0
+goal = "Every app has an AGENTS.md with its routes, commands and fix protocol, and a stale one is found. CLAUDE.md only imports it, so every agent reads the same file."
+crates = ["vivuko-agent", "vivuko-cli"]
+api = """
+pub fn agents_md(manifest: &Manifest, current: &str) -> String
+the text between <!-- vivuko:generated:begin agents --> and <!-- vivuko:generated:end --> is ours, the rest of current is kept
+route line: - `/posts/{id}` `src/routes/posts/{id}.rs`
+fix protocol line: 1. read: …
+CLAUDE.md is one line: @AGENTS.md
+D0304: AGENTS.md is missing or its generated text isn't what the manifest gives, or CLAUDE.md is missing or says anything else
+"""
+codes = ["D0304"]
+plan = ["§16"]
+reads = ["manifest.v1"]
+depends_on = ["manifest-v1", "check-json"]
+agent_surface = "cli: vivuko check --json reports D0304 for a stale AGENTS.md"
+skill = "vivuko-guard-fix"

@@ -1,0 +1,25 @@
+id = "rpc-idempotency"
+title = "A repeated call replays its answer"
+kind = "build"
+week = 6
+lane = "dev"
+days = 1.5
+goal = "A changing call with the same key runs once on any instance, answers the same again, and refuses the key with another body."
+crates = ["vivuko-rpc"]
+api = """
+request header: Idempotency-Key: <1 to 255 visible ASCII characters>
+422 R1103: the key was used with another body
+409 R1104: the first call with this key still runs
+impl IdempotencyTable { pub fn new(db: Db) -> IdempotencyTable; pub async fn begin(&self, key: &str, body: &[u8]) -> Result<Begun>; pub async fn expire(&self, key: &str) -> Result<bool> }
+pub enum Begun { Run(Ticket), Replay(Vec<u8>), Busy, Mismatch }
+impl Ticket { pub async fn finish(self, answer: &[u8]) -> Result<()> }
+422 R1105: a changing call without a key, or with one that is empty, longer than 255 characters or not visible ASCII
+impl IdempotencyTable { pub async fn released(&self) -> Result<()> }
+released returns when every ticket that was dropped on this Db has given its key back
+a function with #[effect(read)] needs no key
+"""
+codes = ["R1103", "R1104", "R1105"]
+plan = ["§11", "§4.7"]
+depends_on = ["rpc-wire-v1", "idempotency-model", "framework-migrations"]
+agent_surface = "cli: vivuko explain R1103 --json"
+skill = "vivuko-server-fns-tools"

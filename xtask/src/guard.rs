@@ -5,7 +5,8 @@ use vivuko_diag::Diagnostic;
 
 use crate::tool::{self, Step};
 use crate::{
-    adr, ast_grep, bugs, config_comment, diag_registry, output, rules, skills, tools, unsafety,
+    adr, ast_grep, bugs, config_comment, diag_registry, output, rules, skills, tasks, tools,
+    unsafety,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -172,6 +173,11 @@ fn collect(root: &Path, mode: Mode) -> Vec<Check> {
             code: "G1-ADR-ENTRY",
             label: "docs/decisions ADR format",
             diagnostics: adr::check(root),
+        },
+        Check {
+            code: "G1-TASK-ENTRY",
+            label: "tasks/ (vivuko.task/1) and accept files",
+            diagnostics: tasks::check(root),
         },
         from_step(root, &CLIPPY),
         Check {

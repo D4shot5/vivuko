@@ -1,0 +1,25 @@
+id = "port-model-tests"
+title = "Model-based tests for the db and cache ports"
+kind = "build"
+week = 7
+lane = "agents"
+days = 1.0
+goal = "Random steps run against a simple model and every adapter give the same results."
+crates = ["vivuko-testing", "vivuko-db", "vivuko-cache"]
+api = """
+vivuko_testing::model
+pub enum CacheStep { Put { key: u8, value: u8, ttl_secs: u8 }, Get { key: u8 }, Remove { key: u8 }, Wait { secs: u8 } }
+pub enum DbStep { Insert { key: u8, value: i32 }, Update { key: u8, value: i32 }, Delete { key: u8 }, Begin, Commit, RollBack }
+pub fn cache_steps() -> impl Strategy<Value = Vec<CacheStep>>
+pub fn db_steps() -> impl Strategy<Value = Vec<DbStep>>
+pub async fn every_cache(clock: &FakeClock) -> Result<Vec<(&'static str, Cache)>>
+pub async fn every_db() -> Result<Vec<(&'static str, Db)>>
+pub async fn replay_cache(cache: &impl CachePort, clock: &FakeClock, steps: &[CacheStep]) -> Result<Vec<Option<u8>>, Mismatch>
+pub async fn replay_db(db: &impl DbPort, steps: &[DbStep]) -> Result<Vec<(u8, i32)>, Mismatch>
+impl Mismatch { pub fn step(&self) -> usize; pub fn expected(&self) -> &str; pub fn found(&self) -> &str }
+
+replay_cache returns what each Get read; replay_db compares after every step and returns the last rows in order of key
+"""
+plan = ["§19"]
+depends_on = ["port-contracts", "db-pool-query"]
+agent_surface = "none: a test suite"

@@ -1,0 +1,24 @@
+id = "rpc-input-validation"
+title = "Inputs are validated before the function runs"
+kind = "build"
+week = 6
+lane = "dev"
+days = 1.0
+goal = "A function that takes Valid<T> never runs with input that breaks a rule, and the answer names every wrong field."
+crates = ["vivuko-rpc", "vivuko"]
+paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md"]
+api = """
+#[derive(Deserialize, JsonSchema, Validate)]
+struct NewPost { #[garde(length(min = 1, max = 100))] title: String }
+#[server]
+async fn create(post: Valid<NewPost>) -> Result<u32>
+impl<T: Validate> Valid<T> { pub fn check(value: T) -> Result<Valid<T>> }
+impl<T> Deref for Valid<T>
+422 {"error": {"code": "R1102", "message": "…", "request_id": "…", "fields": [{"path": "post.title", "message": "…"}]}}
+pub use vivuko::types::{JsonSchema, Valid, Validate};
+"""
+codes = ["R1102"]
+plan = ["§8.6", "§11"]
+depends_on = ["server-fn"]
+agent_surface = "cli: vivuko explain R1102 --json"
+skill = "vivuko-server-fns-tools"

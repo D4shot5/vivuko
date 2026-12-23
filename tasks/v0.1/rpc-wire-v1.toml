@@ -1,0 +1,24 @@
+id = "rpc-wire-v1"
+title = "The RPC wire format v1, frozen"
+kind = "build"
+week = 6
+lane = "dev"
+days = 1.0
+goal = "Requests and answers follow one frozen format with a version header, and a cross-site or wrong-version call is refused before any code runs."
+crates = ["vivuko-rpc"]
+paths = ["schemas/rpc.v1.json"]
+api = """
+POST /_fn/{id}
+request headers: X-Vivuko-Rpc: 1, Origin, Sec-Fetch-Site, Content-Type: application/json
+request body: {"<argument>": <value>}
+answer header: X-Vivuko-Rpc: 1
+200 {"ok": <value>}
+4xx and 5xx {"error": {"code": "…", "message": "…", "request_id": "…"}}, with "fields" for R1102
+400 R1101 for a missing or unknown version
+"""
+codes = ["R1101"]
+plan = ["§25.5", "§11"]
+freezes = ["rpc.v1"]
+depends_on = ["rpc-input-validation", "csrf-origin"]
+agent_surface = "cli: vivuko explain R1101 --json"
+skill = "vivuko-server-fns-tools"

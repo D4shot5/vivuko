@@ -1,0 +1,21 @@
+id = "app-router"
+title = "Generate the axum Router with safe defaults"
+kind = "build"
+week = 5
+lane = "dev"
+days = 1.5
+goal = "The route tree becomes an axum::Router with tracing, compression, a timeout, a body limit and a panic guard already on."
+crates = ["vivuko-server"]
+paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md"]
+api = """
+impl AppParts { pub fn new() -> AppParts; pub fn route(self, path: &str, handler: axum::routing::MethodRouter) -> AppParts }
+pub fn router(parts: AppParts) -> axum::Router
+answer outside a page that failed: {"error": {"code": "R1001", "message": "…", "request_id": "…"}}
+impl AppParts { pub fn config(self, source: Source) -> AppParts }
+"""
+codes = ["R1001", "R1002", "R9001"]
+plan = ["§4.2", "§11"]
+reads = ["manifest.v1"]
+depends_on = ["route-codegen", "manifest-v1", "security-headers", "csrf-origin", "foundation-deps", "config-secret"]
+agent_surface = "mcp: routes.list on the dev MCP server"
+skill = "vivuko-routes"

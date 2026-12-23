@@ -1,0 +1,26 @@
+id = "auth-extractor"
+title = "The Auth extractor and #[public]"
+kind = "build"
+week = 5
+lane = "agents"
+days = 1.0
+goal = "A function that asks for Auth gets a known user or answers 401, and #[public] is the only way to say that nobody has to log in."
+crates = ["vivuko-server", "vivuko-policy", "vivuko-macros"]
+api = """
+pub trait AuthProvider: Send + Sync + 'static { fn actor(&self, headers: &axum::http::HeaderMap) -> impl Future<Output = Result<Option<Actor>>> + Send; }
+impl AppParts { pub fn auth(self, policy: Policy, provider: impl AuthProvider) -> AppParts }
+impl Actor { pub fn id(&self) -> &str }
+impl Auth { pub fn id(&self) -> &str; pub fn actor(&self) -> &Actor }
+
+only the framework makes an Auth, from what the AuthProvider answers
+
+#[loader]
+async fn drafts(user: Auth) -> Result<Vec<Draft>>
+#[public]
+#[loader]
+async fn greeting(user: Option<Auth>) -> Result<String>
+"""
+codes = ["R3003"]
+plan = ["§7", "§11"]
+depends_on = ["policy-core", "extractors"]
+agent_surface = "none: a macro input; vivuko-server-fns-tools teaches it"

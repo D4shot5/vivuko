@@ -1,0 +1,16 @@
+id = "derive-id"
+title = "Typed ids"
+kind = "build"
+week = 9
+lane = "dev"
+days = 0.5
+goal = "A PostId can't be used as a UserId, and reads and writes like the plain id in the database, in JSON and in URLs."
+crates = ["vivuko", "vivuko-macros"]
+api = """
+#[derive(Id)]
+pub struct PostId(Uuid);
+let id: PostId = "0190163d-8694-739b-aea5-966c26f8ad91".parse()?;
+"""
+plan = ["§8.6"]
+depends_on = ["compile-probe", "spike-type-states-adr", "db-pool-query"]
+agent_surface = "none: a derive; vivuko-db teaches it"

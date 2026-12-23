@@ -1,0 +1,18 @@
+code = "G1-PLAN-READY"
+title = "Plan holds no task or rests on an open ADR"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "tasks/ holds no task, or a task lists an ADR in adrs whose status is proposed, superseded or rejected, so the decision it builds on can still change."
+mechanism = "cargo xtask plan-check reads the status line of every ADR a task names; guard --fast does not run this check, because tasks may be written before their ADRs are accepted."
+fix = "have the owner accept the ADR the message names, or point adrs at the ADR that replaced it"
+verify = "cargo xtask plan-check"
+related = ["G1-TASK-ENTRY", "G1-ADR-ENTRY"]
+
+[[forbidden_fix]]
+pattern = "remove the ADR from adrs so plan-check passes"
+reason = "the task still depends on the open decision; an agent would build on something the owner has not accepted"
+
+[[forbidden_fix]]
+pattern = "set status: accepted on an ADR without the owner"
+reason = "accepting a decision is the owner's call"

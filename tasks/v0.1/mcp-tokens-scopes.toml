@@ -1,0 +1,22 @@
+id = "mcp-tokens-scopes"
+title = "Agent tokens and scopes"
+kind = "build"
+week = 7
+lane = "dev"
+days = 1.0
+goal = "An agent sees and calls only the tools its token has a scope for; a wrong token gets nothing."
+crates = ["vivuko-agent", "vivuko-policy"]
+api = """
+[agent.tokens.<name>] token = "${NAME}", scopes = ["posts:read"]
+request header: Authorization: Bearer <token>
+401 R4001: the token is missing or unknown; WWW-Authenticate: Bearer
+403 R4003: the token has no scope for this tool; WWW-Authenticate: Bearer error="insufficient_scope"
+the body is {"error": {"code": "R4003", "message": "…"}}; Agent::call gives it as a ToolResult with that code
+the token is checked before the MCP headers
+"""
+codes = ["R4001", "R4003"]
+plan = ["§11", "§7"]
+reads = ["vivuko-toml.v1"]
+depends_on = ["mcp-endpoint", "policy-core", "auth-extractor", "vivuko-toml-v1"]
+agent_surface = "mcp: tools/list shows only tools in scope"
+skill = "vivuko-server-fns-tools"

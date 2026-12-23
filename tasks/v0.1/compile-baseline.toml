@@ -1,0 +1,25 @@
+id = "compile-baseline"
+title = "Compile times measured, budgets set"
+kind = "build"
+week = 10
+lane = "dev"
+days = 1.0
+goal = "Cold and incremental build times of the minimal app and the 50-route app are measured on the bench machine and become the budgets."
+crates = ["xtask"]
+paths = ["js/rebuild-bench"]
+api = """
+cargo xtask build-times measure --out <run.json>
+cargo xtask build-times record <run.json>
+cargo xtask build-times check <run.json> [--budgets <budgets.json>] [--json]
+
+run: {"machine": "bench-1", "builds": [{"app": "minimal", "edit": "cold", "seconds": [52.0]}]}
+apps: minimal, routes-50; edits: cold, text, logic, struct
+budgets: {"machine": "bench-1", "seconds": {"minimal": {"cold": 52.0, "text": 1.1, "logic": 1.4, "struct": 2.1}}}
+
+record prints the median of each build; check allows 10% more
+docs/development/build-times.json holds the run, .config/build-budgets.json the budgets
+"""
+plan = ["§2"]
+adrs = ["ADR-0001"]
+depends_on = ["dev-server", "new-app"]
+agent_surface = "none: measurements"

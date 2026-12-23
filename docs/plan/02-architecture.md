@@ -118,7 +118,7 @@ The action grammar is emitted by `vivuko-macros` as IR (into `OUT_DIR` and the m
 5 schema          migrations are expand/contract, so N−1 code keeps working during a rolling deploy
 ```
 
-**E. Agent tool call** `tools/call like` (from v0.1; `confirm` and the audit table from v0.3; what v0.1 and v0.2 lack: [§11](04-frontend-and-rendering.md#11-rendering-security-details))
+**E. Agent tool call** `tools/call posts.like` (from v0.1; `confirm` and the audit table from v0.3; what v0.1 and v0.2 lack: [§11](04-frontend-and-rendering.md#11-rendering-security-details))
 ```
 1 /mcp            stateless MCP 2026-07-28: no session, any instance answers; rmcp handles JSON-RPC
 2 auth            agent bearer token · scope posts:write · shared rate limit keyed on Mcp-Name (v0.2, §4.7)

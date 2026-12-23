@@ -1,0 +1,14 @@
+id = "spike-type-states-evals"
+title = "Spike S8, part 2: run the evals"
+kind = "spike"
+spike = "S8"
+pass = "All 24 runs have a recorded result: hidden tests, turns, guard fights and silent bugs."
+fallback = "Report the runs that finished and say which are missing."
+week = 5
+lane = "agents"
+days = 1.0
+goal = "Two agents did six tasks each, with and without the types, and the results are saved."
+paths = ["docs/spikes/type-states"]
+plan = ["§25.4", "§18.6"]
+depends_on = ["spike-type-states-prototype"]
+agent_surface = "none: measurements"

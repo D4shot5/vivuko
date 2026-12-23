@@ -1,0 +1,36 @@
+id = "port-contracts"
+title = "Public ports for db and cache with contract tests"
+kind = "build"
+week = 3
+lane = "agents"
+days = 2.0
+goal = "The db and cache ports are public traits, each with an in-memory adapter, and one contract suite that any adapter can run."
+crates = ["vivuko", "vivuko-db", "vivuko-cache", "vivuko-testing"]
+api = """
+pub trait CachePort: Send + Sync {
+    fn get(&self, key: &str) -> impl Future<Output = Result<Option<Vec<u8>>>> + Send;
+    fn put(&self, key: &str, value: Vec<u8>, ttl: Duration) -> impl Future<Output = Result<()>> + Send;
+    fn remove(&self, key: &str) -> impl Future<Output = Result<()>> + Send;
+}
+pub trait DbPort: Send + Sync { type Tx: DbTx; fn begin(&self) -> impl Future<Output = Result<Self::Tx>> + Send; }
+pub trait DbTx: Send {
+    fn execute(&mut self, sql: &str, args: &[DbValue]) -> impl Future<Output = Result<u64>> + Send;
+    fn fetch(&mut self, sql: &str, args: &[DbValue]) -> impl Future<Output = Result<Vec<DbRow>>> + Send;
+    fn commit(self) -> impl Future<Output = Result<()>> + Send;
+    fn rollback(self) -> impl Future<Output = Result<()>> + Send;
+}
+impl MemoryCache { pub fn new(clock: impl Clock + 'static) -> MemoryCache }
+impl Cache { pub fn new(port: impl CachePort + 'static) -> Cache }
+impl MemoryDb { pub async fn new() -> Result<MemoryDb> }
+
+vivuko_testing::contract
+pub async fn cache<P: CachePort>(make: impl Fn(FakeClock) -> P) -> Vec<&'static str>
+pub async fn db<P: DbPort>(make: impl AsyncFn() -> Result<P>) -> Vec<&'static str>
+
+both return the names of the rules that failed, such as "an expired value is gone"
+pub enum DbValue
+pub struct DbRow
+"""
+plan = ["§7", "§24.3"]
+depends_on = ["clock-rng", "foundation-deps"]
+agent_surface = "none: a library API; vivuko-db teaches it"

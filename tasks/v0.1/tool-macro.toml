@@ -1,0 +1,22 @@
+id = "tool-macro"
+title = "#[tool] on a server function"
+kind = "build"
+week = 7
+lane = "dev"
+days = 1.5
+goal = "#[tool(scope = \"…\")] turns a server function into a tool with a schema from its types and its doc comment as description, and refuses a destructive one."
+crates = ["vivuko-macros", "vivuko-schema"]
+api = """
+#[server]
+#[tool(scope = "posts:write")]
+async fn like(id: PostId, user: Auth, db: Db) -> Result<u32>
+#[effect(destructive)] below #[server]
+impl ServerFn { pub fn tool(&self) -> Option<&ToolSpec> }
+impl ToolSpec { pub fn name(&self) -> &str; pub fn description(&self) -> &str; pub fn scope(&self) -> &str; pub fn input_schema(&self) -> &serde_json::Value }
+S0304 is on the line of #[tool]
+"""
+codes = ["S0304"]
+plan = ["§8.1", "§11"]
+depends_on = ["compile-probe", "server-fn", "rpc-input-validation", "app-entry"]
+agent_surface = "mcp: tools/list on /mcp"
+skill = "vivuko-server-fns-tools"

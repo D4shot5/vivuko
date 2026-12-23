@@ -1,0 +1,16 @@
+id = "explain-cmd"
+title = "vivuko explain"
+kind = "build"
+week = 6
+lane = "agents"
+days = 0.5
+goal = "vivuko explain <code> prints what the registry says about a code, for people and as JSON."
+crates = ["vivuko-cli"]
+api = """
+vivuko explain <code> [--cause <id>] [--json]
+--json prints the registry entry (vivuko_diag::Entry)
+"""
+plan = ["§15", "§8.5"]
+depends_on = ["cli-skeleton", "diag-emitter"]
+agent_surface = "cli: vivuko explain <code> --json"
+skill = "vivuko-debug"

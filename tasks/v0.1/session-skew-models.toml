@@ -1,0 +1,29 @@
+id = "session-skew-models"
+title = "Models for sessions and version skew"
+kind = "build"
+week = 10
+lane = "agents"
+days = 1.5
+goal = "Checked models of session rotation and of old pages calling new servers are ready before v0.2 writes that code."
+crates = ["vivuko-testing"]
+paths = ["tests/models"]
+api = """
+vivuko_testing::models
+pub enum SessionStep { Visit, LogIn { with: u8, user: u8 }, LogOut { with: u8 }, Expire { with: u8 }, Read { with: u8 } }
+pub enum SessionOutcome { Issued(u8), Anonymous, User(u8), Refused, Ended }
+pub trait SessionStore { fn apply(&mut self, step: SessionStep) -> SessionOutcome; }
+pub struct SessionModel
+pub enum Change { Nothing, Function, Wire }
+pub enum PageStep { Open, Submit, Deploy(Change), EndWindow }
+pub enum PageOutcome { Done, Served, Reload { status: u16, form_kept: bool } }
+pub trait PageServer { fn apply(&mut self, step: PageStep) -> PageOutcome; }
+pub struct PageModel
+pub fn explore_sessions<S: SessionStore + Clone + Default + Eq + Hash>(depth: usize) -> Walked<SessionStep>
+pub fn explore_pages<S: PageServer + Clone + Default + Eq + Hash>(depth: usize) -> Walked<PageStep>
+pub struct Walked<T> { pub states: usize, pub broken: Option<Vec<T>> }
+
+session ids count from 0 in the order they were given out; broken is the shortest list of steps that breaks a rule
+"""
+plan = ["§21", "§4.7"]
+depends_on = ["idempotency-model"]
+agent_surface = "none: a model"

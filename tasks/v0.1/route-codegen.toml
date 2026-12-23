@@ -1,0 +1,23 @@
+id = "route-codegen"
+title = "Generate one module per route and the typed routes tree"
+kind = "build"
+week = 4
+lane = "dev"
+days = 2.0
+goal = "Each route file becomes a generated module, routes::posts::by_id(id) builds its URL, and generated names never hold a double underscore."
+crates = ["vivuko-router"]
+api = """
+pub fn generate(tree: &RouteTree) -> Result<Generated, Report>
+impl Generated { pub fn module_names(&self) -> &[String]; pub fn modules(&self) -> &str; pub fn links(&self) -> &str }
+impl Param { pub fn ty(&self) -> &str }
+
+modules(): one module per route file, with #[path]
+links(): pub mod routes, where routes::posts::by_id(id) returns a Link that prints as the URL
+a param has the type its route file gives it, or String; its type is in scope where links() is included
+S0103: two files get the same generated name
+"""
+codes = ["S0103"]
+plan = ["§8.1", "§9"]
+depends_on = ["foundation-deps", "route-scanner", "spike-route-codegen", "compile-probe"]
+agent_surface = "cli: vivuko check --json reports S0103"
+skill = "vivuko-routes"

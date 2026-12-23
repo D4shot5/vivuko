@@ -1,0 +1,24 @@
+id = "skills-tooling"
+title = "vivuko skills sync, lint and test"
+kind = "build"
+week = 8
+lane = "agents"
+days = 1.5
+goal = "The first shipped skill is vivuko-guard-fix; the skills in the crate are copied into the app at the crate's version, and a skill that names a missing command, code or path is an error."
+crates = ["vivuko-cli"]
+paths = ["crates/vivuko/skills"]
+api = """
+vivuko skills sync [--json]
+vivuko skills lint [--json]
+vivuko skills test [--json]
+sync copies crates/vivuko/skills/<name>/ to .claude/skills/<name>/ and writes the version to .vivuko/vivuko.lock
+lint and test read .claude/skills/ and the app's own .agents/skills/local/
+G9-SKILL-DRIFT: a copy of another version, or a command, option, code or path that doesn't exist
+crates/vivuko/skills/vivuko-guard-fix/SKILL.md teaches an agent to fix a guard finding
+"""
+codes = ["G9-SKILL-DRIFT"]
+plan = ["§16", "§17"]
+reads = ["lock.v1"]
+depends_on = ["cli-skeleton", "explain-cmd"]
+agent_surface = "cli: vivuko skills lint --json"
+skill = "vivuko-guard-fix"

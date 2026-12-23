@@ -1,0 +1,23 @@
+id = "release-0-1"
+title = "Release 0.1.0"
+kind = "build"
+week = 10
+lane = "dev"
+days = 2.0
+goal = "One command checks versions, the public API, the changelog, the skills version, the silent bug rate and semver, and refuses to release when one is wrong; 0.1.0 is out."
+crates = ["xtask"]
+paths = [".vivuko/guard/tools.toml"]
+api = """
+cargo xtask release --check [--root <folder>] [--published <folder>] [--json]
+cargo xtask release
+
+each finding points at the file that is wrong: a crate's Cargo.toml, api/<crate>.txt, CHANGELOG.md, evals/baseline.json or a SKILL.md
+api/<crate>.txt is the reviewed output of cargo public-api
+evals/released.json is the baseline of the last release; its silent bug rate may not get worse, and without the file recorded is enough
+cargo semver-checks compares each crate with its last published version; a finding is on the crate's Cargo.toml
+--published names a folder with the published workspace, by default it comes from crates.io
+nothing published yet: the line "semver-checks: skipped, no version is published yet"
+"""
+plan = ["§22", "§26"]
+depends_on = ["ci-phase-1b", "hardening", "agent-tools", "blog-sqlx", "skills-server", "skills-quality", "bug-corpus", "eval-tasks", "db-integration-bar"]
+agent_surface = "none: a release command for the owner"

@@ -1,0 +1,20 @@
+id = "dev-mcp-guard-skills"
+title = "Guard and skills on the dev MCP server"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1
+goal = "On the dev MCP server an agent runs the guard and reads every shipped skill as a prompt and as a resource."
+crates = ["vivuko-agent"]
+api = '''
+guard.run {}   answer: the vivuko.diag/1 report of vivuko guard --fast
+prompts/list and prompts/get: every shipped skill, by its name
+resources/list and resources/read: the same text at skill://<name>
+impl DevAgent { pub async fn prompts(&self) -> Result<Vec<String>>; pub async fn prompt(&self, name: &str) -> Result<String>; pub async fn resources(&self) -> Result<Vec<String>>; pub async fn resource(&self, uri: &str) -> Result<String> }
+impl DevRun { pub fn dev_agent(&self) -> DevAgent }
+'''
+plan = ["§16"]
+reads = ["diag.v1"]
+depends_on = ["dev-mcp-full", "guard-fast", "skills-tooling", "dev-server"]
+agent_surface = "mcp: guard.run, prompts/get and resources/read"
+skill = "vivuko-guard-fix"

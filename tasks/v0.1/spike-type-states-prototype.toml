@@ -1,0 +1,13 @@
+id = "spike-type-states-prototype"
+title = "Spike S8, part 1: type states on plain axum and sqlx"
+kind = "spike"
+spike = "S8"
+pass = "Both versions of the prototype app pass the same tests, and each of the six tasks has a hidden test that fails before the work."
+fallback = "Evaluate only Can<P> and typed ids; versioned repos stay out until v0.2."
+week = 4
+lane = "agents"
+days = 2.0
+goal = "A prototype app uses Can<P>, typed ids and versioned repos, with a twin that doesn't, ready for the evals."
+paths = ["docs/spikes/type-states"]
+plan = ["§25.4", "§8.6"]
+agent_surface = "none: a prototype"

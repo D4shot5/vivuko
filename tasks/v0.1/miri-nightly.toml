@@ -1,0 +1,16 @@
+id = "miri-nightly"
+title = "Miri covers the new parsing and state crates"
+kind = "build"
+week = 8
+lane = "agents"
+days = 0.5
+goal = "The nightly Miri job also runs the tests of the router, the renderer and the policy engine."
+crates = ["xtask"]
+paths = [".github/workflows/nightly.yml"]
+api = """
+cargo xtask miri --check <workflow>
+exit code 1 and the reason on stderr when the miri job doesn't run the tests of vivuko-diag, vivuko-router, vivuko-render and vivuko-policy
+"""
+plan = ["§21"]
+depends_on = ["route-scanner", "policy-core", "state-v1"]
+agent_surface = "none: a CI job"

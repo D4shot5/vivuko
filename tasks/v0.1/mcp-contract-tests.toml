@@ -1,0 +1,19 @@
+id = "mcp-contract-tests"
+title = "MCP tests: list, scopes, redaction, untrusted output"
+kind = "build"
+week = 7
+lane = "agents"
+days = 1.0
+goal = "The tool list is a snapshot, a secret never leaves through a tool, and data from users is marked as untrusted in tool output."
+crates = ["vivuko-agent"]
+api = """
+impl From<String> for Untrusted<String>, Serialize and JsonSchema for Untrusted<T>
+impl ToolResult { pub fn text(&self) -> &str; pub fn untrusted(&self) -> &[String] }
+untrusted() lists the JSON pointer of every Untrusted<T> in the answer: ["/0/title"]
+a Secret from the config is replaced by [redacted] in answers and errors; that is every agent token and every Secret<T> field of a #[derive(Config)] struct the app loads
+tools/list is sorted by name
+"""
+plan = ["§19", "§11"]
+depends_on = ["mcp-idempotency-limits", "untrusted-inputs"]
+agent_surface = "mcp: tools/call marks untrusted output"
+skill = "vivuko-testing"

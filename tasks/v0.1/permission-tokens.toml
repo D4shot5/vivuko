@@ -1,0 +1,23 @@
+id = "permission-tokens"
+title = "Can<P>: no change without a permission"
+kind = "build"
+week = 9
+lane = "dev"
+days = 1.5
+goal = "A repo function that changes data takes a Can<P> for exactly that row, and only the policy engine can make one."
+crates = ["vivuko-policy", "vivuko-db", "vivuko-macros", "vivuko-testing"]
+api = """
+#[derive(Permission)]
+#[permission(name = "posts:update", on = Post)]
+pub struct EditPost;
+let can: Can<EditPost> = user.can::<EditPost>(&post)?;
+pub fn vivuko_testing::signed_in(actor: Actor, policy: &Policy) -> Auth
+signed_in is the only way for a test to get an Auth without a request
+pub struct Can<P>
+impl Auth { pub fn can<P: Permission>(&self, target: &P::On) -> Result<Can<P>> }
+"""
+codes = ["S0612"]
+plan = ["§8.6"]
+depends_on = ["compile-probe", "repo-macro", "policy-core", "auth-extractor"]
+agent_surface = "cli: vivuko check --json reports S0612"
+skill = "vivuko-db"
