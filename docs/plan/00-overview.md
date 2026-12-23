@@ -1,10 +1,10 @@
 # Overview: Vision, Rules, Decisions
 
-> Pitch, pillars, the non-negotiable rules, and every decision (D1–D32).
+> Pitch, pillars, the non-negotiable rules, and every decision (D1–D33).
 > Sections: [§1](#1-vision--core-pillars), [§3](#3-decisions). Part of the `vivuko` framework plan; index and § map in [README](README.md).
 
 > Name: **`vivuko`**, locked 2026-12-14 (D1). It replaces `ponto` (locked 2026-12-13 in place of the placeholder `start`), which failed the trademark knockout search; reservations in [§25.7](11-build-kit.md#257-day-1-checklist) once counsel confirms the new search.
-> Pitch: **The full-stack framework where agents are first-class users, as builders and as callers.**
+> Pitch: **The full-stack framework where agents come first: they build your app and call it, through MCP, tools and skills.**
 > Base stack: **Rust 1.100.0 stable · edition 2024 · tokio · axum 0.8 · tower · hyper**
 > Versions checked against crates.io on 2026-12-11 (later additions on 2026-12-13). The full dependency set (core + batteries + compiler + tests) resolves cleanly: `cargo generate-lockfile`, 991 packages, 704 of them in release builds (1,102 with the extension and labs crates).
 > Timeline: **52 weeks to 1.0 with 1 senior dev + coding agents (default)**, or 34 weeks with 2 devs ([§26](13-roadmap.md#26-roadmap-1-senior-dev-default-or-2)).
@@ -15,10 +15,12 @@
 
 **The goal: agent-first, and hard to write bugs in (D31).** Agents write most of the code, so the framework, not the reviewer, has to stop their mistakes. When a design trades convenience against stopping a bug class, stopping the bug class wins. The pillars below serve this goal.
 
+**Who it is for (D33).** The primary user is the agent, in two roles. As a builder, it works through dev MCP, `--json` commands, skills, and diagnostics that carry a fix. As a caller, it uses the app's `#[tool]` functions on `/mcp`. People set the goals, approve what must not be automatic (scopes, destructive actions, protected files, exceptions) and use the apps through the web UI. Human approval, accessibility and the pages get no weaker. Why, and what was rejected: [ADR-0004](../decisions/0004-agent-first-surface.md).
+
 No framework can promise zero bugs: a wrong business rule can still be perfectly typed. The promise is narrower and testable: every class in the bug-class map ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)) is stopped before merge and proved by the bug corpus, and the bugs that still slip through are counted (the silent bug rate, [§18.6](07-agent-layer.md#186-friction-is-measured)) and published.
 
-1. **Agentic context first**: dev MCP, context slicing, auto manifest, guards, and diagnostics that lead to root causes ([§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes)).
-2. **Server-first, then resumable**: SSR + forms that work without JS + partial swaps → then signals + an action grammar compiled to tiny JS. No hydration. Wasm never required.
+1. **Agents first, through MCP, tools and skills**: agents build through dev MCP, context slicing, the auto manifest, skills ([§16](07-agent-layer.md#16-agent-knowledge-pack-skills-that-agents-understand-without-sweat)), guards, and diagnostics that lead to root causes ([§15](07-agent-layer.md#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes)); they call the app through `#[tool]` functions on `/mcp`.
+2. **Server-first, then resumable**: the web UI is the second surface of the same functions, for people. SSR + forms that work without JS + partial swaps → then signals + an action grammar compiled to tiny JS. No hydration. Wasm never required.
 3. **TanStack-grade type safety**: file routes → typed route tree, typed links, typed search params, loaders, prefetch, optimistic updates.
 4. **One schema, many outputs**: `schemars` → OpenAPI 3.1 + MCP tool schemas + TS types + TanStack Query hooks. Validation is serde (shape) + `garde` (rules); schemars only *describes*, it never validates.
 5. **One crate, batteries included, every battery optional**: db, auth, sessions, forms, cache, jobs, mail, storage, realtime, AI, i18n, observability, testing. Ours are the suggestion; an app can re-point, replace or leave out each one (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate)).
@@ -38,6 +40,7 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 - **End users need zero JS toolchain** unless they use TS islands: islands without npm packages *build* with rolldown alone, but *type-checking* them needs `tsc` via Bun. Without Bun, `vivuko check` warns `S0510 islands not type-checked`.
 - **Shell-safe file names**: no `$`, `[`, `]`, `*` or spaces in any convention, because agents run shell commands all day. CLI route arguments also accept dotted names (`posts.id`), because fish expands `{id}`.
 - **Fixed time, variable scope**: milestones ship on their date; unfinished items move to the next milestone. Exit criteria are **targets**: misses are reported in the release notes and carried over, they don't block the date. **One exception:** a feature never ships ahead of the protection for its bug classes. If the check isn't ready, the feature moves to the next milestone with it (D31).
+- **Agent surface:** a feature is done only when an agent can use it without reading the framework's source: it is reachable through MCP or a `--json` command, a skill teaches it, and its failures have codes with a fix (D33). This is part of every task's Done list ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task)).
 - No hidden magic: every macro is inspectable via `vivuko expand`.
 - **Paved road:** everything `vivuko` generates passes every guard as generated. A guard finding in generated code is a framework bug, not agent work ([§18.2](07-agent-layer.md#182-the-paved-road-invariant)).
 - **Bugs die at the cheapest layer:** types first, then lints, checks, tests, review ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code) bug-class map). A bug that reaches main adds a check at the layer that should have caught it ([§17](07-agent-layer.md#17-agent-workflow--skill-lifecycle)).
@@ -81,6 +84,7 @@ No framework can promise zero bugs: a wrong business rule can still be perfectly
 | D27 | Extensions | **one contract, `vivuko.ext/1`**, with its hooks reserved in the v1 specs before they freeze; heavy client tech (animation libraries, 3D, Wasm) only as extensions, with required fallbacks, per-route budgets and CSP, and an agent pack ([§33](17-extensions-motion-3d.md#33-extension-contract-grow-without-breaking)) |
 | D28 | Motion + 3D | **the platform first**: CSS, View Transitions, scroll-driven animations, WAAPI; JS libraries only as islands and only under allowlisted licenses (so no GSAP); 3D as typed scene data behind a renderer port, three.js first ([§34](17-extensions-motion-3d.md#34-motion--3d)) |
 | D29 | Templates | **HTML-like `view!`** with `@if` / `@for` / `@match` and keyed lists, not RSX: agents and docs already know HTML, so examples paste in unchanged (Yew-style control flow, [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) |
-| D30 | Streaming | **per-route modes**: in-order and `async` from v0.1, out-of-order through Declarative Partial Updates from v0.4; head data is never deferred (`S0420`, [§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) |
+| D30 | Streaming | **per-route modes**: whole pages in v0.1, in-order and `async` as a choice from v0.2, out-of-order through Declarative Partial Updates from v0.4; head data is never deferred (`S0420`, [§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) |
 | D31 | Main goal | **agent-first, and hard to write bugs in**: stopping a bug class wins over convenience; every class in the map has a proof in the bug corpus ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)); the silent bug rate gates releases ([§18.6](07-agent-layer.md#186-friction-is-measured)); a feature waits for the protection of its bug classes |
 | D32 | Choice | **suggested, never forced**: every battery can be used, re-pointed, replaced or left out; ports are public; a protection lost by replacing a part is listed, never silent; our own integrations must meet the integration bar ([§7](03-api-and-batteries.md#7-batteries-included-one-crate)). Fixed: tokio, axum, tower, the router, RPC, `view!`, the policy core and the type states |
+| D33 | Primary user | **the agent; one function, many surfaces**: a server function is written once, and the MCP tool, the RPC endpoint and the page are views of it. The tool comes first. When a design trades the two, the agent's path wins, except where it would weaken a protection (D31 stays above this) or a human approval ([ADR-0004](../decisions/0004-agent-first-surface.md)) |

@@ -1,16 +1,16 @@
-# 🌉 Vivuko: the full-stack Rust web framework for humans and AI agents
+# 🌉 Vivuko: the agent-first, full-stack Rust web framework
 
 [![CI](https://github.com/D4shot5/vivuko/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/D4shot5/vivuko/actions/workflows/ci.yml)
 [![Rust 1.100](https://img.shields.io/badge/rust-1.100-orange?logo=rust)](rust-toolchain.toml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#-license)
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-red)](#-project-status)
 
-**Vivuko is an open-source, full-stack web framework for Rust, built on Tokio, Axum, Tower and Hyper.**
-It is designed for server-side rendering (SSR), type-safe file-based routing, server functions and built-in
-[Model Context Protocol (MCP)](https://modelcontextprotocol.io) tools, so that AI coding agents can build your app safely
-and AI agents can call it safely.
+**Vivuko is an open-source, agent-first, full-stack web framework for Rust, built on Tokio, Axum, Tower and Hyper.**
+It is designed around the [Model Context Protocol (MCP)](https://modelcontextprotocol.io), tools and skills, so that AI coding
+agents can build your app and AI agents can call it. You will write a server function once: it can be an MCP tool first, then a
+type-safe RPC endpoint, and then part of a page with server-side rendering (SSR) and file-based routing, for people.
 
-*Vivuko* is Swahili for "crossings": it bridges server and browser, and people and agents.
+*Vivuko* is Swahili for "crossings": it bridges agents and your app, and server and browser.
 
 > [!WARNING]
 > 🚧 **Pre-alpha: you can't build an app with Vivuko yet.** The repository is at v0.0 (foundations). What works today is
@@ -22,17 +22,22 @@ and AI agents can call it safely.
 
 ## 💡 Why Vivuko
 
-Coding agents now write a lot of web code, and apps are increasingly called by agents as well as by people. Vivuko is
-designed for agents in both roles. These are the ideas it is being built on:
+Coding agents now write a lot of web code, and apps are increasingly called by agents as well as by people. Vivuko puts agents
+first in both roles. People set the goals, approve what must not be automatic, and use the finished app.
+[ADR-0004](docs/decisions/0004-agent-first-surface.md) records why. These are the ideas it is being built on:
 
 🎯 **The main goal: make bugs hard to write.** The compiler and the guards should stop a mistake before it merges, whether an
 agent or a person made it. No framework can promise zero bugs, so Vivuko plans to test each protection against real buggy code and
 publish how many bugs still slip through.
 
-- 🤖 **Agents as builders.** Errors are structured JSON with a stable code, a cause and a fix. Guards check every change,
-  and generated code has to pass them too. This already runs on Vivuko's own code.
-- 📞 **Agents as callers.** One attribute on a server function will expose it as an MCP tool, with scopes, confirmation
-  for destructive actions and an audit trail.
+- 🤖 **Agents as builders.** Errors are structured JSON with a stable code, a cause and a fix, and guards check every change.
+  This already runs on Vivuko's own code. A development MCP server will let agents inspect routes, functions and errors.
+- 📞 **Agents as callers.** One attribute on a server function will expose it as an MCP tool with a scope. Destructive actions
+  will wait for a person's approval, and no destructive tool ships before that approval does.
+- 📚 **Skills included.** The crate will ship skills that teach agents each task, at the same version as the code. A feature
+  will count as done only when an agent can reach it, a skill teaches it, and its errors carry a fix.
+- 🖥️ **A web UI for people.** Pages will be the second surface of the same functions: rendered on the server, accessible, and
+  working without JavaScript.
 - 🦀 **Bugs that don't compile.** Typed ids, permissions, secrets and validated input will turn whole classes of web bugs
   into compile errors.
 - 🔋 **One crate.** Database, auth, sessions, forms, cache, jobs, mail and storage will come from `vivuko`, not from a dozen
@@ -61,15 +66,17 @@ publish how many bugs still slip through.
 
 | | Feature | Target |
 |---|---|---|
+| 🧠 | Development MCP server, so coding agents can inspect routes, functions and errors | v0.1 |
+| 🛰️ | `#[tool]` functions served to AI agents over a stateless `/mcp` endpoint, with scopes and idempotency | v0.1 for development, v0.2 for production |
+| 📚 | Skills for coding agents, shipped in the crate | from v0.1 |
+| ✋ | Destructive tools that wait for a person's approval, with an audit table | v0.3 |
 | 🗂️ | File-based routing with typed links, search params, layouts and loaders | v0.1 |
-| ⚡ | Streaming server-side rendering with an HTML-like `view!` macro | v0.1 |
+| ⚡ | Server-side rendering with an HTML-like `view!` macro; streaming from v0.2 | v0.1 |
 | 🔌 | Type-safe RPC through `#[server]` functions, with CSRF protection and idempotency keys | v0.1 |
 | 🐘 | PostgreSQL and SQLite with compile-time checked SQL | v0.1 |
 | 🧩 | Public adapters, so you can use another service, your own code or another crate in place of a built-in part | from v0.1 |
-| 🧠 | Development MCP server, so coding agents can inspect routes and functions | v0.1 |
 | 📝 | Forms that work without JavaScript, plus sessions, cache and authentication | v0.2 |
 | 🧭 | SPA navigation and partial page updates from a runtime of 2 KB or less | v0.2 |
-| 🛰️ | `#[tool]` functions served to AI agents over a stateless `/mcp` endpoint | v0.3 |
 | 🏝️ | Signals, optimistic updates and TypeScript islands, with no hydration and no required WebAssembly | v0.3 |
 | 📦 | Static generation (SSG), incremental regeneration (ISR), background jobs, mail, file storage and OpenAPI 3.1 | v0.4 |
 | 📱 | Progressive web app (PWA) support and a UI starter set | v0.5 |
@@ -90,17 +97,11 @@ assert_eq!(error.code(), "R1401");
 assert_eq!(error.status(), vivuko::Status::NOT_FOUND);
 ```
 
-**Planned**, a route file with a loader, and a server function that is also an MCP tool. This doesn't compile yet, and the
+**Planned**, one server function that is also an MCP tool, and the loader behind its page. This doesn't compile yet, and the
 API may change:
 
 ```rust
 use vivuko::prelude::*;
-
-/// Load a post by id.
-#[loader]
-async fn load(id: PostId, db: Db) -> Result<Post> {
-    db.posts().find(id).await?.ok_or_else(vivuko::not_found)
-}
 
 /// Like a post. Returns new like count.
 #[server]
@@ -108,6 +109,12 @@ async fn load(id: PostId, db: Db) -> Result<Post> {
 async fn like(id: PostId, user: Auth, db: Db) -> Result<u32> {
     let can = user.can::<LikePost>(id)?;
     db.posts().like(can).await
+}
+
+/// Load a post by id.
+#[loader]
+async fn load(id: PostId, db: Db) -> Result<Post> {
+    db.posts().find(id).await?.ok_or_else(vivuko::not_found)
 }
 ```
 
@@ -138,7 +145,8 @@ There is no Node.js or npm in the toolchain. [The dependency log](docs/developme
   [`view!` macro](docs/decisions/0002-view-parser.md) and the [browser runtime](docs/decisions/0003-browser-runtime.md).
 - 🔨 **Still open:** the task files for v0.1 and some tooling.
 
-The server core comes next, in v0.1. The [roadmap](docs/plan/13-roadmap.md#v00-foundations-weeks-12) has the full checklist.
+There is no MCP server and there are no app skills yet. They come next with the server core, in v0.1. The
+[roadmap](docs/plan/13-roadmap.md#v00-foundations-weeks-12) has the full checklist.
 
 Nothing is published to crates.io yet. ⭐ Star or watch the repository to follow along.
 
@@ -147,9 +155,9 @@ Nothing is published to crates.io yet. ⭐ Star or watch the repository to follo
 | Release | Theme |
 |---|---|
 | **v0.0** 👈 | Foundations: workspace, CI, guards, diagnostics |
-| v0.1 | Server core and agent core: routing, SSR, RPC, database, development MCP |
-| v0.2 | Server-driven interactivity: forms, sessions, cache, auth, SPA navigation |
-| v0.3 | Resumable client and runtime agents: signals, islands, `/mcp` |
+| v0.1 | Server core and agent tools: development MCP, `#[tool]` on `/mcp`, skills, routing, RPC, SSR, database |
+| v0.2 | Server-driven interactivity: forms, sessions, cache, auth, SPA navigation, streaming |
+| v0.3 | Resumable client and agent approvals: signals, islands, `confirm` for destructive tools |
 | v0.4 | Production batteries and deployment: jobs, mail, storage, SSG, ISR |
 | v0.5 | Polish, PWA, UI starter set, feature freeze |
 | v1.0 | Security audit, API freeze, launch |
@@ -235,8 +243,9 @@ No. They will be suggestions, and you will be able to replace or leave out each 
 permission core stay, because everything else is built on them.
 
 **What does "agent-first" mean?**
-The framework is designed for AI coding agents that write the app and for AI agents that use it through MCP. It works the
-same way for people writing code by hand.
+Agents are the main user: AI coding agents that write the app, and AI agents that call it through MCP. When a design has to
+choose, the agent's path wins, but never over a protection or a person's approval. People set the goals, approve what matters
+and use the app through its pages. You can also write the code by hand, with the same commands, errors and checks.
 
 ## 📄 License
 

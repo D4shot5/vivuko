@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **L1 in-process Rust** | embeddings + `Vector` columns (pgvector), ONNX inference, CSV / Parquet / XLSX exports | none | `Vector` + embed 1.1 · 1.0; `vivuko-ext-ml`, `vivuko-ext-data` 1.2 · 1.1 |
 | **L2 Python workers** | `#[job(worker = "python")]`: a Python process leases the job over `vivuko.jobs/1` and returns a typed result | sidecar process | protocol v0.4; SDK 1.1 · 1.0 |
-| **L3 Python callers** | generated typed client for every `#[server]` fn; `/mcp` for Python agent frameworks | caller side | client v0.5; `/mcp` v0.3 |
+| **L3 Python callers** | generated typed client for every `#[server]` fn; `/mcp` for Python agent frameworks | caller side | client v0.5; `/mcp` v0.1 |
 | **L4 embedded CPython** | PyO3 inside the app process | in-process | `vivuko-labs` only, never default |
 
 **Rule: train in Python → export ONNX → serve in Rust.** Most web-app ML (classifiers, embeddings, ranking, spam, moderation) then runs with no Python in production.

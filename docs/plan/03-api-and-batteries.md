@@ -29,13 +29,13 @@ vivuko = { version = "0.1", features = ["test"] }  # test kit stays out of relea
 | `vivuko::otel` | dev logs, request ids → OTLP, `/metrics`, Sentry, client error reporting | opentelemetry 0.33, metrics, sentry 0.49 | v0.1 → v0.4 |
 | `vivuko::time` | dates + timezones (`jiff`), `Timestamp` (UTC), an injected `Clock` (fake in tests) and an `Instant` that follows the test clock, plus `sleep` / `timeout` / `interval` (tokio) | `jiff` 1.1, tokio | v0.1 |
 | `vivuko::rand` | injected `Rng`: seeded per test, seed printed on failure | `rand` 0.10 | v0.1 |
-| `vivuko::types` | `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Untrusted<T>`, `Money`, `#[derive(Id)]`, `#[derive(Permission)]`, `#[derive(StateMachine)]` ([§8.6](#86-type-states-bugs-that-dont-compile)), plus the pure derives (`Serialize`, `Deserialize`, `JsonSchema`); with `Timestamp`, the only `vivuko` items `src/domain/` may use | own (serde, schemars, sqlx impls) | v0.1 → v0.3 |
+| `vivuko::types` | `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Untrusted<T>`, `Money`, `#[derive(Id)]`, `#[derive(Permission)]`, `#[derive(StateMachine)]` ([§8.6](#86-type-states-bugs-that-dont-compile)), plus the pure derives (`Serialize`, `Deserialize`, `JsonSchema`); with `Timestamp`, the only `vivuko` items `src/domain/` may use | own (serde, schemars, sqlx impls) | v0.1 → v0.2 |
 | `vivuko::sync` | async-safe `Mutex` / `RwLock` / `OnceCell` (tokio); `spawn` for tracked best-effort tasks, drained on shutdown (durable work is a `#[job]`) | tokio | v0.1 |
 | `vivuko::test` | `TestApp::spawn()`, asserts, fake clock/mailer/jobs, DB per test, agent client, browser driver; `#[scenario]`, invariants after every test, `vivuko::test::data` generators, `cancel_each_await`, `Cluster::spawn(n)` ([§19](08-testing.md#19-testing-environments)) | axum-test, rmcp, chromiumoxide | v0.1 → grows |
 | `vivuko::form` | `#[derive(Form, Validate)]`, no-JS forms, field errors; validators also compile to the action grammar (same rules client-side) | `garde` 0.23 | v0.2 |
 | `vivuko::session` | sessions, signed/encrypted cookies; stores: memory (moka; dev and test only, `S0902` in production), postgres (sqlx), redis (own impl) | `tower-sessions` 0.15 + moka/sqlx stores, `cookie` | v0.2 |
 | `vivuko::cache` | `#[cached(ttl = "5m")]`, tag invalidation, in-proc + redis with freshness from shared tag versions ([§4.7](02-architecture.md#47-stateless-instances-any-request-any-instance)); from v0.4 also the ISR render cache + `revalidate` / `invalidate_tag` ([§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) | `moka`, `redis` | v0.2 / v0.4 |
-| `vivuko::auth` | password, magic link, OAuth presets; passkeys + TOTP later; on the core `vivuko-policy` engine: roles, resource policies (`#[require(can = "posts:delete", on = post)]`), agent scopes, tenant rules | `argon2`, `oauth2`, `webauthn-rs`, `totp-rs` | v0.2; passkeys + TOTP 1.1 · v0.5 |
+| `vivuko::auth` | password, magic link, OAuth presets; passkeys + TOTP later; on the core `vivuko-policy` engine: roles, resource policies (`#[require(can = "posts:delete", on = post)]`), agent scopes, issued and revocable agent tokens, tenant rules | `argon2`, `oauth2`, `webauthn-rs`, `totp-rs` | v0.2; passkeys + TOTP 1.1 · v0.5 |
 | `vivuko::ai` | multi-provider LLM, streaming UI, the app's own `#[tool]` fns usable by its LLM features, embeddings (`ai.embed`) + `Vector` columns on pgvector ([§14.3](06-python-and-data.md#143-l1-in-process-no-python)) | `genai` 0.7, `pgvector` 0.4 | 1.1 · v0.3 |
 | `vivuko::realtime` | SSE + WebSocket channels, pub/sub (in-proc for dev, redis, PG LISTEN/NOTIFY), SSE resume on any instance via `Last-Event-ID`, `live(signal)` | axum ws/sse | 1.1 · v0.3 |
 | `vivuko::storage` | `Upload` extractor, S3/GCS/Azure/local (local: dev only, `S0902` in production), presigned direct uploads, signed URLs, image resize `?w=400&fmt=webp` | `object_store`, `image` | v0.4 |
@@ -154,6 +154,7 @@ fn page(post: Post) -> View {
     }
 }
 ```
+- `like` as a tool: on `/mcp` from v0.1. `delete` as a tool needs `confirm`, which ships in v0.3; until then `#[tool]` refuses a destructive fn (`S0304`, [§11](04-frontend-and-rendering.md#11-rendering-security-details)).
 - `like` button: v0.3 action grammar (compiled to tiny JS, optimistic, resumable).
 - `delete` form: v0.2 server-driven, works without JS. `ask=` is the browser-side "are you sure"; `#[tool(confirm)]` is the separate human approval for agents.
 - `page` is snake_case, so no `non_snake_case` exception exists anywhere in expansions.
@@ -257,7 +258,7 @@ Rule: if a bug class can be a compile error, it is one. Guards and tests back th
 | `#[derive(StateMachine)]` | the enum + `#[transitions(…)]` | illegal status jumps: `transition()` rejects them before any SQL runs, generated status updates compare-and-set on the old state, and a generated property test walks every allowed and forbidden transition | v0.2 |
 | transactional outbox: `tx.after_commit(…)`, `tx.enqueue(…)` | `db.tx(…)` | "email sent, transaction rolled back" and jobs for rows that never committed. `after_commit` is for best-effort effects (cache bumps, realtime publish), `enqueue` for effects that must happen (mail, webhooks, payments); an effect that keeps failing ends as `R5130` with the transaction's id. Effects called directly inside a transaction body → `G4-EFFECT-IN-TX` | v0.2 (`after_commit`) · v0.4 (`enqueue`, with jobs) |
 | `Money`, `Timestamp` | `vivuko::types`, `vivuko::time` | float money, unchecked totals, local-time bugs: `Money` is integer minor units + currency with checked arithmetic; columns are `timestamptz` only (`S0620`), float money-like columns fail `S0621` | v0.2 |
-| `Untrusted<T>` | `vivuko::ai`, MCP inputs, webhooks | LLM, tool and webhook data reaching redirects, outbound URLs, tool arguments or SQL identifiers before `parse::<T>()` validates it (`S0311`) | v0.3 |
+| `Untrusted<T>` | `vivuko::ai`, MCP inputs, webhooks | LLM, tool and webhook data reaching redirects, outbound URLs, tool arguments or SQL identifiers before `parse::<T>()` validates it (`S0311`) | v0.1 for tool inputs; webhooks and `vivuko::ai` with those features |
 | `Confirmed<Op>` (framework-internal) | the approval flow only | a destructive tool running without human approval: the generated MCP dispatcher can't call an `#[effect(destructive)]` fn without one | v0.3 |
 
 ```rust

@@ -19,7 +19,7 @@
 - **Agents do the volume:** batteries, tests, fixtures, docs, skills, codemods. The dev does design, the `view!` parser, action grammar compiler, RPC, security-critical code and reviews.
 - **The force multipliers come first:** parallel-agent tooling (`vivuko dev --port auto`, `vivuko db branch`), the eval harness and `vivuko guard --fast` all ship in v0.1, before the bulk of the work.
 - **The human review budget is small:** guards verify everything else, so the dev only reviews the daily `needs_human` queue (exceptions, protected paths, new deps, new tool scopes, destructive migrations).
-- **One big subsystem at a time** along the critical path: router → RPC → forms → action grammar → `/mcp`. No context switching between large pieces.
+- **One big subsystem at a time** along the critical path: router → RPC → `/mcp` → `view!` → forms → action grammar → tool approvals. No context switching between large pieces.
 - **Fixed date, variable scope:** misses roll into the next milestone or into 1.1.
 - **No gaps:** every milestone starts with a green `cargo xtask plan-check` ([§25.8](11-build-kit.md#258-readiness-check-before-every-milestone)); spikes run ahead of the code that depends on them ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); agents work lanes that only read frozen specs ([§25.6](11-build-kit.md#256-critical-path--parallel-agent-lanes)).
 
@@ -65,6 +65,8 @@ The extension hooks ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-t
 
 The lessons from Yew, Leptos and Dioxus add about 1 dev-week, mostly inside items that already exist (`view!`, signals, forms, streaming); agents take the rest. Typed assets roll to 1.1 first if v0.4 overflows; template syntax, keys and props-as-arguments never roll, because they change the authoring model.
 
+Tools first (D33, [ADR-0004](../decisions/0004-agent-first-surface.md)) moves `#[tool]` and `/mcp` into v0.1 and streaming into v0.2. The dates don't change; this is what it costs. v0.1 loses its week-8 review buffer: the `view!` subset and the hardening review now share that week, so a slip in weeks 3 to 8 has only weeks 9 and 10 to land in. Streaming comes one milestone later. If v0.1 overflows, `vivuko db branch` rolls to v0.2 first, then `vivuko::raw` with `#[repo(external)]`; nothing in v0.1's exit needs them. The scope checks, `Untrusted<T>` and the tool rules never roll without `/mcp` itself (D31).
+
 ### Timeline: 1 dev (default)
 ```
 wk      2  4  6  8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52
@@ -90,14 +92,14 @@ v0.5                                         ██████
 v1.0                                               ██████
 audit                                           ░░░░░░    (booked wk 16)
 ```
-2 devs: Dev A = server core + batteries (router, server, render, RPC, db, security, auth, mail, storage, jobs). Dev B = client + agent/DX (`view!`, `vivuko fmt`, runtime, compiler, islands, manifest, dev MCP, guards, CLI, skills). Agents work on both tracks.
+2 devs: Dev A = server core + batteries (router, server, render, RPC, db, security, auth, mail, storage, jobs). Dev B = client + agent/DX (`#[tool]` + `/mcp`, manifest, dev MCP, skills, guards, CLI, `view!`, `vivuko fmt`, runtime, compiler, islands). Agents work on both tracks.
 
 | Milestone | 1 dev | 2 devs | Pulled into 1.0 with 2 devs |
 |---|---|---|---|
 | v0.0 Foundations | wk 1–2 | wk 1–2 | — |
-| v0.1 Server core + agent core | wk 3–10 | wk 3–8 | — |
+| v0.1 Server core + agent tools | wk 3–10 | wk 3–8 | — |
 | v0.2 Server-driven + app basics | wk 11–18 | wk 9–14 | — |
-| v0.3 Resumable client + runtime agents | wk 19–28 | wk 15–22 | `vivuko::ai`, `vivuko::realtime`, `agent` template |
+| v0.3 Resumable client + agent approvals | wk 19–28 | wk 15–22 | `vivuko::ai`, `vivuko::realtime`, `agent` template |
 | v0.4 Production batteries + deploy | wk 29–36 | wk 23–26 | npm islands, TanStack Query hooks |
 | v0.5 extra with 2 devs | — | wk 27–30 | UI registry + component wave 1 |
 | v0.5 Polish + parity | wk 37–44 | wk 27–30 | i18n, passkeys + TOTP, editor extension, full Kani set, ecosystem run, third-party skill registry, app-defined codes + fix history, Python bridge part 2 |
@@ -137,23 +139,26 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [x] v0.0 specs frozen; `tools.toml`, `fallbacks.toml` and `ratchet.toml` freeze in v0.2, when they are first used for real ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
 - **Exit:** CI green on an empty workspace; S1–S3 ADRs written; `plan-check` green for v0.1
 
-### v0.1: Server Core + Agent Core (weeks 3–10)
+### v0.1: Server Core + Agent Tools (weeks 3–10)
 - [ ] `{id}.rs` scan → per-route codegen → typed `routes`, `Link`, search params, layouts; generated module names without `__`
 - [ ] generated `axum::Router`, tower-http defaults, extractors as args
-- [ ] `#[loader]` parallel + `defer()`, streaming SSR, error boundaries, head mgmt
+- [ ] `#[loader]` parallel, pages rendered completely before they are sent, error boundaries, head mgmt
 - [ ] own RPC (`#[server]`, stable ids, Origin/Sec-Fetch-Site CSRF, idempotency keys, serde + garde validation)
+- [ ] framework-owned migrations with expand/contract, applied once per deploy under an advisory lock (`S0903`); the idempotency table is the first, because `#[server]` and `#[tool]` calls store their results there
+- [ ] `#[tool]` on `#[server]` fns → stateless `/mcp` (MCP 2026-07-28, behind the agent-protocol port from the start; only when tools exist + `agent.enabled`): scopes checked by `vivuko-policy`, bearer tokens from config, idempotency via the tools' `idempotency_key` argument, untrusted output marking, a trace event per call, rate limits per instance (`S0902` stops a production start with them); no destructive tools yet: `#[tool]` refuses them (`S0304`, [§11](04-frontend-and-rendering.md#11-rendering-security-details))
+- [ ] tool guards `G4-TOOL-NO-DOC`, `G4-TOOL-NO-SCOPE`, `G4-TOOL-NOT-IDEMPOTENT`, `G4-DESTRUCTIVE-NO-CONFIRM`; first part of `vivuko guard policy` in CI: `G5-SCOPE-UNKNOWN`, and `G9-LOOSEN` for `Vivuko.toml#guard`; T10 tests for the tools/list snapshot, scopes, redaction and untrusted marking
 - [ ] `vivuko-policy` (core) + `Auth` extractor trait + `#[public]` (needed by `G4-FN-NO-AUTH`); login providers come in v0.2
 - [ ] `vivuko::db` (pg + sqlite, offline `.sqlx/` + `vivuko db prepare`), `config`, `time`, `sync`, `security` defaults (hash CSP, token-free CSRF), `otel` basic
-- [ ] `view!` (rstml) static subset, state escaping, `vivuko fmt`; `vivuko-macros` limited to syn + quote + rstml
+- [ ] `view!` (rstml) static subset, state escaping; `vivuko-macros` limited to syn + quote + rstml
 - [ ] `manifest.json`, `AGENTS.md`, dev MCP (routes, fns, errors, render, logs, trace, redaction; dev builds only)
-- [ ] `vivuko check --json`, `vivuko context`, `vivuko expand`, `vivuko new minimal|api`, `vivuko dev` (watch + reload)
+- [ ] `vivuko check --json`, `vivuko context`, `vivuko expand`, `vivuko new minimal|api`, `vivuko gen route`, `vivuko gen fn`, `vivuko dev` (watch + reload)
 - [ ] `vivuko.diag/1` JSON with evidence / fix / `forbidden_fixes` / verify, rustc remap from macro expansions, `vivuko explain`
 - [ ] `vivuko guard --fast` with G3 rule pack + G4 core (`FN-NO-AUTH`, `RAW-HREF`, `INLINE-SCRIPT`, `SECRET-LITERAL`, `LOADER-WRITES`) + Claude Code hook + prek; `vivuko new` generates comment-free files
-- [ ] **force multipliers:** `vivuko dev --port auto`, `vivuko db branch` (parallel agents), eval harness + first 10 tasks on 2 agents (baseline)
+- [ ] **force multipliers:** `vivuko dev --port auto`, `vivuko db branch` (parallel agents), eval harness + first 10 tasks on 2 agents (baseline), including adding a tool and calling it
 - [ ] `vivuko::test::TestApp`
-- [ ] type states, part 1 ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)): `#[derive(Id)]`, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Can<P>` + `#[derive(Permission)]` with the `#[repo]` mutation rule (`S0612`), required read policy (`S0614`) and bounded lists (`S0615`), injected `Clock` / `Rng`, `vivuko::types`; spike S8 in weeks 4–5
+- [ ] type states, part 1 ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)): `#[derive(Id)]`, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Untrusted<T>` for tool inputs (`S0311`), `Can<P>` + `#[derive(Permission)]` with the `#[repo]` mutation rule (`S0612`), required read policy (`S0614`) and bounded lists (`S0615`), injected `Clock` / `Rng`, `vivuko::types`; spike S8 in weeks 4–5
 - [ ] pure `domain` layer in the app layout + its G6 rule; stateless lints (`G4-GLOBAL-MUTABLE-STATE`, `G4-WILDCARD-OWN-ENUM`)
-- [ ] `view!` control flow `@if` / `@for` / `@match` (own rstml custom nodes); streaming SSR in-order + `ssr = "async"`; `S0420` (head reads deferred data)
+- [ ] `view!` control flow `@if` / `@for` / `@match` (own rstml custom nodes)
 - [ ] extension hooks in the v0.1 specs: `extensions[]` in the manifest and `[ext.<name>]` in `Vivuko.toml` (week 4), `ext.<name>` state sections (week 6)
 - [ ] correctness harness: invariants after every test, T25 `cancel_each_await`, T26 for the db + cache ports, the idempotency model (Q25) before the idempotency code, Miri nightly (Q23); `docs/bugs/` files from here on (`G8-BUG-LAYER` turns on with G8 in v0.2)
 - [ ] spikes S4–S6 in week 3; manifest + `Vivuko.toml` v1 frozen by week 4, RPC wire + state v1 by week 6 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
@@ -163,19 +168,22 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] eval harness records fight rate and silent bug rate ([§18.6](07-agent-layer.md#186-friction-is-measured)); eval pass = `guard --fast` + hidden tests until v0.2
 - [ ] port traits + contract test harness for db and cache (in-memory adapters double as second implementations)
 - [ ] choice, part 1 (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate)): public ports + `vivuko::test::contract`, `[use]` in `Vivuko.toml` (reserved before its week-4 freeze), `vivuko::raw`, `#[repo(external)]`, `uncovered` in `vivuko status`; integration bar for `db`
-- [ ] skills v1: `vivuko-routes`, `vivuko-data`, `vivuko-view`, `vivuko-db`, `vivuko-testing`, `vivuko-guard-fix`, `vivuko-debug`; `vivuko skills sync|lint|test`; `AGENTS.md` + `CLAUDE.md`
+- [ ] skills v1 (8): `vivuko-server-fns-tools`, `vivuko-routes`, `vivuko-data`, `vivuko-view`, `vivuko-db`, `vivuko-testing`, `vivuko-guard-fix`, `vivuko-debug`; `vivuko skills sync|lint|test`; `AGENTS.md` + `CLAUDE.md`
 - [ ] ratchet baseline + exception registry (`until`, `G9-EXCEPTION-ORPHAN`), `labs` / `agent` / `strict` profiles, `vivuko agent doctor`
 - [ ] **compile-time baseline measured** (cold `minimal` / `saas`, incremental route edit); [§2](01-toolchain-and-dependencies.md#2-toolchain) budgets set from it
-- **Exit:** `blog-sqlx` runs with only `vivuko` in its `Cargo.toml`; an agent adds a route via dev MCP and passes `guard --fast`; eval baseline recorded
+- [ ] `agent-tools` example next to `blog-sqlx`
+- **Exit:** `blog-sqlx` runs with only `vivuko` in its `Cargo.toml`; an agent adds a route via dev MCP and passes `guard --fast`; an agent adds a `#[tool]` via dev MCP and an MCP client calls it on `/mcp`; eval baseline recorded
 
 ### v0.2: Server-Driven Interactivity + App Basics (weeks 11–18)
 - [ ] no-JS forms + actions + fragment swaps, redirects, flash messages
 - [ ] loader cache + invalidation, prefetch on intent/viewport
+- [ ] `defer()` + `<Suspense>`, in-order streaming, `ssr = "async"` as a choice, `S0420` (head reads deferred data)
+- [ ] `vivuko fmt` (template formatting)
 - [ ] runtime-js v1 (form interception, swaps, client nav on the Navigation API + dated `history` fallback, scroll restoration, pending UI) ≤ 2 KB, with form sending and form restore on demand ([ADR-0003](../decisions/0003-browser-runtime.md))
 - [ ] SPA navigation protocol: `/_nav/…?l=<layout hash>` partial URLs (`text/vnd.vivuko.nav`), `<vivuko-outlet>`, head patches, `G4-NAV-CACHE`
 - [ ] markup HMR, Tailwind v4 standalone pinned in `tools.toml` + `vivuko tools fetch` (checksummed cache, CI + docker caching), scoped `style!` escape hatch, deploy-id + version skew
-- [ ] `vivuko::form`, `session`, `cache`, `auth` (password, magic link, OAuth), `vivuko add auth` (tracked in `vivuko.lock`, 3-way merge on upgrade)
-- [ ] framework-owned migrations (sessions, idempotency) with expand/contract, applied once per deploy under an advisory lock (`S0903`)
+- [ ] `vivuko::form`, `session`, `cache`, `auth` (password, magic link, OAuth; issued, revocable agent tokens), `vivuko add auth` (tracked in `vivuko.lock`, 3-way merge on upgrade)
+- [ ] framework migration for sessions
 - [ ] `vivuko-policy` resource policies (`#[require(can = …)]`), tenant scoping (`Tenant` extractor → `TenantDb`, `#[repo(tenant)]`, `S0611`), `vivuko::db` batch loader
 - [ ] choice, part 2 (D32): public ports for `session`, `cache` and the auth provider; `uncovered` in `trust.json`; integration bar for each
 - [ ] static components: `#[component]` with props as arguments (generated `<Name>Props`), typed contexts (`S0232`), `Children`, `Slot`, `Attrs`, `use_id()`, components + props schemas in `manifest.json` → dev MCP `components.list`
@@ -186,9 +194,9 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] `G8-FIX-NO-TEST` red-green proof for `fix:` PRs
 - [ ] type states, part 2: `#[repo(versioned)]` (`S0613` → `R2110`), `#[derive(StateMachine)]`, `tx.after_commit`, `Money`, `Timestamp` (`S0620`, `S0621`), `TenantDb` + `S0611`
 - [ ] reality tests ([§19](08-testing.md#19-testing-environments)): `scenarios.toml` + `#[scenario]` (`G8-SCENARIO-MISSING`), scenario tests from `vivuko gen resource`, `vivuko::test::data`, randomized `TZ`, protected seeds; `ratchet.toml` enforced (`vivuko guard ratchet`, tighten bot, lint promotion)
-- [ ] stateless ([§4.7](02-architecture.md#47-stateless-instances-any-request-any-instance)): shared rate-limit store, tag versions + the `vivuko-rw` cookie in `vivuko::cache`, `S0902`; session + version-skew models (Q25) before their code; T24 `Cluster` lane; squawk + T27 rehearsal (Q26, `G5-MIGRATION-LOCK`)
-- [ ] typed form binding (`S0320`); event-delegation test cases in T14; spike S9 (Subsecond hot-patching) in week 15
-- [ ] Q4 feature powerset, Q8 no-foreign-types, Q9 fuzz targets (route, search, RPC, state escaper; `tests/fuzz` replay on stable, `fuzz/` nightly), Q13 duplicates
+- [ ] stateless ([§4.7](02-architecture.md#47-stateless-instances-any-request-any-instance)): shared rate-limit store (with `/mcp` limits keyed on `Mcp-Name`), tag versions + the `vivuko-rw` cookie in `vivuko::cache`, `S0902`; session + version-skew models (Q25) before their code; T24 `Cluster` lane; squawk + T27 rehearsal (Q26, `G5-MIGRATION-LOCK`)
+- [ ] typed form binding (`S0320`); event-delegation test cases in T14
+- [ ] Q4 feature powerset, Q8 no-foreign-types, Q9 fuzz targets (route, search, RPC, MCP JSON-RPC, state escaper; `tests/fuzz` replay on stable, `fuzz/` nightly), Q13 duplicates
 - [ ] skills: `vivuko-forms-actions`, `vivuko-auth`; evals → 20 tasks
 - [ ] tool adapters + `vivuko guard tools try` (shadow compare), `vivuko guard stats`, rule shadow mode
 - [ ] generated/curated skill blocks, `allowed-tools`, spec conformance fixtures
@@ -196,30 +204,31 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] nav spec frozen by week 12; spike S7 (action IR → oxc) in the last two weeks ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance))
 - **Exit:** a full CRUD app with login works with JS off and enhanced with JS on; e2e T14 green; its CRUD parts come from `vivuko gen resource` with zero guard findings
 
-### v0.3: Resumable Client + Runtime Agents (weeks 19–28)
+### v0.3: Resumable Client + Agent Approvals (weeks 19–28)
 - [ ] signals as a chunk of their own, so the first script stays ≤ 2 KB ([ADR-0003](../decisions/0003-browser-runtime.md))
 - [ ] signals, action grammar + event modifiers, action IR → `vivuko-compiler` (oxc) in `vivuko build`, optimistic + rollback, View Transitions, handler-chunk prefetch on idle/visible (`modulepreload`)
 - [ ] per-instance signals namespaced by `use_id()`, state patches scoped per `<vivuko-outlet>`
 - [ ] core behaviors: `use:dialog`, `use:popover` (+ fallback positioning), `use:dismiss`, `use:roving_focus`, `use:focus_trap`; `G4-BEHAVIOR-ARIA`
 - [ ] TS islands without npm (rolldown, typed props `.d.ts`, `load=` strategies)
 - [ ] validators lowered into the grammar (same rules client + server)
-- [ ] `#[tool]` → stateless `/mcp` (MCP 2026-07-28; only when tools exist + `agent.enabled`), scopes, `confirm` (MRTR `input_required` → the agent retries with the approval, or the approval page `/_vivuko/approvals`; approvals in Postgres, 15-min expiry checked in SQL → `R4010`), idempotency via the tools' `idempotency_key` argument, audit, rate limits on the shared store, untrusted output marking; framework migrations for approvals + audit; `G4-TOOL-NOT-IDEMPOTENT`
+- [ ] destructive tools: `#[tool(confirm)]` (MRTR `input_required` → the agent retries with the approval, or the approval page `/_vivuko/approvals`; approvals in Postgres, 15-min expiry checked in SQL → `R4010`); audit table; framework migrations for approvals + audit
 - [ ] `Accept: text/markdown` for every route, `/llms.txt`
-- [ ] guards `TOOL-NO-DOC`, `TOOL-NO-SCOPE`, `DESTRUCTIVE-NO-CONFIRM`, `STATE-LEAK`, mutation testing in CI
-- [ ] Q9 fuzz `view!`/action grammar + MCP JSON-RPC, Q10 loom (cache, rate limiter, sessions), Q11 turmoil (RPC)
-- [ ] type states, part 3: `Untrusted<T>` (`S0311`), `Confirmed<Op>`; the confirm / MRTR model (Q25) before the confirm code
+- [ ] guard `G4-STATE-LEAK`, mutation testing in CI
+- [ ] spike S9 (Subsecond hot-patching) in week 24
+- [ ] Q9 fuzz `view!`/action grammar, Q10 loom (cache, rate limiter, sessions), Q11 turmoil (RPC)
+- [ ] type states, part 3: `Confirmed<Op>`; the confirm / MRTR model (Q25) before the confirm code
 - [ ] Q12 Kani: 6 security proofs (weekly); Q24 differential oracles; decision tables (`specs/*.toml` → generated tests)
 - [ ] v0.4's protocol models (job leases, cron slots, ISR revalidation, outbox) written in week 28, before their code
 - [ ] extension hooks in v0.3: namespaced action-IR ops + `S0220` and the `vivuko.ext/1` draft (week 19); island `kind` + required `fallback` + `G4-ISLAND-NO-FALLBACK`, per-route CSP additions (week 21); `G4-A11Y-REDUCED-MOTION` with View Transitions (week 22)
 - [ ] action grammar `.pending()` / `.error()` + `derived()`; keyed `@for` rows with key-aware `use_id()` (`S0230`, `R1210`) and signal rules (`S0231`); island `children` rendered on the server + shared signals between islands
-- [ ] skills: `vivuko-server-fns-tools`; evals on 2 agents with skills on/off A/B
+- [ ] skill `vivuko-server-fns-tools` gains `confirm`; evals on 2 agents with skills on/off A/B
 - [ ] `vivuko guard propose` + `vivuko skills propose`, `vivuko-review` skill, acceptance-first tasks (`G9-ACCEPTANCE-EDIT`)
-- [ ] MCP N / N−1 negotiation (N = 2026-07-28; on N−1 the `Mcp-Session-Id` holds no server state); MCP behind the agent-protocol port (`#[tool]` stays ours)
+- [ ] MCP N / N−1 negotiation (N = 2026-07-28; on N−1 the `Mcp-Session-Id` holds no server state)
 - [ ] action IR v1 frozen by week 19 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them)); fight-rate release gate on ([§18.6](07-agent-layer.md#186-friction-is-measured))
 - [ ] server-fn marker traits with `#[diagnostic::on_unimplemented]` + `#[diagnostic::do_not_recommend]` (`S0302`, `S0303`); `S0310` remap for non-`Send` futures ([§14.8](06-python-and-data.md#148-onboarding-python-developers))
 - [ ] `vivuko diagnose` rules (n_plus_one, tx_spans_external_call, lock_contention, slow_external, blocking_in_async, cache_stampede, oversized_state, version_skew), root-cause grouping, replay
 - [ ] `G9-WORKAROUND-FIX`, `G9-SYMPTOM-FIX`, fix protocol in skills, 3-attempt budget + `vivuko agent escalate`; eval tasks "symptom → cause" that fail on forbidden fixes
-- **Exit:** TodoMVC + `agent-tools` example; initial JS ≤ 2 KB; any MCP client can call the app's tools; eval pass rate ≥ baseline on both agents
+- **Exit:** TodoMVC example; initial JS ≤ 2 KB; a destructive tool in `agent-tools` runs only after a person approves it; MCP clients on N and N−1 can call the app's tools; eval pass rate ≥ baseline on both agents
 
 ### v0.4: Production Batteries + Deploy (weeks 29–36)
 - [ ] two-stage build: SSG via `app --prerender` → `dist/static/**` incl. `/_nav` partials, `#[prerender_params]`, per-route cache headers (`S0412` with `revalidate`)

@@ -140,10 +140,10 @@ Runtime (dev overlay, dev MCP, logs, OTel attributes `vivuko.error.code` / `vivu
 8 learn     a bug that reached main → `vivuko bug new`, plus a check at the layer that should have caught it (§17)
 ```
 
-### Dev experience for humans and agents
+### Dev experience: agents first, people get the same data
+- **dev MCP tools:** `errors.latest`, `errors.explain`, `errors.diagnose`, `errors.group`, `errors.history`, `errors.replay`.
 - **Browser dev overlay:** the same JSON, rendered + a "copy for agent" button (Markdown with code, chain, evidence, confirm/verify commands).
 - **CLI:** `vivuko explain <code> [--cause <id>]`, `vivuko diagnose <request-id> | --load | --replay <request-id>`, `vivuko logs --request <id>`, `vivuko agent escalate <code>`.
-- **dev MCP tools:** `errors.latest`, `errors.explain`, `errors.diagnose`, `errors.group`, `errors.history`, `errors.replay`.
 - **App errors:** `#[derive(vivuko::Diagnostic)] #[diag(code = "APP-PAY-001", kind = "cause")]` + `diag/APP-PAY-001.toml` gets the same JSON, `vivuko explain`, MCP and guard support.
 
 ### Quality bar for every code
@@ -179,10 +179,10 @@ Runtime (dev overlay, dev MCP, logs, OTel attributes `vivuko.error.code` / `vivu
 | Skill | Use when | Contains |
 |---|---|---|
 | `vivuko-routes` | add/rename routes, params, search params, layouts, links | file anatomy, `{id}` rules, `vivuko gen route` |
-| `vivuko-data` | loaders, `defer`, cache, prefetch, invalidation | patterns + anti-patterns (`G4-LOADER-WRITES`) |
+| `vivuko-data` | loaders, `defer` (from v0.2), cache, prefetch, invalidation | patterns + anti-patterns (`G4-LOADER-WRITES`) |
 | `vivuko-forms-actions` | forms, actions, validation, swaps, optimistic updates | no-JS first, then enhancement; `S0320` fix path |
 | `vivuko-view` | `view!` syntax and control flow (`@if` / `@for` / `@match`, keys), action grammar, islands, `style!`, a11y | grammar reference, `S0210` / `S0230` / `S0231` fix paths |
-| `vivuko-server-fns-tools` | `#[server]`, `#[tool]`, scopes, `confirm`, destructive effects | scope design, MCP test recipe |
+| `vivuko-server-fns-tools` | `#[server]`, `#[tool]`, scopes, destructive effects, `confirm` (from v0.3) | scope design, MCP test recipe; part of skills v1 in v0.1 |
 | `vivuko-auth` | login, roles, policies, `Can<P>` permissions, tenants, sessions, agent tokens | one policy engine for humans + agents |
 | `vivuko-db` | migrations, `query!`, transactions, outbox, `#[repo(tenant, versioned)]`, test DBs | destructive-migration procedure, squawk fixes (Q26) |
 | `vivuko-<module>` | jobs, mail, storage, realtime, ai, i18n (one skill each) | setup + recipes + test fakes |
@@ -203,12 +203,11 @@ Spec limits and our stricter ones are in [§17](#17-agent-workflow--skill-lifecy
 ```markdown
 ---
 name: vivuko-server-fns-tools
-description: Use when adding or changing a #[server] function or exposing one to agents with #[tool] (scopes, confirm, destructive effects, MCP tests). Not for loaders (vivuko-data) or form UI (vivuko-forms-actions).
-compatibility: Requires the vivuko CLI >= 0.3
-allowed-tools: Bash(vivuko:*)
+description: Use when adding or changing a #[server] function or exposing one to agents with #[tool] (scopes, destructive effects, MCP tests). Not for loaders (vivuko-data) or form UI (vivuko-forms-actions).
+compatibility: Requires the vivuko CLI >= 0.1
 metadata:
-  vivuko-version: "0.3"
-  skill-version: "3"
+  vivuko-version: "0.1"
+  skill-version: "1"
 ---
 
 # Server functions and agent tools
@@ -216,7 +215,7 @@ metadata:
 ## Rules (guards enforce these)
 - Mutating fn needs `user: Auth`, `#[require(can = …)]` or `#[public]` → G4-FN-NO-AUTH
 - `#[tool]` needs a `///` doc comment and `scope = "..."`           → G4-TOOL-NO-DOC, G4-TOOL-NO-SCOPE
-- Deletes, payments, refunds, transfers: `#[effect(destructive)]` + `confirm`  → G4-DESTRUCTIVE-NO-CONFIRM
+- Deletes, payments, refunds, transfers: `#[effect(destructive)]`, and no `#[tool]` before `confirm` ships in 0.3 → S0304, G4-DESTRUCTIVE-NO-CONFIRM
 - Scope must be in `Vivuko.toml [guard] allowed_scopes`             → G5-SCOPE-UNKNOWN
 
 ## Steps
@@ -236,7 +235,7 @@ metadata:
 - **Commands over boilerplate.** `vivuko gen` / `vivuko add` write scaffolds deterministically, so agents don't hand-write them.
 - **Machines fix mechanics.** `vivuko fix` applies every machine-applicable fix and `vivuko sync` regenerates every derived file; agents never hand-fix either ([§18.3](#183-machines-fix-mechanical-problems)).
 - **Errors teach.** Every diagnostic carries `kind` (cause/symptom), evidence, `fix`, `forbidden_fixes`, `verify` and a `skill` pointer ([§15](#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes)).
-- **Fixed file anatomy.** Route file order: search struct → loader → actions/fns → page. `vivuko fmt` enforces it.
+- **Fixed file anatomy.** Route file order: search struct → loader → actions/fns → page. `vivuko fmt` enforces it (from v0.2).
 - **Greppable names.** Unique attribute names (`#[loader]`, `#[tool]`), no generic `handle()`. Small prelude, listed in `vivuko api --json`.
 
 ### Skill quality guards
@@ -264,7 +263,7 @@ metadata:
 - **Frontmatter:**
   - `name`: lowercase letters, digits and single hyphens, ≤ 64 chars, must equal the folder name
   - `description` ≤ 1024 chars
-  - `compatibility` ≤ 500 chars ("Requires the vivuko CLI ≥ 0.3")
+  - `compatibility` ≤ 500 chars ("Requires the vivuko CLI ≥ 0.1")
   - `metadata` (string → string): `vivuko-version`, `skill-version`, `generated-from`
   - `allowed-tools` (experimental in the spec, client support varies): `Bash(vivuko:*)`, so agents don't prompt for every `vivuko` command
 - **Size:** spec: metadata ~100 tokens, body < 5000 tokens, `SKILL.md` < 500 lines. **Ours:** body < 2500 tokens, ≤ 300 lines. References stay one level deep.
@@ -352,7 +351,7 @@ expect = { ok = "Published" }
 | **Acceptance-first tasks** | `vivuko task new "paginate posts"` → task spec + acceptance test stubs; a human approves the tests; agents can't edit them afterwards (`G9-ACCEPTANCE-EDIT`), so tests can't be gamed |
 | **Parallel agents** | worktree-safe dev: `vivuko dev --port auto`, `vivuko db branch` gives each worktree its own ephemeral DB, so several agents work at once without collisions |
 | **Agent session reports** | dev MCP logs tool calls + guard runs per session locally; `vivuko agent report` explains what an agent did; opt-in feed into skill improvements |
-| **MCP version negotiation** | dev MCP + `/mcp` support MCP N and N−1, so new agents and old agents both connect. N = 2026-07-28, the stateless transport: no session, any instance answers. On N−1 (2025-11-25) the `Mcp-Session-Id` is a random id that holds no server state, so old clients also work behind a round-robin load balancer |
+| **MCP version negotiation** | from v0.3, dev MCP + `/mcp` support MCP N and N−1, so new agents and old agents both connect; before that they speak N only. N = 2026-07-28, the stateless transport: no session, any instance answers. On N−1 (2025-11-25) the `Mcp-Session-Id` is a random id that holds no server state, so old clients also work behind a round-robin load balancer |
 | **Capability discovery** | `vivuko api --json` + dev MCP `skills.search` / `capabilities`, so agents ask instead of guessing |
 
 ---
@@ -397,7 +396,7 @@ expect = { ok = "Published" }
 ### 18.3 Machines fix mechanical problems
 | Situation | Mechanism | Agent turns |
 |---|---|---|
-| formatting, import order, file anatomy order | `vivuko fix` (rustfmt, `vivuko fmt`, ruff format) | 0 |
+| formatting, import order, file anatomy order | `vivuko fix` (rustfmt, `vivuko fmt` from v0.2, ruff format) | 0 |
 | any diag with `fix.confidence = "high"` (machine-applicable edit) | `vivuko fix` applies it, then re-checks | 0 |
 | generated artifact drift (`G9-GENERATED-DRIFT`, stale `.sqlx/`, skill copies, contracts) | `vivuko sync` | 0 |
 | compile error inside a macro expansion | remapped `S` code with the exact edit ([§15](#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes)) | 1 |

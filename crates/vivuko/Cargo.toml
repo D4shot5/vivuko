@@ -1,6 +1,6 @@
 [package]
 name = "vivuko"
-description = "The full-stack Rust framework where agents are first-class users, as builders and as callers."
+description = "The agent-first, full-stack Rust web framework: built around MCP, tools and skills."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

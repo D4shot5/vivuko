@@ -10,13 +10,14 @@
 | Area | Feature | Ships |
 |---|---|---|
 | routing | typed routes, typed search params as URL state, nested layouts, `{id}`, `{rest...}` | v0.1 |
-| data | parallel loaders, `defer()` + `<Suspense>` streaming, per-layout error boundaries | v0.1 |
+| data | parallel loaders, per-layout error boundaries | v0.1 |
+| data | `defer()` + `<Suspense>` streaming | v0.2 |
 | data | loader cache, invalidation after actions, **prefetch on intent / viewport** | v0.2 |
 | data | **optimistic updates** with rollback | v0.3 |
 | nav | SPA navigation on the Navigation API via server-rendered segment partials ([§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)), **scroll restoration**, **View Transitions API** (reduced motion respected by default, `G4-A11Y-REDUCED-MOTION`), pending UI | v0.2 / v0.3 |
 | head | `<Title>`, `<Meta>`, canonical, OG, JSON-LD, per-route merge | v0.1 |
 | forms | no-JS forms, progressive enhancement, field errors, same validation both sides | v0.2 |
-| rendering | streaming SSR (in-order and `async` in v0.1, out-of-order in v0.4; per route, [§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)), **SSG** `#[page(prerender)]`, **ISR** `#[page(revalidate)]`, `<Deferred>` holes, per-route HTTP cache ([§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) | v0.1 / v0.4 |
+| rendering | SSR (whole pages in v0.1), streaming SSR (in-order and `async` in v0.2, out-of-order in v0.4; per route, [§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)), **SSG** `#[page(prerender)]`, **ISR** `#[page(revalidate)]`, `<Deferred>` holes, per-route HTTP cache ([§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) | v0.1 / v0.2 / v0.4 |
 | offline | **PWA**: manifest, generated service worker, offline route ([§10](#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa)) | v0.5 / v1.1 |
 | CSS | suggested path: `theme.toml` tokens + Tailwind v4 standalone + `Variants` / `cn!`; scoped `style!` as escape hatch ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | v0.2 / v0.4 |
 | components | `#[component]`, props, children, slots, attrs, stable ids, behaviors ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | v0.1 / v0.3 |
@@ -24,7 +25,7 @@
 | UI library | registry + `vivuko ui add`, component waves ([§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) | 1.1 · 1.0 |
 | client | resumable signals + action grammar, TS islands | v0.3 |
 | TS interop | generated `sdk.ts` (v0.4) + **TanStack Query hooks** (`useLikeMutation()`) | v0.4; hooks 1.1 · v0.4 |
-| editor | `vivuko fmt` for `view!`, rust-analyzer-friendly spans (v0.1); VS Code/Zed syntax ext | v0.1; ext 1.1 · v0.5 |
+| editor | rust-analyzer-friendly spans (v0.1); `vivuko fmt` for `view!` (v0.2); VS Code/Zed syntax ext | v0.1 / v0.2; ext 1.1 · v0.5 |
 
 ---
 
@@ -58,10 +59,11 @@ HTTP caching per route via `#[page(cache = "…")]`.
 ### Streaming modes (per route)
 | `#[page(ssr = …)]` | What the browser gets | Without JS | Use for | Ships |
 |---|---|---|---|---|
-| `"in-order"` | HTML in document order; the stream pauses at each `defer()` until it resolves | complete page in every browser | pages that must work without JS (docs, checkout, auth) | v0.1 (default until v0.4) |
-| `"async"` | waits for every loader, then sends the whole page | complete page | crawler-critical pages with slow data | v0.1 |
+| `"in-order"` | HTML in document order; the stream pauses at each `defer()` until it resolves | complete page in every browser | pages that must work without JS (docs, checkout, auth) | v0.2 (default until v0.4) |
+| `"async"` | waits for every loader, then sends the whole page | complete page | crawler-critical pages with slow data | v0.2 as a choice |
 | `"out-of-order"` | shell first; `defer()` parts fill their placeholders as they resolve (Declarative Partial Updates: `<?start>` / `<?end>` + `<template for>`) | Chromium fills them natively; elsewhere the runtime fills them as an external script, so the CSP stays strict; with JS off in other engines the fallback stays | most pages | v0.4 (default from then) |
 
+- v0.1 doesn't stream: every page renders completely before it is sent, with its loaders still in parallel. That is what `"async"` does, so nothing in v0.1 is less correct; one slow loader delays the whole page.
 - `<Title>`, `<Meta>`, canonical and JSON-LD may read only data that's in the shell: reading a `defer()` value is `S0420`, so crawlers always get the head.
 - A `defer()` fallback is usable content (a skeleton plus a text summary or a link), never an empty box.
 - The markup is framework output, not app code, so a change to the still-volatile Declarative Partial Updates spec is a framework patch; the runtime fill is on the fallback sunset list ([§24.2](10-stability-and-evergreen.md#242-platform-first-with-fallbacks-that-expire)).
@@ -169,7 +171,12 @@ Vivuko.toml [pwa] ─► /manifest.webmanifest  name, colors, icons resized by `
 - **Serialize only what handlers need**: signals referenced by actions go into state; everything else exists only as HTML.
 - **CSP (hash-based, cache-safe)**: `script-src 'self' 'sha256-…'`. The framework's only inline script (the theme script, [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) is allowlisted by a hash computed at build; `<script type="vivuko/state">` is non-executable data. There are no per-response nonces, so SSG/ISR/CDN-cached pages stay valid and never share a nonce. No inline handlers (the runtime uses delegation, `G4-INLINE-SCRIPT`), no inline `style=""` (`G4-INLINE-STYLE`): dynamic values go through `data-*` + CSS or CSSOM in behaviors.
 - **CSP additions** for island kinds and extensions are per route and additive only (`'wasm-unsafe-eval'` for a Wasm island, `worker-src` for a web-worker island); the global policy never loosens ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs)).
-- **CSRF (token-free, cache-safe)**: every mutating browser request (`/_fn/*`, form posts, `/_vivuko/approvals`) must pass an `Origin` check plus `Sec-Fetch-Site: same-origin`; session cookies are `SameSite=Lax`. No tokens in HTML, so pages with forms can be cached. Non-browser clients use bearer tokens (`/mcp` always does).
+- **CSRF (token-free, cache-safe)**: every mutating browser request (`/_fn/*`, form posts, `/_vivuko/approvals`) must pass an `Origin` check plus `Sec-Fetch-Site: same-origin`; session cookies are `SameSite=Lax`. No tokens in HTML, so pages with forms can be cached. Non-browser clients use bearer tokens (`/mcp` always does; see agent access below).
 - **Idempotency**: every mutating `/_fn/*` and `/mcp` call carries an idempotency key: the runtime adds an `Idempotency-Key` header to browser calls, and the generated schema of every mutating MCP tool has an `idempotency_key` argument, because a retried MCP request gets a new request id. Results are kept 24 h in Postgres, so agent and network retries never double an effect on any instance. `#[job]` enqueues carry a `job_key` with the same dedupe (`G4-TOOL-NOT-IDEMPOTENT`).
+- **Agent access on `/mcp`, and its limits before v0.3**:
+  - Tokens: in v0.1, bearer tokens come from config as `Secret` values and never enter the repo. Each one has a list of scopes, checked by `vivuko-policy`. From v0.2, `vivuko::auth` issues agent tokens and can revoke them.
+  - Destructive tools: until `confirm` ships in v0.3, `#[tool]` on an `#[effect(destructive)]` fn doesn't compile (`S0304`), and `#[tool]` doesn't accept `confirm` either. A destructive fn that nobody marked is caught by its name in `vivuko check` (`G4-DESTRUCTIVE-NO-CONFIRM`); one with a harmless name is not, so marking the effect stays part of the skill. From v0.3, `S0304` asks for `confirm`. Before that, `vivuko gen resource --tool` makes no tool for `delete`.
+  - Audit: before v0.3, each call is a structured trace event (`otel`). The audit table in Postgres comes with the approval tables in v0.3.
+  - Rate limits: per instance in v0.1. Limits shared by all instances and keyed on `Mcp-Name` come with the shared store in v0.2. Until then an app with `/mcp` on doesn't start in production (`S0902`), because several instances would each allow the full limit. In v0.1, `/mcp` is for development and tests.
 - **Version skew**: `deploy-id` on HTML, assets and RPC; stable fn ids = hash(path + signature); previous deploy assets kept for a TTL; incompatible → `409` + `X-Vivuko-Reload`, form state saved before reload.
 - **RPC**: JSON body limits, serde + `garde` validation before the handler runs.
