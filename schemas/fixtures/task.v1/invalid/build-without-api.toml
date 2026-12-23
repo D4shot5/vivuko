@@ -1,0 +1,17 @@
+id = "mcp-endpoint"
+title = "Serve tools on a stateless /mcp"
+kind = "build"
+week = 7
+lane = "dev"
+days = 2.0
+goal = "An MCP client lists the app's tools and calls one on /mcp."
+crates = ["vivuko-agent"]
+paths = []
+codes = ["R4003"]
+plan = ["§11", "§18.2"]
+reads = ["manifest.v1"]
+freezes = []
+adrs = ["ADR-0002"]
+depends_on = ["server-fn"]
+agent_surface = "mcp: tools/list, tools/call"
+skill = "vivuko-server-fns-tools"

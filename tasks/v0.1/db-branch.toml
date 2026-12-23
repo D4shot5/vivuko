@@ -1,0 +1,19 @@
+id = "db-branch"
+title = "vivuko db branch"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1.0
+goal = "An agent gets its own copy of the dev database in one command. This rolls to v0.2 first when v0.1 overflows."
+crates = ["vivuko-db", "vivuko-cli"]
+api = """
+vivuko db branch <name> [--json]
+{"name": "agent-one", "database_url": "postgres://…"}
+
+a new name copies the dev database; a name that exists keeps its data and prints the same address
+a name is 1 to 63 lowercase letters, digits and hyphens; anything else is wrong usage
+"""
+plan = ["§8.5", "§26"]
+depends_on = ["db-cli", "spike-test-postgres"]
+agent_surface = "cli: vivuko db branch <name> --json"
+skill = "vivuko-db"

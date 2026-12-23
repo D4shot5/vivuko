@@ -1,0 +1,22 @@
+id = "typed-links-search"
+title = "Typed links, params and search params"
+kind = "build"
+week = 4
+lane = "dev"
+days = 1.5
+goal = "A link to a route that doesn't exist, a param of the wrong type and an undeclared search param don't compile."
+crates = ["vivuko-router"]
+api = """
+#[derive(Search)]
+pub struct PostSearch { tab: Option<String> }
+#[page(search = PostSearch)]
+routes::posts::index().search(PostSearch { tab: None })
+pub trait Search: Sized { fn to_query(&self) -> String; fn from_query(query: &str) -> Result<Self>; }
+
+S0107: a param has another type than its route; S0108: a route does not declare this search
+"""
+codes = ["S0107", "S0108"]
+plan = ["§8.1"]
+depends_on = ["foundation-deps", "compile-probe", "route-codegen"]
+agent_surface = "cli: vivuko check --json reports S0107 and S0108"
+skill = "vivuko-routes"

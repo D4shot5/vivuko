@@ -1,0 +1,17 @@
+id = "agent-tools"
+title = "Example: tools an agent added and another calls"
+kind = "build"
+week = 10
+lane = "agents"
+days = 1.0
+goal = "An agent added a tool to the example through the dev MCP server, and an MCP client calls it on /mcp."
+crates = ["vivuko"]
+paths = ["examples/agent-tools"]
+api = """
+FixtureApp::example("agent-tools"): notes.add (scope notes:write, added by an agent) and notes.list (scope notes:read)
+its Vivuko.toml has the tokens ${READER_TOKEN} (notes:read) and ${WRITER_TOKEN} (notes:read, notes:write)
+"""
+plan = ["§26"]
+depends_on = ["mcp-contract-tests", "guard-policy-scopes", "gen-route-fn", "dev-mcp-full"]
+agent_surface = "mcp: tools/call on the running example"
+skill = "vivuko-server-fns-tools"

@@ -1,0 +1,18 @@
+id = "skills-quality"
+title = "Skills: db, testing, guard-fix and debug"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1.5
+goal = "Three more skills teach an agent to write a repo, choose a test and find a root cause, and the guard-fix skill gets its final text."
+crates = ["vivuko"]
+paths = ["crates/vivuko/skills"]
+api = """
+crates/vivuko/skills/<name>/SKILL.md for vivuko-db, vivuko-testing, vivuko-guard-fix, vivuko-debug
+crates/vivuko/skills/<name>/example/before/ holds files for the blog app before the work, example/after/ the finished work and its tests
+crates/vivuko/skills/vivuko-testing/example/bug/ holds a bug that only the new test finds
+"""
+plan = ["§16", "§15"]
+depends_on = ["skills-tooling", "permission-tokens", "dev-mcp-full", "guard-fast", "dev-mcp-guard-skills", "test-cmd"]
+agent_surface = "mcp: every skill as a prompt on the dev MCP server"
+skill = "vivuko-guard-fix"

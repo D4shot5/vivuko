@@ -1,0 +1,20 @@
+id = "v0-2-tasks"
+title = "Task files for v0.2"
+kind = "build"
+week = 10
+lane = "agents"
+days = 2.0
+goal = "Every v0.2 line of the roadmap has task files with acceptance tests, plan-check is green for them, and the task format is frozen."
+crates = ["xtask"]
+paths = ["tasks/v0.2", "schemas/task.v1.json"]
+api = """
+cargo xtask plan-check [--milestone v0.2] [--root <folder>] [--json]
+
+roadmap = ["words of a line in the roadmap"]
+a task names the roadmap lines of its milestone that it builds; schemas/frozen.sha256 lists task.v1.json
+"""
+plan = ["§25.1", "§25.8"]
+freezes = ["task.v1"]
+depends_on = ["foundation-deps"]
+agent_surface = "cli: cargo xtask plan-check --json"
+skill = "vivuko-testing"

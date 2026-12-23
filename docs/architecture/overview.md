@@ -47,6 +47,7 @@ Other `xtask` commands:
 |---|---|
 | `cargo xtask unsafe [--update]` | counts unsafe uses per dependency with `cargo geiger` and compares them with `supply-chain/unsafe.json` |
 | `cargo xtask tools [--json \| --install-spec \| --nightly]` | compares installed tools with `.vivuko/guard/tools.toml`, or prints pins for CI |
+| `cargo xtask plan-check [--json \| --tests]` | checks `tasks/` before a milestone starts and prints the planned days per week; `--tests` lists every acceptance test as a sentence |
 | `cargo xtask bug new …` | writes the next `docs/bugs/BUG-NNNN.toml` |
 
 Writing files is denied by Clippy in this repo, so the two commands that write (`unsafe --update`, `bug new`) do it through

@@ -1,0 +1,17 @@
+id = "route-layouts"
+title = "Layout chains"
+kind = "build"
+week = 4
+lane = "dev"
+days = 0.5
+goal = "Every route knows its chain of layouts from the root to itself, in order."
+crates = ["vivuko-router"]
+api = """
+impl Route { pub fn layouts(&self) -> &[String] }
+
+layouts(): the ids of the layouts around a route, the outermost first, without the route itself
+"""
+plan = ["§8.1"]
+depends_on = ["route-codegen"]
+agent_surface = "cli: vivuko manifest --json lists each route's layouts"
+skill = "vivuko-routes"

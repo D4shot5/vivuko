@@ -1,7 +1,7 @@
 ---
 id: ADR-0003
 title: Keep the first browser script under 2 KB and load the rest on demand
-status: proposed
+status: accepted
 date: 2026-12-16
 owner: "@D4shot5"
 review_by: 2027-03-19

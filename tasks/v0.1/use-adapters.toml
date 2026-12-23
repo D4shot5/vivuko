@@ -1,0 +1,21 @@
+id = "use-adapters"
+title = "Your own adapter through [use]"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1.0
+goal = "An app names its own adapter for the db or cache in Vivuko.toml, and one that doesn't fit the port is an error with a fix."
+crates = ["vivuko", "vivuko-cli"]
+api = """
+[use]
+cache = "crate::adapters::Shelf"
+
+pub trait vivuko::adapter::Adapter: Sized { fn open(source: &Source, clock: Arc<dyn Clock>) -> Result<Self>; }
+impl TestApp { pub fn cache(&self) -> &Cache }
+"""
+codes = ["S0906"]
+plan = ["§7"]
+reads = ["vivuko-toml.v1"]
+depends_on = ["port-contracts", "vivuko-toml-v1", "app-entry", "check-json", "test-app", "test-cmd"]
+agent_surface = "cli: vivuko check --json reports S0906"
+skill = "vivuko-db"

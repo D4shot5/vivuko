@@ -65,7 +65,7 @@ The extension hooks ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-t
 
 The lessons from Yew, Leptos and Dioxus add about 1 dev-week, mostly inside items that already exist (`view!`, signals, forms, streaming); agents take the rest. Typed assets roll to 1.1 first if v0.4 overflows; template syntax, keys and props-as-arguments never roll, because they change the authoring model.
 
-Tools first (D33, [ADR-0004](../decisions/0004-agent-first-surface.md)) moves `#[tool]` and `/mcp` into v0.1 and streaming into v0.2. The dates don't change; this is what it costs. v0.1 loses its week-8 review buffer: the `view!` subset and the hardening review now share that week, so a slip in weeks 3 to 8 has only weeks 9 and 10 to land in. Streaming comes one milestone later. If v0.1 overflows, `vivuko db branch` rolls to v0.2 first, then `vivuko::raw` with `#[repo(external)]`; nothing in v0.1's exit needs them. The scope checks, `Untrusted<T>` and the tool rules never roll without `/mcp` itself (D31).
+Tools first (D33, [ADR-0004](../decisions/0004-agent-first-surface.md)) moves `#[tool]` and `/mcp` into v0.1 and streaming into v0.2. The dates don't change; this is what it costs. v0.1 loses its week-8 review buffer: the `view!` subset and the hardening review now share that week, so a slip in weeks 3 to 8 has only weeks 9 and 10 to land in. Streaming comes one milestone later. If v0.1 overflows, `vivuko db branch` rolls to v0.2 first, then `vivuko::raw` with `#[repo(external)]`; nothing in v0.1's exit needs them. By the estimates in `tasks/v0.1`, two agent lanes finish about 5 working days late and three finish about on time. The scope checks, `Untrusted<T>` and the tool rules never roll without `/mcp` itself (D31).
 
 ### Timeline: 1 dev (default)
 ```
@@ -133,7 +133,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [x] spike S2: passed ([ADR-0002](../decisions/0002-view-parser.md))
 - [x] spike S3 by the dev while agents scaffold: passed ([ADR-0003](../decisions/0003-browser-runtime.md)) ([§25.4](11-build-kit.md#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)); results as ADRs
 - [x] framework `AGENTS.md` + the first `.agents/skills/` (`fw-*`), the subagents in `.claude/agents/` and the workflow in [`docs/workflow/`](../workflow/README.md); the other skills land with the code they teach
-- [ ] task files with acceptance tests for v0.1, `cargo xtask plan-check` ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task), [§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo), [§25.8](11-build-kit.md#258-readiness-check-before-every-milestone))
+- [x] task files with acceptance tests for v0.1, `cargo xtask plan-check` ([§25.1](11-build-kit.md#251-ready-and-done-every-framework-task), [§25.3](11-build-kit.md#253-agent-kit-for-the-framework-repo), [§25.8](11-build-kit.md#258-readiness-check-before-every-milestone))
 - [x] from the day-1 checklist: protected `main` with required checks, squash merges, private vulnerability reporting, `.github/SECURITY.md`, CI runners
 - [ ] rest of the day-1 checklist ([§25.7](11-build-kit.md#257-day-1-checklist)): org, registries, domain, bots, bench machine, services
 - [x] v0.0 specs frozen; `tools.toml`, `fallbacks.toml` and `ratchet.toml` freeze in v0.2, when they are first used for real ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
@@ -155,7 +155,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] `vivuko.diag/1` JSON with evidence / fix / `forbidden_fixes` / verify, rustc remap from macro expansions, `vivuko explain`
 - [ ] `vivuko guard --fast` with G3 rule pack + G4 core (`FN-NO-AUTH`, `RAW-HREF`, `INLINE-SCRIPT`, `SECRET-LITERAL`, `LOADER-WRITES`) + Claude Code hook + prek; `vivuko new` generates comment-free files
 - [ ] **force multipliers:** `vivuko dev --port auto`, `vivuko db branch` (parallel agents), eval harness + first 10 tasks on 2 agents (baseline), including adding a tool and calling it
-- [ ] `vivuko::test::TestApp`
+- [ ] `vivuko::test::TestApp`, `vivuko test`
 - [ ] type states, part 1 ([§8.6](03-api-and-batteries.md#86-type-states-bugs-that-dont-compile)): `#[derive(Id)]`, `Valid<T>`, `Secret<T>`, `TrustedHtml`, `Untrusted<T>` for tool inputs (`S0311`), `Can<P>` + `#[derive(Permission)]` with the `#[repo]` mutation rule (`S0612`), required read policy (`S0614`) and bounded lists (`S0615`), injected `Clock` / `Rng`, `vivuko::types`; spike S8 in weeks 4–5
 - [ ] pure `domain` layer in the app layout + its G6 rule; stateless lints (`G4-GLOBAL-MUTABLE-STATE`, `G4-WILDCARD-OWN-ENUM`)
 - [ ] `view!` control flow `@if` / `@for` / `@match` (own rstml custom nodes)
@@ -170,7 +170,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] choice, part 1 (D32, [§7](03-api-and-batteries.md#7-batteries-included-one-crate)): public ports + `vivuko::test::contract`, `[use]` in `Vivuko.toml` (reserved before its week-4 freeze), `vivuko::raw`, `#[repo(external)]`, `uncovered` in `vivuko status`; integration bar for `db`
 - [ ] skills v1 (8): `vivuko-server-fns-tools`, `vivuko-routes`, `vivuko-data`, `vivuko-view`, `vivuko-db`, `vivuko-testing`, `vivuko-guard-fix`, `vivuko-debug`; `vivuko skills sync|lint|test`; `AGENTS.md` + `CLAUDE.md`
 - [ ] ratchet baseline + exception registry (`until`, `G9-EXCEPTION-ORPHAN`), `labs` / `agent` / `strict` profiles, `vivuko agent doctor`
-- [ ] **compile-time baseline measured** (cold `minimal` / `saas`, incremental route edit); [§2](01-toolchain-and-dependencies.md#2-toolchain) budgets set from it
+- [ ] **compile-time baseline measured** (cold `minimal`, cold and incremental 50-route app); [§2](01-toolchain-and-dependencies.md#2-toolchain) budgets set from it
 - [ ] `agent-tools` example next to `blog-sqlx`
 - **Exit:** `blog-sqlx` runs with only `vivuko` in its `Cargo.toml`; an agent adds a route via dev MCP and passes `guard --fast`; an agent adds a `#[tool]` via dev MCP and an MCP client calls it on `/mcp`; eval baseline recorded
 

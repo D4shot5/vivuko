@@ -1,0 +1,19 @@
+id = "profiles-doctor"
+title = "Guard profiles and vivuko agent doctor"
+kind = "build"
+week = 8
+lane = "agents"
+days = 1.0
+goal = "labs, agent and strict choose which checks block, and vivuko agent doctor says what is missing for agents to work."
+crates = ["vivuko-guard", "vivuko-cli"]
+api = """
+vivuko guard … [--profile labs|agent|strict] [--json]
+vivuko agent doctor [--json]
+D0301 skills missing or of another version, D0302 hooks not installed, D0303 dev MCP not set up in .mcp.json
+FixtureApp::copy("agent-ready"): the minimal app with skills, hooks and .mcp.json in place
+"""
+codes = ["D0301", "D0302", "D0303"]
+plan = ["§20", "§17"]
+depends_on = ["guard-fast", "dev-mcp-skeleton", "skills-tooling"]
+agent_surface = "cli: vivuko agent doctor --json"
+skill = "vivuko-guard-fix"

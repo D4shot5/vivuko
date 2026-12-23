@@ -1,0 +1,17 @@
+id = "agent-hooks-split"
+title = "Small checks after an edit, the guard at the end"
+kind = "build"
+week = 9
+lane = "agents"
+days = 0.5
+goal = "After an edit the hook runs vivuko fix and vivuko check on the changed files; the whole guard runs when the agent stops."
+crates = ["vivuko-cli"]
+api = """
+vivuko fix … --hook
+vivuko check … --hook
+.claude/settings.json: PostToolUse on Edit|Write runs both, Stop runs vivuko guard --fast --changed --hook
+"""
+plan = ["§18.4"]
+depends_on = ["guard-hooks", "fix-cmd"]
+agent_surface = "cli: vivuko check --changed --json, called by the hook"
+skill = "vivuko-guard-fix"

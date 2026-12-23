@@ -438,7 +438,7 @@ vivuko guard ratchet [--tighten]  vivuko guard report --bugs  vivuko guard unsaf
   "title": "Tool without scope",
   "message": "#[tool] `like` has no scope; agents could call it with any token",
   "location": { "file": "src/routes/posts/{id}.rs", "line": 14, "col": 1 },
-  "fix": { "kind": "edit", "confidence": "high", "edits": [{ "line": 14, "col": 8, "replace": "", "with": "(scope = \"posts:write\")" }] },
+  "fix": { "kind": "manual", "confidence": "medium", "summary": "add a scope from allowed_scopes; if none fits, ask the owner for a new one" },
   "forbidden_fixes": ["scope = \"*\"", "#[public] on a mutating fn"],
   "verify": "vivuko guard --fast --changed",
   "docs": "https://vivuko.dev/e/G4-TOOL-NO-SCOPE",
@@ -561,7 +561,7 @@ cargo public-api diff origin/main..HEAD                    # G9 (Q7, Q8 → PR c
 committed origin/main..HEAD                               # G9 (Q17)
 cargo nextest run --profile ci                            # T1–T10, T23 (default template), T25, T26
 cargo nextest run --profile ci -E 'test(/cluster::/)'     # T24 (db job: Postgres + Redis)
-cargo xtask plan-check                                    # §25.8 (when tasks/ changes)
+cargo xtask plan-check                                    # G1-PLAN-READY (§25.8, before a milestone starts, not a PR gate)
 cargo insta test --check                                  # T3
 cargo xtask build-runtime && cargo xtask size             # T12
 mdbook test docs                                          # T19

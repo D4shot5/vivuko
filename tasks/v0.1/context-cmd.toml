@@ -1,0 +1,19 @@
+id = "context-cmd"
+title = "vivuko context"
+kind = "build"
+week = 7
+lane = "agents"
+days = 1.0
+goal = "vivuko context <route> prints everything an agent needs to change one route, inside a token limit."
+crates = ["vivuko-agent", "vivuko-cli"]
+api = """
+vivuko context <route> [--max-tokens <n>] [--json]
+--json prints {"route": {}, "fns": [], "tools": [], "files": [{"path": "…", "text": "…"}], "left_out": ["…"], "tokens": 812}
+route, fns and tools are entries of the manifest; files holds the route file first, then the app files it uses
+one token is counted as at most 4 bytes of output; a file that doesn't fit is named in left_out
+"""
+plan = ["§16", "§8.5"]
+reads = ["manifest.v1"]
+depends_on = ["check-json"]
+agent_surface = "cli: vivuko context <route> --json"
+skill = "vivuko-routes"

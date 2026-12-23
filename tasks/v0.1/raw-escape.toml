@@ -1,0 +1,22 @@
+id = "raw-escape"
+title = "vivuko::raw and repos over other sources"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1.0
+goal = "An app can reach the crate below a port, or put a repo over an API, and vivuko status lists what it loses. This rolls to v0.2 second when v0.1 overflows."
+crates = ["vivuko", "vivuko-db"]
+api = """
+vivuko = { version = "0.1", features = ["raw-sqlx-0-9"] }
+pub use sqlx as vivuko::raw::sqlx
+pub fn vivuko::raw::postgres(db: &Db) -> Option<&sqlx::PgPool>
+
+#[repo(external, read = "public")]
+impl Rates { pub async fn all(&self, page: Page) -> Result<Vec<Rate>> }
+
+the entry in vivuko status: {"uncovered": [{"class": "unbounded-list-query", "cause": "#[repo(external)] in src/db/rates.rs", "lost": ["S0615"]}]}
+"""
+plan = ["§7", "§26"]
+depends_on = ["repo-macro", "status-cmd"]
+agent_surface = "cli: vivuko status --json lists the lost protection"
+skill = "vivuko-db"

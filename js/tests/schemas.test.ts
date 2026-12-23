@@ -12,10 +12,13 @@ const bugFiles = readdirSync(join(root, "docs", "bugs"))
   .filter((name) => name.endsWith(".toml"))
   .map((name) => `docs/bugs/${name}`);
 
+const taskFiles = [...new Bun.Glob("tasks/*/*.toml").scanSync({ cwd: root })];
+
 const repoFiles: Record<string, string[]> = {
   "bug.v1": bugFiles,
   "exceptions.v1": [".vivuko/guard/exceptions.toml"],
   "rules.v1": [".vivuko/guard/rules.toml"],
+  "task.v1": taskFiles,
   "tools.v1": [".vivuko/guard/tools.toml"],
   "unsafe.v1": ["supply-chain/unsafe.json"],
 };

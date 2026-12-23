@@ -1,0 +1,19 @@
+id = "app-entry"
+title = "The app entry point, prelude and features"
+kind = "build"
+week = 5
+lane = "agents"
+days = 1.0
+goal = "vivuko is the only dependency an app needs: #[vivuko::main], app!() and serve start it, the prelude covers a route file, and the minimal feature set leaves the database out."
+crates = ["vivuko", "vivuko-macros"]
+api = """
+#[vivuko::main]
+async fn main() -> vivuko::Result<()> { vivuko::serve(vivuko::app!()).await }
+pub async fn serve_on(listener: tokio::net::TcpListener, app: AppParts, stop: impl Future<Output = ()>) -> Result<()>
+pub async fn serve(app: AppParts) -> Result<()>
+pub mod prelude
+the prelude gets each macro and type of a route file in the task that builds it
+"""
+plan = ["§8.4", "§6", "§1"]
+depends_on = ["compile-probe", "app-router", "sync-spawn", "loaders-ssr"]
+agent_surface = "none: the first lines of every app; vivuko-routes teaches it"

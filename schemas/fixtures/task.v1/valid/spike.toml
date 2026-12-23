@@ -1,0 +1,13 @@
+id = "rustc-remap"
+title = "Map rustc errors back to the user's lines"
+kind = "spike"
+week = 3
+lane = "dev"
+days = 1.5
+goal = "We know if an error in expanded code can point at the line the user wrote."
+paths = ["docs/spikes/rustc-remap"]
+plan = ["§25.4"]
+agent_surface = "none: the result is an ADR"
+spike = "S5"
+pass = "10 fixture errors land on the user's line"
+fallback = "keep the rustc message and add the S code as a note"

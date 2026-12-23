@@ -1,0 +1,19 @@
+id = "state-v1"
+title = "The page state format v1, frozen"
+kind = "build"
+week = 6
+lane = "agents"
+days = 1.0
+goal = "The state a page sends to the browser has one frozen, versioned format with sections for extensions."
+crates = ["vivuko-render"]
+paths = ["schemas/state.v1.json"]
+api = """
+impl PageState { pub fn new() -> PageState; pub fn signal(self, name: &str, value: impl Serialize) -> Result<PageState>; pub fn extension(self, name: &str, value: impl Serialize) -> Result<PageState>; pub fn to_script(&self) -> String }
+<script type="vivuko/state;v=1">{"ext":{"motion":{…}},"signals":{"likes":3}}</script>
+S0402: a name that is empty, taken or not a plain identifier
+"""
+codes = ["S0402"]
+plan = ["§25.5", "§11", "§33.1"]
+freezes = ["state.v1"]
+depends_on = ["loaders-ssr"]
+agent_surface = "none: a wire format read by the browser runtime"

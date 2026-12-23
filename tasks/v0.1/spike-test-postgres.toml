@@ -1,0 +1,14 @@
+id = "spike-test-postgres"
+title = "Spike S6: one Postgres database per test"
+kind = "spike"
+spike = "S6"
+pass = "A cloned test database is ready in under 150 ms."
+fallback = "One schema per test in a shared database."
+week = 3
+lane = "dev"
+days = 1.0
+goal = "We know how long it takes to clone a template database for each test on Postgres 18."
+paths = ["docs/spikes/test-postgres"]
+plan = ["§25.4", "§19"]
+depends_on = ["test-environment"]
+agent_surface = "none: a decision record, read as Markdown"

@@ -127,7 +127,7 @@ Section numbers are permanent: every `§` reference in these files is a link, an
 | island kinds | `ts` (1.0); `web-component` and `web-worker` (core, 1.1); `wasm` (`vivuko-ext-wasm`, 1.1) | [§33.6](17-extensions-motion-3d.md#336-island-kinds-beyond-ts-11) |
 | streaming modes | per-route `ssr = "in-order" \| "async"` from v0.2, `"out-of-order"` from v0.4 | [§10](04-frontend-and-rendering.md#10-rendering-modes-ssr--spa-navigation--ssg--isr--pwa) |
 | typed assets | the `assets::` module generated from `assets/`; a missing file is a compile error | [§7](03-api-and-batteries.md#7-batteries-included-one-crate) |
-| `plan-check` | `cargo xtask plan-check`: the executable "no gaps" rule | [§25](11-build-kit.md#25-build-kit-zero-gaps-on-day-1) |
+| `plan-check` | `cargo xtask plan-check`: checks the task files before a milestone starts | [§25](11-build-kit.md#25-build-kit-zero-gaps-on-day-1) |
 
 ---
 

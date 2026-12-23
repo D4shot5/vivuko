@@ -143,7 +143,8 @@ There is no Node.js or npm in the toolchain. [The dependency log](docs/developme
 - ✅ **In place:** the workspace, CI on Linux, macOS and Windows, the guard runner, the diagnostics registry, the first v1
   schemas, seven of them frozen, and experiments for [rebuild times](docs/decisions/0001-dev-rebuilds.md), the
   [`view!` macro](docs/decisions/0002-view-parser.md) and the [browser runtime](docs/decisions/0003-browser-runtime.md).
-- 🔨 **Still open:** the task files for v0.1 and some tooling.
+- 🧾 **Planned in detail:** v0.1 is split into small tasks in [`tasks/v0.1`](tasks/v0.1), each with acceptance tests written before the code.
+- 🔨 **Still open:** some tooling and the accounts and names a release needs.
 
 There is no MCP server and there are no app skills yet. They come next with the server core, in v0.1. The
 [roadmap](docs/plan/13-roadmap.md#v00-foundations-weeks-12) has the full checklist.

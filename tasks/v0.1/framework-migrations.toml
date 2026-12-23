@@ -1,0 +1,18 @@
+id = "framework-migrations"
+title = "Framework tables as a release step"
+kind = "build"
+week = 6
+lane = "agents"
+days = 1.5
+goal = "The framework's own tables are created by one release step under a lock, never by a starting instance; the idempotency table is the first."
+crates = ["vivuko-db", "vivuko-cli"]
+api = """
+pub async fn migrate_framework(db: &Db) -> Result<Vec<String>>
+pub async fn check_framework(db: &Db) -> Result<()>
+a run of vivuko db migrate makes the framework tables first; S0903 when an app starts without them
+"""
+codes = ["S0903"]
+plan = ["§4.7", "§24.5"]
+depends_on = ["db-cli", "test-app"]
+agent_surface = "cli: vivuko db migrate --json"
+skill = "vivuko-db"

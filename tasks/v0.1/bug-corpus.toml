@@ -1,0 +1,22 @@
+id = "bug-corpus"
+title = "Real bugs that every protection must catch"
+kind = "build"
+week = 9
+lane = "agents"
+days = 2.0
+goal = "Each protection of v0.1 has a sample of buggy code that it stops at the layer the map names."
+crates = ["vivuko-guard"]
+paths = ["tests/corpus"]
+api = """
+pub mod corpus
+pub enum Layer { Types, Lint, Check }
+pub struct Row { pub class: &'static str, pub layer: Layer, pub code: &'static str }
+pub fn corpus::v0_1() -> &'static [Row]
+pub fn corpus::check(root: &Path, rows: &[Row]) -> Result<Report>
+tests/corpus/<class>/bug.rs and tests/corpus/<class>/fixed.rs, each a route file of the blog app
+"""
+codes = ["G9-CLASS-UNTESTED"]
+plan = ["§20"]
+depends_on = ["guard-fast", "permission-tokens", "untrusted-inputs"]
+agent_surface = "cli: vivuko guard --fast --json on each sample"
+skill = "vivuko-guard-fix"

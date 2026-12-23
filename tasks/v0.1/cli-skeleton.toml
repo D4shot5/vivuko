@@ -1,0 +1,30 @@
+id = "cli-skeleton"
+title = "The vivuko binary with one output format"
+kind = "build"
+week = 3
+lane = "agents"
+days = 1.0
+goal = "Every command prints for people by default. With --json, findings are one vivuko.diag/1 report and a command that answers with data prints that data as one JSON document, always with the same exit codes."
+crates = ["vivuko-cli", "vivuko-testing"]
+api = """
+vivuko <command> [--json]
+exit codes: 0 no errors, 1 errors found, 2 wrong usage, 3 the tool itself failed
+
+impl FixtureApp { pub fn copy(name: &str) -> Result<FixtureApp>; pub fn example(name: &str) -> Result<FixtureApp>; pub fn path(&self) -> &Path; pub fn write(&self, path: &str, text: &str) -> Result<()>; pub fn read(&self, path: &str) -> Result<String>; pub fn run(&self, args: &[&str]) -> Result<Run> }
+impl Run { pub fn exit_code(&self) -> i32; pub fn stdout(&self) -> &str; pub fn stderr(&self) -> &str; pub fn report(&self) -> Result<vivuko_diag::Report> }
+
+impl Cli { pub fn new() -> Cli; pub fn command(self, name: &'static str, run: fn(&[String]) -> Result<Answer>) -> Cli; pub fn run(&self, args: &[&str], out: &mut dyn Write, err: &mut dyn Write) -> i32 }
+impl Answer { pub fn data(json: serde_json::Value, text: &str) -> Answer; pub fn with_errors(self) -> Answer }
+impl From<Report> for Answer
+data prints its JSON with --json and its text without; with_errors makes the exit code 1; a data command that fails prints a report
+
+copy reads a fixture app, example an app below examples/, each into a new folder
+FixtureApp::copy("empty"): a folder with nothing in it
+FixtureApp::copy("minimal"): one page, src/routes/index.rs, and a Vivuko.toml
+FixtureApp::copy("blog"): the routes /, /posts, /posts/{id} and /posts/new, Post { id, title, summary, likes }, and in src/routes/posts/{id}.rs the functions posts::like (tool posts.like, scope posts:write) and posts::delete (destructive, no tool)
+a fixture app is source text; the task that builds a macro makes the apps that use it compile
+"""
+plan = ["§8.5", "§15"]
+reads = ["diag.v1"]
+agent_surface = "cli: vivuko --help and --json on every command"
+skill = "vivuko-debug"

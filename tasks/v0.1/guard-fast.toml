@@ -1,0 +1,18 @@
+id = "guard-fast"
+title = "vivuko guard --fast"
+kind = "build"
+week = 8
+lane = "agents"
+days = 2.0
+goal = "One command runs formatting, clippy, the G3 rules and the G4 checks on an app and gives one report."
+crates = ["vivuko-guard", "vivuko-cli", "vivuko-testing"]
+paths = [".vivuko/guard/rules"]
+api = """
+vivuko guard --fast [--changed] [--json]
+findings are sorted by file and line
+"""
+codes = ["G3-SWALLOWED-ERROR", "G3-PLACEHOLDER", "G3-HOLLOW-TEST", "G3-SLEEP-IN-TEST", "G3-IGNORE-NO-REASON"]
+plan = ["§20", "§25.2"]
+depends_on = ["check-json", "g4-tool-rules", "g4-markup-rules", "stateless-lints"]
+agent_surface = "cli: vivuko guard --fast --json"
+skill = "vivuko-guard-fix"

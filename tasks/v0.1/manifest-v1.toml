@@ -1,0 +1,22 @@
+id = "manifest-v1"
+title = "manifest.json v1, frozen"
+kind = "build"
+week = 4
+lane = "dev"
+days = 1.0
+goal = "The build writes one manifest.json with routes, functions with the id their address uses, tools, components and extensions, the same bytes every time, and its schema is frozen."
+crates = ["vivuko-agent"]
+paths = ["schemas/manifest.v1.json"]
+api = """
+vivuko manifest --json
+impl Manifest { pub fn from_routes(tree: &RouteTree) -> Manifest; pub fn from_json(text: &str) -> Result<Manifest>; pub fn to_json(&self) -> String }
+impl Manifest { pub fn app(self, name: &str, version: &str) -> Manifest }
+a function entry has id, name, file, effect, public, input and output; the id is the one in its address /_fn/{id}
+a tool entry has name, fn (the id of its function), description, scope and input; a function in src/routes/posts/ is the tool posts.<name>
+a route entry has id, path, file, kind, params, layouts and loader (true when the file has a #[loader])
+"""
+plan = ["§25.5", "§18"]
+freezes = ["manifest.v1"]
+depends_on = ["route-codegen", "route-layouts", "cli-skeleton"]
+agent_surface = "cli: vivuko manifest --json"
+skill = "vivuko-routes"

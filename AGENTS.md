@@ -16,9 +16,10 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 | `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`, `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()`) | unit tests, doctests |
 | `crates/vivuko-diag` | `vivuko.diag/1` diagnostics in the §15 shape (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`; `kind` and `title` filled from the registry by `Entry::describe`), `Error` + `Status`, the code registry format (`Entry`, `Family`) and its wording lint | unit tests next to each module, doctests |
 | `crates/vivuko-diag/codes/` | the code registry: one `<code>.toml` per code; every code the repo emits needs one (`G1-DIAG-ENTRY`, `G1-DIAG-MESSAGE`) | `xtask` `diag_registry` tests |
-| `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools`, `cargo xtask bug new` | unit tests next to each module |
+| `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools`, `cargo xtask plan-check [--json \| --tests]`, `cargo xtask bug new` | unit tests next to each module |
 | `docs/bugs/` | escape analysis: one `BUG-NNNN.toml` per bug that reached `main` (`vivuko.bug/1`, `G1-BUG-ENTRY`) | `xtask` `bugs` tests |
 | `docs/decisions/` | ADRs, `NNNN-<slug>.md` from `TEMPLATE.md`, each with `review_by` and `revisit_when` (`G1-ADR-ENTRY`) | `xtask` `adr` tests |
+| `tasks/` | the plan as data: one `vN.N/<id>.toml` per task (`vivuko.task/1`), its acceptance tests in `vN.N/accept/<id>.rs` (`G1-TASK-ENTRY`, [§25.1](docs/plan/11-build-kit.md#251-ready-and-done-every-framework-task)) | `xtask` `tasks` tests |
 | `js/` | the only framework JS: a Bun 1.4.5 workspace (`runtime-js/`, `tests/`, and `rebuild-bench/`, the S1 rebuild benchmark); TypeScript 7, biome, happy-dom | `bun test` (90% lines and functions), CI job `js` |
 | `docs/spikes/` | prototypes behind ADR-0002 and ADR-0003; not in the workspace, not built by CI, never depended on | their own checks, see [`docs/spikes/README.md`](docs/spikes/README.md) |
 | `.agents/skills/` | the `fw-*` skills, the one source for every agent tool | `xtask` `skills` tests (`G1-SKILL-LINT`) |
@@ -64,6 +65,7 @@ cargo nextest run -p <crate>      # tests for one crate
 cargo xtask guard --full          # what CI runs: adds rule fixtures, rustdoc, cargo deny, cargo vet, cargo shear, unsafe ratchet, all tests, doctests
 cargo xtask unsafe [--update]     # unsafe uses per dependency vs supply-chain/unsafe.json
 cargo xtask tools                 # installed guard tools vs .vivuko/guard/tools.toml
+cargo xtask plan-check            # tasks/ against the plan, specs and ADRs; --tests lists the acceptance tests
 cd js && bun install --frozen-lockfile && bun run lint && bun run typecheck && bun test
 ```
 

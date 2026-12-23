@@ -1,0 +1,20 @@
+id = "view-control-flow"
+title = "@if, @for and @match in view!"
+kind = "build"
+week = 8
+lane = "dev"
+days = 1.0
+goal = "view! has @if, @for and @match with the errors of plain Rust, on the user's line."
+crates = ["vivuko-macros"]
+api = """
+view! { @if likes > 2 { <b>"many"</b> } else if likes == 2 { "two" } else { "few" } }
+view! { @if let Some(text) = &post.summary { <p>{text}</p> } }
+view! { @for post in &posts { <li>{&post.title}</li> } }
+view! { @match likes { 0 => { "none" } n if n > 9 => { "many" } _ => { "some" } } }
+"""
+codes = ["S0203"]
+plan = ["§12"]
+adrs = ["ADR-0002"]
+depends_on = ["view-static"]
+agent_surface = "cli: vivuko check --json reports S0203"
+skill = "vivuko-view"

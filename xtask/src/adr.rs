@@ -54,6 +54,24 @@ pub(crate) fn check(root: &Path) -> Vec<Diagnostic> {
     diagnostics
 }
 
+pub(crate) fn statuses(root: &Path) -> BTreeMap<String, String> {
+    load(root)
+        .0
+        .iter()
+        .filter_map(|adr| Some((format!("ADR-{}", adr.number), status_in(&adr.text)?)))
+        .collect()
+}
+
+fn status_in(text: &str) -> Option<String> {
+    let lines: Vec<&str> = text.lines().collect();
+    let end = skills::frontmatter_end(&lines)?;
+    lines
+        .iter()
+        .take(end)
+        .find_map(|line| line.strip_prefix("status:"))
+        .map(|status| status.trim().trim_matches('"').to_owned())
+}
+
 fn load(root: &Path) -> (Vec<Adr>, Vec<Diagnostic>) {
     let read = match std::fs::read_dir(root.join(DECISIONS)) {
         Ok(read) => read,
@@ -226,7 +244,7 @@ mod tests {
 
     use vivuko_diag::Diagnostic;
 
-    use super::{Adr, check, lint, number_of};
+    use super::{Adr, check, lint, number_of, status_in};
 
     fn root() -> &'static Path {
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -335,6 +353,12 @@ mod tests {
                 "has no `## Consequences` section",
             ]
         );
+    }
+
+    #[test]
+    fn the_status_comes_from_the_frontmatter() {
+        assert_eq!(status_in(&filled()), Some("proposed".to_owned()));
+        assert_eq!(status_in("status: accepted\n"), None);
     }
 
     #[test]

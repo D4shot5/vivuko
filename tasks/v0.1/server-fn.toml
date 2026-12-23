@@ -1,0 +1,23 @@
+id = "server-fn"
+title = "#[server] functions"
+kind = "build"
+week = 6
+lane = "dev"
+days = 2.0
+goal = "A #[server] function is callable over HTTP under an id that doesn't change when unrelated code changes, and as a plain async fn in Rust."
+crates = ["vivuko-macros", "vivuko-rpc"]
+api = """
+#[server]
+async fn like(id: PostId, user: Auth, db: Db) -> Result<u32>
+POST /_fn/{id}  body: {"id": "…"}  answer: {"ok": 3}
+like::ID: &str
+like::PATH: &str
+like::function() -> ServerFn
+impl AppParts { pub fn server_fn(self, function: ServerFn) -> AppParts }
+#[effect(read)] below #[server] says that the function changes nothing
+"""
+codes = ["S0305"]
+plan = ["§8.1", "§11"]
+depends_on = ["compile-probe", "extractors", "loaders-ssr", "auth-extractor"]
+agent_surface = "mcp: fns.list on the dev MCP server"
+skill = "vivuko-server-fns-tools"

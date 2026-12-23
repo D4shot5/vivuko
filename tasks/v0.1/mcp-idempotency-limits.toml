@@ -1,0 +1,24 @@
+id = "mcp-idempotency-limits"
+title = "Safe retries, limits and a trace for every tool call"
+kind = "build"
+week = 7
+lane = "dev"
+days = 1.0
+goal = "A retried tool call runs once, too many calls are refused, each call leaves a trace event, and an app with per-instance limits doesn't start in production."
+crates = ["vivuko-agent"]
+api = """
+[agent.limits] calls_per_minute = 60, per tool and instance
+idempotency_key: a required argument in the schema of every tool that isn't #[effect(read)]; without a usable one the answer is a tool error with R1105
+the keys are in the database, so a retry may reach another instance
+R4004: too many calls in this minute; the answer is a tool error
+S0902: VIVUKO_ENV=prod with tools on /mcp; the app doesn't start
+
+impl TestApp { pub fn tool_events(&self) -> Vec<ToolEvent> }
+pub struct ToolEvent { pub agent: String, pub tool: String, pub outcome: String }
+outcome is "ok" or the code of the refusal
+"""
+codes = ["R4004", "S0902"]
+plan = ["§11", "§4.7"]
+depends_on = ["mcp-tokens-scopes", "rpc-idempotency", "otel-basic"]
+agent_surface = "mcp: the idempotency_key argument of every changing tool"
+skill = "vivuko-server-fns-tools"

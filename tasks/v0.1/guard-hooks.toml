@@ -1,0 +1,19 @@
+id = "guard-hooks"
+title = "The guard runs by itself"
+kind = "build"
+week = 8
+lane = "agents"
+days = 0.5
+goal = "A new app runs the guard before an agent stops and before a commit."
+crates = ["vivuko-cli", "vivuko-testing"]
+api = """
+vivuko guard … --hook
+--hook: exit code 2 and the findings on stderr when the guard finds an error or cannot run, else 0
+the app of vivuko new gets .claude/settings.json (Stop), .pre-commit-config.yaml, a git repo and the commit hook
+
+impl FixtureApp { pub fn new_app(template: &str) -> Result<FixtureApp>; pub fn run_hook(&self, event: &str, input: serde_json::Value) -> Result<Run>; pub fn commit(&self, message: &str) -> Result<Run> }
+"""
+plan = ["§18", "§20"]
+depends_on = ["guard-fast", "new-app"]
+agent_surface = "cli: vivuko guard --fast --json, called by the hook"
+skill = "vivuko-guard-fix"

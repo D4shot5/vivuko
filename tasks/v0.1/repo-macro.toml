@@ -1,0 +1,19 @@
+id = "repo-macro"
+title = "#[repo] with a required read policy and bounded lists"
+kind = "build"
+week = 9
+lane = "dev"
+days = 2.0
+goal = "A table's queries live in one #[repo], reached as db.posts(); leaving out who may read, or a list without a limit, doesn't compile."
+crates = ["vivuko-db", "vivuko-macros"]
+api = """
+#[repo(table = "posts", read = "public")]
+impl Posts { pub async fn find(&self, id: PostId) -> Result<Option<Post>> }
+db.posts().find(id).await?
+impl Page { pub fn first(limit: u32) -> Page; pub fn limit(&self) -> i64 }
+"""
+codes = ["S0614", "S0615"]
+plan = ["§18.8", "§8.6"]
+depends_on = ["compile-probe", "db-pool-query", "spike-type-states-adr", "derive-id"]
+agent_surface = "cli: vivuko check --json reports S0614 and S0615"
+skill = "vivuko-db"

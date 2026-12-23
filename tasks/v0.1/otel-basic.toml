@@ -1,0 +1,17 @@
+id = "otel-basic"
+title = "Traces, dev logs and request ids"
+kind = "build"
+week = 5
+lane = "agents"
+days = 1.0
+goal = "Every request has an id that is in its log lines, its trace and its error response, and no secret reaches a log."
+crates = ["vivuko-otel", "vivuko-server"]
+api = """
+pub fn json_logs<W>(writer: W) -> impl tracing::Subscriber + Send + Sync where W: for<'a> tracing_subscriber::fmt::MakeWriter<'a> + Send + Sync + 'static
+answer header: x-request-id
+log line: {"level": "INFO", "message": "…", "request_id": "…", "trace_id": "…", "method": "GET", "path": "/posts/7", "status": 200}
+"""
+plan = ["§7", "§15"]
+depends_on = ["app-router", "config-secret"]
+agent_surface = "mcp: logs on the dev MCP server"
+skill = "vivuko-debug"

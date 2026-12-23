@@ -1,0 +1,14 @@
+id = "hardening"
+title = "Attack RPC, /mcp and view!"
+kind = "build"
+week = 8
+lane = "dev"
+days = 1.0
+goal = "Random and hostile input to RPC, /mcp and view! never panics, never skips a check and never leaks a secret."
+crates = ["vivuko-rpc", "vivuko-agent", "vivuko-render"]
+api = """
+none: the tests use what the other tasks built
+"""
+plan = ["§11", "§19"]
+depends_on = ["rpc-idempotency", "mcp-idempotency-limits", "state-escaping", "view-control-flow", "mcp-contract-tests"]
+agent_surface = "none: a test suite"

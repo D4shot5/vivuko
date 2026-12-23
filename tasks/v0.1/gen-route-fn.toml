@@ -1,0 +1,17 @@
+id = "gen-route-fn"
+title = "vivuko gen route and gen fn"
+kind = "build"
+week = 8
+lane = "agents"
+days = 1.5
+goal = "The generators add a route or a server function, with --tool as a tool, and the result passes every check without an edit."
+crates = ["vivuko-cli"]
+api = """
+vivuko gen route <path> [--loader] [--json]
+vivuko gen fn <route> <name> [--tool --scope <scope>] [--json]
+exit code 2 and no file changed when the name is taken, --tool has no --scope, or a destructive function would be a tool
+"""
+plan = ["§8.5", "§18.2"]
+depends_on = ["new-app", "tool-macro"]
+agent_surface = "cli: vivuko gen fn <route> <name> --tool --scope <scope> --json"
+skill = "vivuko-server-fns-tools"

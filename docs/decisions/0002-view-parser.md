@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Parse view! with rstml and our own control flow
-status: proposed
+status: accepted
 date: 2026-12-16
 owner: "@D4shot5"
 review_by: 2027-02-05

@@ -1,0 +1,16 @@
+id = "sync-cmd"
+title = "vivuko sync"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1.5
+goal = "One command refreshes the manifest, offline queries, AGENTS.md and skills, and says what it changed."
+crates = ["vivuko-cli"]
+api = """
+vivuko sync [--json]
+--json prints {"changed": ["AGENTS.md", …]}; an app that cannot be read gives a vivuko.diag/1 report and changes nothing
+"""
+plan = ["§18.3", "§8.5"]
+depends_on = ["agents-md", "db-cli", "skills-tooling"]
+agent_surface = "cli: vivuko sync --json"
+skill = "vivuko-guard-fix"

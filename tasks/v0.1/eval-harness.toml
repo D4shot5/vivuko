@@ -1,0 +1,27 @@
+id = "eval-harness"
+title = "Measure how agents do"
+kind = "build"
+week = 10
+lane = "agents"
+days = 2.0
+goal = "A script gives a task to two agents in clean worktrees and records pass, turns, guard fights and silent bugs."
+crates = ["xtask"]
+paths = ["evals"]
+api = """
+cargo xtask eval run --tasks <folder> --agents <agents.toml> --app <git folder> --out <runs.json>
+
+<id>.toml: id, prompt, protected = [paths], guard = [command], verify = [command]
+<id>/hidden/ is copied to hidden/ in the worktree after the agent stops
+guard defaults to vivuko guard --fast
+
+[[agent]]
+name = "codex"
+format = "claude-code" | "codex" | "turns"
+command = ["codex", "exec"]
+turns: one line {"turn": "work" | "guard" | "compile"} on stdout for each turn
+
+runs.json: [{"task", "agent", "passed", "guard_green", "silent_bug", "turns", "fight_turns", "fight_rate"}]
+"""
+plan = ["§16", "§18.6"]
+depends_on = ["guard-fast", "skills-tooling"]
+agent_surface = "none: a measurement of agents"

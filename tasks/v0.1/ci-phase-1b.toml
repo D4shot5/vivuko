@@ -1,0 +1,16 @@
+id = "ci-phase-1b"
+title = "CI runs the framework's own guard"
+kind = "build"
+week = 9
+lane = "agents"
+days = 0.5
+goal = "CI runs vivuko guard --fast and the first part of vivuko guard policy on every pull request."
+crates = ["xtask"]
+paths = [".github/workflows/ci.yml"]
+api = """
+cargo xtask ci --check <workflow>
+exit code 1 and the reason on stderr when a pull request can pass without vivuko guard --fast and vivuko guard policy
+"""
+plan = ["§25.2", "§19"]
+depends_on = ["self-hosting", "guard-policy-scopes"]
+agent_surface = "none: a CI job"

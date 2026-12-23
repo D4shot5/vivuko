@@ -1,0 +1,25 @@
+id = "loaders-ssr"
+title = "Loaders run in parallel and the page is sent whole"
+kind = "build"
+week = 5
+lane = "dev"
+days = 1.5
+goal = "All loaders of a route chain run at the same time, the page renders completely before the first byte is sent, and every value in it is escaped."
+crates = ["vivuko-server", "vivuko-render", "vivuko-macros"]
+api = """
+#[loader]
+async fn load(id: PostId, db: Db) -> Result<Post>
+#[layout]
+fn layout(site: Site, children: View) -> View
+#[page]
+fn page(post: Post) -> View
+chain![root { load, layout }, post { load, page }] -> Chain
+impl AppParts { pub fn page(self, path: &str, chain: Chain) -> AppParts }
+impl View { pub fn text(value: impl Display) -> View; pub fn element(tag: &'static str, children: Vec<View>) -> View }
+pub struct Chain
+"""
+codes = ["S0401"]
+plan = ["§8.1", "§10"]
+depends_on = ["extractors", "route-layouts"]
+agent_surface = "cli: vivuko check --json reports S0401"
+skill = "vivuko-data"

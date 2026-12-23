@@ -1,0 +1,27 @@
+id = "vivuko-toml-v1"
+title = "Vivuko.toml v1, frozen"
+kind = "build"
+week = 4
+lane = "agents"
+days = 1.0
+goal = "Vivuko.toml has one frozen schema that already reserves [ext.<name>], [use], and agent tokens with their scopes and limits."
+crates = ["vivuko"]
+paths = ["schemas/vivuko-toml.v1.json", "Vivuko.toml.example"]
+api = """
+schemas/vivuko-toml.v1.json and Vivuko.toml.example
+pub fn vivuko::config::check(text: &str) -> Report
+
+edition = "…"
+[env.<name>]
+[agent] enabled = true
+[agent.tokens.<name>] token = "${NAME}", scopes = ["posts:write"]
+[guard]
+[use] cache = "redis"
+[ext.<name>]
+a value outside every table is a key of the app's own Config
+"""
+plan = ["§25.5", "§33.1"]
+freezes = ["vivuko-toml.v1"]
+depends_on = ["config-secret"]
+agent_surface = "cli: vivuko check --json reports S0905 for an unknown key"
+skill = "vivuko-debug"

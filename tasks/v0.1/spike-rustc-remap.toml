@@ -1,0 +1,13 @@
+id = "spike-rustc-remap"
+title = "Spike S5: rustc errors on the user's line"
+kind = "spike"
+spike = "S5"
+pass = "All 10 fixture errors point at the user's line and column."
+fallback = "Keep rustc's message and location, and append the S code as a note."
+week = 3
+lane = "dev"
+days = 1.0
+goal = "We know whether rustc's JSON errors from expanded code can be moved to the line the user wrote."
+paths = ["docs/spikes/rustc-remap"]
+plan = ["§25.4", "§15"]
+agent_surface = "none: a decision record, read as Markdown"

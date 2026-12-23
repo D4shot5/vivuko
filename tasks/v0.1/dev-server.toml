@@ -1,0 +1,20 @@
+id = "dev-server"
+title = "vivuko dev"
+kind = "build"
+week = 8
+lane = "agents"
+days = 2.0
+goal = "vivuko dev builds, serves and reloads after an edit, and shows a build error with its code instead of a stale page."
+crates = ["vivuko-dev", "vivuko-cli", "vivuko-testing"]
+api = """
+vivuko dev [--port <n>] [--json]
+impl FixtureApp { pub async fn dev(&self, args: &[&str]) -> Result<DevRun> }
+impl DevRun { pub fn url(&self) -> &str; pub async fn settle(&mut self) -> Result<vivuko_diag::Report>; pub async fn get(&self, path: &str) -> Result<(u16, String)> }
+settle waits until every edit so far is built, and returns the report of that build; dropping DevRun stops the server
+"""
+codes = ["D0102"]
+plan = ["§8.5", "§2"]
+adrs = ["ADR-0001"]
+depends_on = ["app-entry", "dev-mcp-skeleton", "rustc-remap", "dev-mcp-full", "view-static"]
+agent_surface = "mcp: errors.latest after a failed rebuild"
+skill = "vivuko-debug"

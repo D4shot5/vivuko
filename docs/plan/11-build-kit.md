@@ -8,10 +8,15 @@
 > Everything the dev and the coding agents need to start building on day 1: what a ready task looks like, how guards run before `vivuko` exists, which unknowns get spiked first, which specs freeze before the code that uses them, and who works on what in parallel. A milestone doesn't start until its readiness check passes.
 
 ### 25.1 Ready and done (every framework task)
-**Ready:** a task file `tasks/<milestone>/<id>.toml` with:
-- goal, crates touched, public API sketch, diag codes it adds, the specs it reads ([§25.5](#255-specs-freeze-before-the-code-that-uses-them)), `depends_on`
-- acceptance tests written first and approved by the dev; locked by CODEOWNERS on `tasks/**/accept/**` until `G9-ACCEPTANCE-EDIT` ships in v0.3
-- size ≤ 2 days of agent work; bigger tasks get split before they start
+**Ready:** a task file `tasks/<milestone>/<id>.toml` in the `vivuko.task/1` format ([`schemas/task.v1.json`](../../schemas/task.v1.json)), where the milestone folder is `vN.N`:
+- what: `id` (the file name), `title`, `goal`, `kind` (`build` or `spike`), `api` (the public API sketch or the command line)
+- when: `week` (the week the task starts), `lane` (`dev` or `agents`), `days` (at most 2; a bigger task is split before it starts), `depends_on`
+- where: `crates` and `paths` it changes, at least one of them
+- links: `codes` it adds, `plan` sections, `adrs`, the specs it `reads` and `freezes` ([§25.5](#255-specs-freeze-before-the-code-that-uses-them))
+- `agent_surface`: how an agent reaches the result (`mcp: ` or `cli: `, with the `skill` that teaches it), or `none: ` and why there is nothing to reach (D33)
+- a spike also has `spike` (its number in [§25.4](#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)), `pass` and `fallback`, may leave `api` out and has no accept file
+
+A build task also has acceptance tests, written first and approved by the dev, in `tasks/<milestone>/accept/<id>.rs`. The file is one `#[cfg(test)] mod tests`, because Clippy rejects tests and `unwrap` outside one. Each test name is a sentence, so the dev can approve the list that `cargo xtask plan-check --tests` prints. The file isn't compiled at first, because the API it calls doesn't exist yet. The task's first commit adds it to its crate as a `[[test]]` target with `path`, and it fails; the task is done when it passes unchanged. A change to an accept file needs the owner: CODEOWNERS locks `tasks/**/accept/` until `G9-ACCEPTANCE-EDIT` ships in v0.3.
 
 **Done:**
 - acceptance tests green; guards green (`cargo xtask guard` before the switch-over, `vivuko guard` after)
@@ -83,6 +88,7 @@ Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 
 | `.vivuko/fallbacks.toml` | `schemas/fallbacks.v1.json` (draft in v0.0) | v0.2 week 13, with the first fallback in runtime-js |
 | `.vivuko/guard/ratchet.toml` | `schemas/ratchet.v1.json` (draft in v0.0) | v0.2 week 17, before it is enforced; the week-8 baseline uses the draft |
 | `vivuko.manifest/1` | `schemas/manifest.v1.json` (draft in v0.0) | week 4 |
+| `tasks/**/*.toml` | `schemas/task.v1.json` (draft in v0.0) | v0.1 week 10, with the v0.2 task files |
 | `Vivuko.toml` v1 | `schemas/vivuko-toml.v1.json` + `Vivuko.toml.example` | week 4 |
 | RPC wire (`X-Vivuko-Rpc: 1`) + resumable state (`vivuko/state;v=1`) | `schemas/rpc.v1.json`, `schemas/state.v1.json` | week 6 |
 | SPA nav (`text/vnd.vivuko.nav`) | `docs/spec/nav.md` + fixtures | v0.2 week 12 |
@@ -97,7 +103,7 @@ Schedule: S1–S3 in v0.0, S4–S6 in the first week of v0.1, S8 in weeks 4–5 
 A frozen spec changes only through an RFC and a version bump with an N−1 reader ([§24.5](10-stability-and-evergreen.md#245-every-persisted-format-is-versioned-n1-is-always-readable)).
 
 ### 25.6 Critical path + parallel agent lanes
-The dev owns the critical path. Agents work lanes that depend only on frozen specs, so they never wait on it.
+The dev owns the critical path. Agents work lanes that depend on frozen specs where they can. A task that needs the critical path names it in `depends_on`, and `plan-check` keeps that order.
 
 | Milestone | Critical path (dev) | Agent lanes (parallel worktrees) |
 |---|---|---|
@@ -119,13 +125,25 @@ The dev owns the critical path. Agents work lanes that depend only on frozen spe
 - **Security:** `.github/SECURITY.md`; audit quotes requested in week 1.
 
 ### 25.8 Readiness check before every milestone
-`cargo xtask plan-check` reads `tasks/**/*.toml` and fails when:
-- a task has no acceptance tests, or depends on a later milestone
-- a task reads a spec that isn't frozen yet ([§25.5](#255-specs-freeze-before-the-code-that-uses-them))
-- a spike the milestone depends on hasn't passed or recorded its fallback ADR
-- a task is larger than 2 days
+`cargo xtask plan-check` reads `tasks/` and fails on two codes.
 
-The milestone starts only when `plan-check` is green. This is the "no gaps" rule made executable.
+`G1-TASK-ENTRY` covers the task files and the accept files. `guard --fast` runs it too. It fails when:
+- a task breaks the format ([§25.1](#251-ready-and-done-every-framework-task)) or is larger than 2 days
+- a build task has no acceptance tests, an accept file has no build task, or `rustfmt` rejects the file
+- an accept file isn't one `#[cfg(test)] mod tests`, a test isn't named as a sentence or asserts nothing, or the file holds `#[ignore]`, `todo!`, `unimplemented!` or `assert!(true)`
+- a task depends on a missing task, on itself, on a cycle, on a later milestone or on a later week
+- a task's week is outside the weeks that the heading of its milestone in [13](13-roadmap.md) gives
+- a task reads a spec that isn't frozen yet and that no task it depends on freezes ([§25.5](#255-specs-freeze-before-the-code-that-uses-them))
+- two tasks share an id, add the same code or freeze the same spec
+- a task names a plan section or an ADR that doesn't exist
+
+`G1-PLAN-READY` covers the start of the milestone. Only `plan-check` runs it, because tasks may be written before their ADRs are accepted. It fails when:
+- there is no task
+- an ADR that a task names isn't `accepted`: a spike the task builds on hasn't passed or recorded its fallback
+
+After the findings it prints the planned days per week and lane. The table is information and never fails. `--json` prints only the `vivuko.diag/1` report; `--tests` checks nothing and prints every task with its test names as sentences.
+
+The milestone starts only when `plan-check` is green. It checks the tasks against each other, not against the roadmap: that every line of the milestone in [13](13-roadmap.md), [14](14-week-by-week.md) and [15](15-release-matrix.md) has a task is part of the review of the task files, until v0.2 adds that link to the format.
 
 ---
 

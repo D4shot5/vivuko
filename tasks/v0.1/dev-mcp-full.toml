@@ -1,0 +1,24 @@
+id = "dev-mcp-full"
+title = "Dev MCP: errors, render, logs and traces"
+kind = "build"
+week = 7
+lane = "agents"
+days = 2.0
+goal = "An agent asks the running dev app for its latest errors, a rendered page, logs and a trace, with secrets removed."
+crates = ["vivuko-agent"]
+api = """
+impl TestApp { pub fn dev_agent(&self) -> DevAgent }
+
+errors.latest {}               answer: a vivuko.diag/1 report, newest first
+errors.explain {"code": "…"}   answer: the registry entry
+errors.codes {}                answer: {"codes": [{"code": "…", "title": "…"}]}
+render {"path": "/posts"}      answer: {"status": 200, "html": "…"}
+logs {"request_id": "…"}       answer: {"lines": [ log lines ]}
+trace {"request_id": "…"}      answer: {"spans": [{"name": "GET /posts"}]}
+a Secret from the config is replaced by [redacted] in every answer; that is every agent token and every Secret<T> field of a #[derive(Config)] struct the app loads
+"""
+plan = ["§15", "§16"]
+reads = ["diag.v1"]
+depends_on = ["dev-mcp-skeleton", "otel-basic", "diag-emitter", "test-app"]
+agent_surface = "mcp: errors.latest, errors.explain, errors.codes, render, logs, trace"
+skill = "vivuko-debug"

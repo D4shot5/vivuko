@@ -1,0 +1,16 @@
+id = "dev-port-auto"
+title = "vivuko dev --port auto"
+kind = "build"
+week = 9
+lane = "agents"
+days = 0.5
+goal = "Several agents run the same app side by side, each on its own free port."
+crates = ["vivuko-dev"]
+api = """
+with --port auto, vivuko dev prints the address http://127.0.0.1:<port>; a taken --port <n> is D0101 with evidence.port
+"""
+codes = ["D0101"]
+plan = ["§18", "§8.5"]
+depends_on = ["dev-server"]
+agent_surface = "cli: vivuko dev --port auto --json with --port auto, vivuko dev prints the address"
+skill = "vivuko-debug"

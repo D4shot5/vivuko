@@ -1,0 +1,16 @@
+id = "stateless-lints"
+title = "Guard rules for hidden state and silent matches"
+kind = "build"
+week = 6
+lane = "agents"
+days = 1.0
+goal = "vivuko check finds a changeable static outside the allowed places and a catch-all arm on the workspace's own enum."
+crates = ["vivuko-guard"]
+api = """
+G4-GLOBAL-MUTABLE-STATE is on the line of the static, G4-WILDCARD-OWN-ENUM on the line of the arm
+"""
+codes = ["G4-GLOBAL-MUTABLE-STATE", "G4-WILDCARD-OWN-ENUM"]
+plan = ["§20", "§4.7"]
+depends_on = ["g4-server-rules"]
+agent_surface = "cli: vivuko check --json"
+skill = "vivuko-guard-fix"

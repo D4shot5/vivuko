@@ -1,0 +1,15 @@
+id = "compile-probe"
+title = "Tests that say: this must not compile"
+kind = "build"
+week = 3
+lane = "agents"
+days = 0.5
+goal = "A test compiles a piece of source against our crates and reads whether it passed, the code and the line."
+crates = ["vivuko-testing"]
+api = """
+pub fn compile(source: &str) -> Result<Compiled>
+impl Compiled { pub fn passes(&self) -> bool; pub fn code(&self) -> Option<&str>; pub fn line(&self) -> Option<u32>; pub fn message(&self) -> &str }
+pub fn run(source: &str) -> Result<String>
+"""
+plan = ["§19"]
+agent_surface = "none: a test helper; vivuko-testing teaches it"

@@ -1,0 +1,19 @@
+id = "errors-head"
+title = "Error boundaries and the document head"
+kind = "build"
+week = 5
+lane = "dev"
+days = 1.0
+goal = "A failing loader shows the nearest layout's error page with the right status, and the innermost title and meta tags win."
+crates = ["vivuko-server", "vivuko-render"]
+api = """
+#[error_page]
+fn error(failure: Failure) -> View
+impl Failure { pub fn status(&self) -> u16; pub fn code(&self) -> &str; pub fn request_id(&self) -> &str }
+chain![root { load, layout, error }, post { load, page }]
+impl View { pub fn title(text: &str) -> View; pub fn meta(name: &str, content: &str) -> View }
+"""
+plan = ["§8.1", "§15"]
+depends_on = ["loaders-ssr"]
+agent_surface = "mcp: errors.latest on the dev MCP server"
+skill = "vivuko-debug"

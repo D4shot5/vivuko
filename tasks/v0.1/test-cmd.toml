@@ -1,0 +1,19 @@
+id = "test-cmd"
+title = "vivuko test"
+kind = "build"
+week = 8
+lane = "agents"
+days = 1
+goal = "vivuko test runs the app's tests, or only those of one route, and reports every failed test as a finding."
+crates = ["vivuko-cli"]
+api = '''
+vivuko test [route] [--json]
+the route is written as in vivuko context: posts.id
+exit code 0 when every test passes, 1 when one fails, 2 when the route doesn't exist
+--json prints one vivuko.diag/1 report; a failed test is one error at the file and line of the assert, and its message holds the test name
+'''
+plan = ["§8.5", "§19"]
+reads = ["diag.v1"]
+depends_on = ["cli-skeleton", "test-app"]
+agent_surface = "cli: vivuko test <route> --json"
+skill = "vivuko-testing"

@@ -1,0 +1,20 @@
+id = "new-app"
+title = "vivuko new minimal and api"
+kind = "build"
+week = 8
+lane = "agents"
+days = 1.5
+goal = "vivuko new writes an app that builds, passes its tests and passes the guards as written, with owners for the protected files."
+crates = ["vivuko-cli"]
+api = """
+vivuko new <app> [--template minimal|api] [--owner <login>] [--json]
+--owner is written to .github/CODEOWNERS for every protected file
+both templates start with one route, src/routes/index.rs, and a test for it
+exit code 2 and no file written when the name or template is wrong or the folder exists
+
+impl FixtureApp { pub fn enter(&self, folder: &str) -> Result<FixtureApp> }
+"""
+plan = ["§18.8", "§18.2", "§8.5"]
+depends_on = ["app-entry", "test-app", "agents-md", "view-static", "guard-fast", "test-cmd"]
+agent_surface = "cli: vivuko new <app> --template <name> --json"
+skill = "vivuko-routes"

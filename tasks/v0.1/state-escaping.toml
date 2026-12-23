@@ -1,0 +1,16 @@
+id = "state-escaping"
+title = "Escaped page state and TrustedHtml"
+kind = "build"
+week = 8
+lane = "dev"
+days = 1.0
+goal = "No value in the page state can close its script tag, and raw HTML enters a page only through sanitize."
+crates = ["vivuko-render"]
+api = """
+pub fn sanitize(html: &str) -> TrustedHtml
+impl TrustedHtml { pub fn as_str(&self) -> &str }
+"""
+plan = ["§11", "§8.6"]
+reads = ["state.v1"]
+depends_on = ["compile-probe", "view-static", "state-v1"]
+agent_surface = "none: a type; vivuko-view teaches it"

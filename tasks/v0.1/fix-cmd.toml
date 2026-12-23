@@ -1,0 +1,17 @@
+id = "fix-cmd"
+title = "vivuko fix"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1.0
+goal = "vivuko fix repairs what a machine can repair, tells what is left, and running it twice changes nothing."
+crates = ["vivuko-cli"]
+api = """
+vivuko fix [--changed] [--json]
+--json reports what is left; exit code 0 when nothing is left, 1 when an error is
+FixtureApp::copy("untidy-blog"): the blog app with findings a machine can fix
+"""
+plan = ["§18.3"]
+depends_on = ["guard-fast"]
+agent_surface = "cli: vivuko fix --changed --json"
+skill = "vivuko-guard-fix"

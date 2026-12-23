@@ -1,0 +1,17 @@
+id = "diag-emitter"
+title = "Diagnostics with evidence, fix and verify"
+kind = "build"
+week = 6
+lane = "agents"
+days = 1.5
+goal = "Every diagnostic the CLI and the app emit has evidence, a fix, what not to do and how to verify it, from the registry."
+crates = ["vivuko-diag"]
+api = """
+pub fn registry() -> &'static [Entry]
+pub fn entry(code: &str) -> Option<&'static Entry>
+pub fn emit(diagnostic: Diagnostic) -> Result<Diagnostic>
+"""
+plan = ["§15"]
+reads = ["diag.v1"]
+agent_surface = "cli: every command with --json"
+skill = "vivuko-debug"

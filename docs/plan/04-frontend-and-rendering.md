@@ -51,7 +51,7 @@ GET /posts/42
  → loaders: __root ∥ _layout ∥ {id}          tokio::try_join!
  → stream HTML: shell first; each defer() part leaves a placeholder (<?start name> fallback <?end>)
    and arrives later in the same stream as <template for="name"> (out-of-order mode)
- → + <script type="vivuko/state"> (escaped) + runtime.js (~2 KB)
+ → + <script type="vivuko/state;v=1"> (escaped) + runtime.js (~2 KB)
  → interactive immediately, no hydration
 ```
 HTTP caching per route via `#[page(cache = "…")]`.
@@ -166,7 +166,7 @@ Vivuko.toml [pwa] ─► /manifest.webmanifest  name, colors, icons resized by `
 
 ## 11. Rendering Security Details
 
-- **State escaping**: `<script type="vivuko/state">` JSON escapes `<` `>` `&` U+2028 U+2029 as `\u003c` `\u003e` `\u0026` `\u2028` `\u2029`. Proptest + fuzz: arbitrary strings never break out of the tag.
+- **State escaping**: `<script type="vivuko/state;v=1">` JSON escapes `<` `>` `&` U+2028 U+2029 as `\u003c` `\u003e` `\u0026` `\u2028` `\u2029`. Proptest + fuzz: arbitrary strings never break out of the tag.
 - **Extension state** lives in namespaced `ext.<name>` sections of the same escaped JSON; the runtime skips sections of extensions a page doesn't load ([§33.1](17-extensions-motion-3d.md#331-hooks-reserved-in-the-v1-specs)).
 - **Serialize only what handlers need**: signals referenced by actions go into state; everything else exists only as HTML.
 - **CSP (hash-based, cache-safe)**: `script-src 'self' 'sha256-…'`. The framework's only inline script (the theme script, [§12](05-ui-and-components.md#12-components--ui-library-shadcn-style)) is allowlisted by a hash computed at build; `<script type="vivuko/state">` is non-executable data. There are no per-response nonces, so SSG/ISR/CDN-cached pages stay valid and never share a nonce. No inline handlers (the runtime uses delegation, `G4-INLINE-SCRIPT`), no inline `style=""` (`G4-INLINE-STYLE`): dynamic values go through `data-*` + CSS or CSSOM in behaviors.

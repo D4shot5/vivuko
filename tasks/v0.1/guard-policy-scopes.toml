@@ -1,0 +1,21 @@
+id = "guard-policy-scopes"
+title = "No agent approves its own scope"
+kind = "build"
+week = 9
+lane = "agents"
+days = 1.5
+goal = "CI refuses a tool with a scope nobody approved, and refuses a change to the guard settings, the scope list included, without the owner."
+crates = ["vivuko-guard", "vivuko-cli"]
+api = """
+vivuko guard policy [--base <folder>] [--approved-by <login>] [--json]
+--base is the app before the change; without it, base and approvals come from the pull request CI runs for
+an approval counts when the CODEOWNERS file of the base names that login for the changed file
+every finding is an error, so the exit code is 1
+G5-SCOPE-UNKNOWN is on the line of #[tool], G9-LOOSEN on the changed line of Vivuko.toml
+"""
+codes = ["G5-SCOPE-UNKNOWN", "G9-LOOSEN"]
+plan = ["§20", "§11"]
+reads = ["manifest.v1", "vivuko-toml.v1"]
+depends_on = ["guard-fast", "mcp-tokens-scopes"]
+agent_surface = "cli: vivuko guard policy --json"
+skill = "vivuko-server-fns-tools"

@@ -1,0 +1,16 @@
+id = "rustc-remap"
+title = "rustc errors on the user's line"
+kind = "build"
+week = 6
+lane = "agents"
+days = 1.5
+goal = "An error from expanded code is shown on the line the user wrote, with the S code when we have one."
+crates = ["vivuko-cli"]
+api = """
+without --changed it also runs cargo check; each rustc error is one finding with causes[0] = { code = "E0308", source = "rustc" }
+causes[0].remapped_from = "expanded #[loader]" when rustc pointed at generated code
+"""
+plan = ["§15"]
+depends_on = ["spike-rustc-remap", "check-json", "diag-emitter", "typed-links-search", "app-entry"]
+agent_surface = "cli: vivuko check --json"
+skill = "vivuko-debug"

@@ -1,0 +1,20 @@
+id = "db-integration-bar"
+title = "The database part meets our own bar"
+kind = "build"
+week = 10
+lane = "dev"
+days = 1.0
+goal = "vivuko::db is compared with the strongest alternative on features, speed and how well agents use it, and the result is published."
+crates = ["xtask"]
+paths = ["docs/batteries"]
+api = """
+vivuko_db::bar
+pub fn judge(comparison: &str) -> Result<Verdict>
+impl Verdict { pub fn status(&self) -> Status; pub fn misses(&self) -> &[String] }
+pub enum Status { Default, Preview }
+
+docs/batteries/db.json: battery, alternatives, features, not_offered, speed, agents, adapters, status
+"""
+plan = ["§7"]
+depends_on = ["permission-tokens", "blog-sqlx", "eval-tasks"]
+agent_surface = "none: a comparison"

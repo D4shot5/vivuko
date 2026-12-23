@@ -1,0 +1,24 @@
+id = "db-pool-query"
+title = "Database pool, checked queries and transactions"
+kind = "build"
+week = 4
+lane = "agents"
+days = 2.0
+goal = "An app queries its one database, Postgres or SQLite, with SQL checked at compile time, and a transaction that fails or is dropped leaves nothing behind."
+crates = ["vivuko-db"]
+api = """
+impl Db { pub async fn connect(url: &Secret<String>) -> Result<Db>; pub async fn tx<T, F>(&self, body: F) -> Result<T> }
+vivuko::db::query!("select title from posts where id = $1", id)
+impl TestDb { pub async fn new() -> Result<TestDb>; pub fn db(&self) -> &Db }
+impl TestDb { pub async fn with_pool(size: u32, wait: Duration) -> Result<TestDb> }
+db.tx(async |tx| { query!("…").execute(tx).await?; Ok(()) }).await
+the body of tx is an AsyncFnOnce(&mut Tx) -> Result<T>
+TestDb has the table posts (id uuid, title text, summary text, likes integer)
+impl TestDb { pub async fn sqlite() -> Result<TestDb> }
+pub use vivuko::types::Uuid;
+vivuko::db::query_as!(Post, "select id, title from posts limit 10")
+"""
+codes = ["R2101"]
+plan = ["§7"]
+depends_on = ["port-contracts", "spike-test-postgres", "config-secret"]
+agent_surface = "none: a library API; vivuko-db teaches it"

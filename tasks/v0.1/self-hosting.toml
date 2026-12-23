@@ -1,0 +1,16 @@
+id = "self-hosting"
+title = "This repo runs vivuko guard --fast"
+kind = "build"
+week = 9
+lane = "dev"
+days = 0.5
+goal = "The repo's own checks run through vivuko guard --fast, and find at least what cargo xtask guard --fast found."
+crates = ["xtask", "vivuko-guard"]
+api = """
+cargo xtask guard --fast [--json] [--root <dir>]
+FixtureApp::copy("framework-repo"): a small copy of this repo with its guard rules
+"""
+plan = ["§25.2"]
+depends_on = ["guard-fast", "ratchet-exceptions"]
+agent_surface = "cli: vivuko guard --fast --json in this repo"
+skill = "vivuko-guard-fix"

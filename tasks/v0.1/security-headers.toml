@@ -1,0 +1,21 @@
+id = "security-headers"
+title = "Secure headers and a hash-based CSP by default"
+kind = "build"
+week = 4
+lane = "agents"
+days = 1.0
+goal = "Every response has secure headers, and an inline script runs only when its hash is in the policy."
+crates = ["vivuko-server"]
+api = """
+impl SecurityHeaders { pub fn new() -> SecurityHeaders; pub fn inline_script(self, source: &str) -> SecurityHeaders }
+impl<S> tower::Layer<S> for SecurityHeaders
+
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: DENY
+cross-origin-opener-policy: same-origin
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+"""
+plan = ["§11"]
+depends_on = ["foundation-deps"]
+agent_surface = "none: a default; vivuko-view teaches what it blocks"

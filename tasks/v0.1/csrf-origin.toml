@@ -1,0 +1,20 @@
+id = "csrf-origin"
+title = "Refuse cross-site writes without tokens"
+kind = "build"
+week = 4
+lane = "agents"
+days = 1.0
+goal = "A changing request from another site is refused by its Origin and Sec-Fetch-Site headers, and pages need no token."
+crates = ["vivuko-server"]
+api = """
+impl SameOrigin { pub fn new() -> SameOrigin }
+impl<S> tower::Layer<S> for SameOrigin
+
+the Origin of a changing request must name its Host, and Sec-Fetch-Site must be same-origin
+a request with a bearer token is not checked
+refused: 403 {"error": {"code": "R3002", "message": "…"}}
+"""
+codes = ["R3002"]
+plan = ["§11"]
+depends_on = ["foundation-deps"]
+agent_surface = "none: a default; the R3002 response names the fix"

@@ -20,6 +20,7 @@ Every check runs, even after one fails, so one run shows every finding.
 | `G1-SKILL-LINT` | the skills in `.agents/skills/`: frontmatter, known codes, paths that exist, listed in `AGENTS.md`; and one link per skill in `.claude/skills/` ([setup](../development/setup.md#agent-tools)) |
 | `G1-BUG-ENTRY` | every `docs/bugs/*.toml` is `vivuko.bug/1` |
 | `G1-ADR-ENTRY` | every ADR in `docs/decisions/` has the required front matter and sections |
+| `G1-TASK-ENTRY` | every `tasks/vN.N/*.toml` is `vivuko.task/1`, its order and references hold, and its accept file has real tests ([§25.8](../plan/11-build-kit.md#258-readiness-check-before-every-milestone)) |
 | `G2-CLIPPY` | `cargo clippy --workspace --all-targets --locked -- -D warnings`, with the workspace lints and `.config/clippy.toml`, which Clippy finds through `CLIPPY_CONF_DIR` in `.cargo/config.toml` |
 | `G3` | `ast-grep scan -c .vivuko/guard/sgconfig.yml` with the rules in `.vivuko/guard/rules/` (`G3-COMMENT`, `G3-COMMENT-TS`, `G3-WORKAROUND`) |
 

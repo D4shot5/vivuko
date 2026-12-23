@@ -1,0 +1,19 @@
+id = "test-environment"
+title = "Postgres 18 for tests, locally and in CI"
+kind = "build"
+week = 3
+lane = "agents"
+days = 0.5
+goal = "One command starts the test Postgres, and CI uses the same version."
+crates = ["xtask"]
+paths = ["docker-compose.test.yml", ".config/nextest.toml", ".github/workflows/ci.yml"]
+api = """
+cargo xtask test-db [--print] [--root <dir>]
+
+test-db starts docker-compose.test.yml, waits until Postgres answers, and prints its image and its URL, one per line
+--print prints the same two lines and starts nothing
+exit codes: 0 ready, 1 the compose file and ci.yml name different Postgres images, 3 docker is missing or Postgres did not answer
+"""
+plan = ["§19"]
+depends_on = ["foundation-deps"]
+agent_surface = "none: a compose file; docs/development/setup.md names the command"

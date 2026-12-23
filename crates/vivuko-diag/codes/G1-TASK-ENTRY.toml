@@ -1,0 +1,18 @@
+code = "G1-TASK-ENTRY"
+title = "Task file or accept file breaks vivuko.task/1"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "A tasks/vN.N/<id>.toml does not parse as vivuko.task/1 or holds a value outside the format; two tasks share an id, a code or a frozen spec; depends_on names no task, the task itself, a cycle, or a task planned later; week is outside the weeks of its milestone in docs/plan/; reads names a spec that is neither in schemas/frozen.sha256 nor frozen by a task it depends on; plan or adrs points at a section or ADR the docs do not have; or a build task has no tasks/vN.N/accept/<id>.rs. An accept file fails when no build task owns it, rustfmt rejects it, it is not one #[cfg(test)] mod tests, it holds no test, a test name has fewer than three underscores, a test holds no assertion, or the file holds #[ignore], todo!, unimplemented! or assert!(true)."
+mechanism = "guard --fast and plan-check parse every tasks/**/*.toml with unknown fields denied, compare the tasks with each other, docs/plan/, docs/decisions/ and schemas/frozen.sha256, and read the tests in each accept file without compiling them; a repo with no tasks/ folder passes."
+fix = "fix the field or the test the message names; split a task that needs more than 2 days"
+verify = "cargo xtask guard --fast"
+related = ["G1-PLAN-READY", "G1-ADR-ENTRY"]
+
+[[forbidden_fix]]
+pattern = "change or remove an acceptance test while building its task"
+reason = "the owner approved that test as the definition of done; a change to tasks/**/accept/ needs their review"
+
+[[forbidden_fix]]
+pattern = "drop a spec from reads or a task from depends_on while the code still uses it"
+reason = "the list tells an agent what must exist before the task starts; add the task that freezes the spec instead"

@@ -369,8 +369,8 @@ expect = { ok = "Published" }
                · routes index / new / {id} / {id}/edit · form · server fns · tool (scope proposed)
                · TestApp + role-based UI tests + the resource's scenarios (§19); green under `vivuko guard --full` as generated
 3 customize  edit the generated code: the only hand-written part of the feature
-4 every edit vivuko fix --changed && vivuko check --changed --json     < 2 s, no cargo (PostToolUse hook)
-5 turn end   vivuko guard --fast --changed --json                       < 15 s, reuses `vivuko dev`'s build (Stop hook)
+4 every edit vivuko fix --changed --hook, vivuko check --changed --hook  < 2 s, no cargo (PostToolUse hook)
+5 turn end   vivuko guard --fast --changed --hook                       < 15 s, reuses `vivuko dev`'s build (Stop hook)
 6 drift      vivuko sync: manifest, AGENTS.md blocks, sdk.ts, .sqlx/, skill copies, Python contracts
 7 ship       push → vivuko guard --full (CI) → trust.json → human reviews flagged items only → merge
 ```
@@ -379,14 +379,15 @@ expect = { ok = "Published" }
 {
   "hooks": {
     "PostToolUse": [
-      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "vivuko fix --changed --quiet && vivuko check --changed --json" }] }
+      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "vivuko fix --changed --hook" }, { "type": "command", "command": "vivuko check --changed --hook" }] }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "vivuko guard --fast --changed --json" }] }
+      { "hooks": [{ "type": "command", "command": "vivuko guard --fast --changed --hook" }] }
     ]
   }
 }
 ```
+`--hook` writes the findings to stderr and exits with 2, the only exit code Claude Code blocks on. Every other use keeps exit code 1 for findings.
 
 ### 18.2 The paved-road invariant
 - Output of every `vivuko new` template, `vivuko gen …`, `vivuko add …` and `vivuko ui add` passes `vivuko guard --full` with **zero edits**. T23 checks every template × generator combination. A guard finding in generated code is a **generator bug**, fixed in the framework, never by the agent.
