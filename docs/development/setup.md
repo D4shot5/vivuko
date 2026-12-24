@@ -49,8 +49,18 @@ Only CI runs Miri, nightly, on `vivuko-diag`. To run it locally with the pinned 
 
 ```sh
 rustup toolchain install "$(cargo xtask tools --nightly)" --profile minimal --component miri,rust-src
-cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag --locked
+MIRIFLAGS=-Zmiri-disable-isolation cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag --locked
 ```
+
+On Windows, add `--target x86_64-unknown-linux-gnu`. In PowerShell:
+
+```powershell
+rustup toolchain install "$(cargo xtask tools --nightly)" --profile minimal --component miri,rust-src
+$env:MIRIFLAGS = "-Zmiri-disable-isolation"
+cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag --locked --target x86_64-unknown-linux-gnu
+```
+
+The flag lets the tests read files of the repo, such as `crates/vivuko-diag/codes/`.
 
 ## Bun
 

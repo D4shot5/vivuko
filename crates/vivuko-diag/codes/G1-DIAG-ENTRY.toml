@@ -3,8 +3,16 @@ title = "Malformed diag registry entry"
 kind = "cause"
 severity = "error"
 since = "0.0.0"
-summary = "A file in crates/vivuko-diag/codes/ does not parse as an entry, its name differs from its code, its code fits no family, or a field breaks a rule: since, cause ids, related codes or example paths."
-mechanism = "guard --fast parses every <code>.toml with unknown fields denied, then checks each entry against the family table and the rest of the registry."
-fix = "fix the field the message names; the file is named <code>.toml"
-verify = "cargo xtask guard --fast"
-related = ["G1-DIAG-MESSAGE"]
+summary = "A file in crates/vivuko-diag/codes/ does not parse as an entry, its name differs from its code, its code fits no family, or a field breaks a rule: since, cause ids, skill, an empty field, related codes or example paths; or a diagnostic carries a code that has no entry."
+mechanism = "guard --fast parses every <code>.toml with unknown fields denied and checks each entry against the family table and the rest of the registry. The guard report and emit() look up the code of every diagnostic; emit() refuses one whose code has no entry."
+fix = "fix the field the message names; the file is named <code>.toml. A code without an entry gets its own <code>.toml"
+verify = "cargo xtask guard --fast, then rerun the test or command whose emit() was refused"
+related = ["G1-DIAG-DRIFT", "G1-DIAG-MESSAGE"]
+
+[[forbidden_fix]]
+pattern = "emit the finding under another code that already has an entry"
+reason = "a code never changes its meaning; the finding would carry the title, fix and verify of a different problem"
+
+[[forbidden_fix]]
+pattern = "copy another code's entry and change only code and title"
+reason = "summary, causes, fix and verify still describe the other problem, so an agent applies the wrong fix"

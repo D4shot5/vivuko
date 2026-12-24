@@ -184,7 +184,8 @@ pub struct ForbiddenFix {
 
 /// One registry entry: the single source for a code's messages, `vivuko explain`, docs, skills and MCP.
 ///
-/// Stored as `crates/vivuko-diag/codes/<code>.toml`, one file per code.
+/// Stored as `crates/vivuko-diag/codes/<code>.toml`, one file per code, and built into the crate from
+/// `registry.json` ([`registry`](crate::registry)).
 ///
 /// ```
 /// use vivuko_diag::{Entry, Kind};
@@ -329,10 +330,17 @@ impl Entry {
                 "set since to the first release that emits the code, such as 0.1.0",
             );
         }
-        for (field, value) in [("title", &self.title), ("summary", &self.summary)] {
-            if value.trim().is_empty() {
-                shape(format!("{code}: `{field}` is empty"), "write it");
-            }
+        for field in self.blank_fields() {
+            shape(
+                format!("{code}: {field} is empty"),
+                "write it; an optional field with nothing to say is left out",
+            );
+        }
+        if let Some(skill) = self.skill.as_deref().filter(|skill| !is_skill(skill)) {
+            shape(
+                format!("{code}: `skill` is `{skill}`; expected skill-name or skill-name#section"),
+                "use lowercase words joined by `-`, such as vivuko-debug#queries",
+            );
         }
         if self.fix.is_none() && self.causes.is_empty() {
             shape(
@@ -360,12 +368,6 @@ impl Entry {
                     "give every cause its own id",
                 );
             }
-            if cause.confirm.trim().is_empty() || cause.fix.trim().is_empty() {
-                shape(
-                    format!("{code}/{}: `confirm` or `fix` is empty", cause.id),
-                    "say how to prove the cause and how to fix it",
-                );
-            }
         }
         for related in &self.related {
             if related == code || !known.contains(related) {
@@ -376,6 +378,45 @@ impl Entry {
             }
         }
         found
+    }
+
+    fn blank_fields(&self) -> Vec<String> {
+        let own = [
+            ("title", Some(&self.title)),
+            ("summary", Some(&self.summary)),
+            ("mechanism", self.mechanism.as_ref()),
+            ("fix", self.fix.as_ref()),
+            ("verify", self.verify.as_ref()),
+        ]
+        .map(|(field, value)| (format!("`{field}`"), value));
+        let causes = self.causes.iter().flat_map(|cause| {
+            [
+                ("title", Some(&cause.title)),
+                ("confirm", Some(&cause.confirm)),
+                ("fix", Some(&cause.fix)),
+                ("example", cause.example.as_ref()),
+            ]
+            .map(|(field, value)| (format!("`{field}` of cause `{}`", cause.id), value))
+        });
+        let forbidden = self.forbidden_fixes.iter().zip(1_usize..);
+        let forbidden = forbidden.flat_map(|(forbidden, position)| {
+            [
+                ("pattern", &forbidden.pattern),
+                ("reason", &forbidden.reason),
+            ]
+            .map(|(field, value)| {
+                (
+                    format!("`{field}` of forbidden_fix {position}"),
+                    Some(value),
+                )
+            })
+        });
+        own.into_iter()
+            .chain(causes)
+            .chain(forbidden)
+            .filter(|(_, value)| value.is_some_and(|text| text.trim().is_empty()))
+            .map(|(field, _)| field)
+            .collect()
     }
 
     fn lint_wording(&self) -> Vec<Diagnostic> {
@@ -465,11 +506,18 @@ fn is_kebab(text: &str) -> bool {
         })
 }
 
+fn is_skill(text: &str) -> bool {
+    match text.split_once('#') {
+        Some((name, section)) => is_kebab(name) && is_kebab(section),
+        None => is_kebab(text),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
 
-    use super::{Cause, Entry, Family, Kind, vague_wording};
+    use super::{Cause, Entry, Family, ForbiddenFix, Kind, vague_wording};
     use crate::{Severity, codes};
 
     fn entry(code: &str) -> Entry {
@@ -603,6 +651,71 @@ mod tests {
     }
 
     #[test]
+    fn a_blank_field_is_named() {
+        let mut blank = entry("R1401");
+        blank.title = String::new();
+        blank.summary = " ".to_owned();
+        blank.mechanism = Some("\t".to_owned());
+        blank.fix = Some(String::new());
+        blank.verify = Some("\n".to_owned());
+        blank.causes = vec![
+            cause("row-gone"),
+            Cause {
+                title: String::new(),
+                confirm: " ".to_owned(),
+                fix: String::new(),
+                example: Some(String::new()),
+                ..cause("wrong-id")
+            },
+        ];
+        blank.forbidden_fixes = vec![
+            ForbiddenFix {
+                pattern: "return 200".to_owned(),
+                reason: " ".to_owned(),
+            },
+            ForbiddenFix {
+                pattern: String::new(),
+                reason: "hides the missing row".to_owned(),
+            },
+        ];
+
+        assert_eq!(
+            messages(&blank, &["R1401"]),
+            [
+                "G1-DIAG-ENTRY: R1401: `title` is empty",
+                "G1-DIAG-ENTRY: R1401: `summary` is empty",
+                "G1-DIAG-ENTRY: R1401: `mechanism` is empty",
+                "G1-DIAG-ENTRY: R1401: `fix` is empty",
+                "G1-DIAG-ENTRY: R1401: `verify` is empty",
+                "G1-DIAG-ENTRY: R1401: `title` of cause `wrong-id` is empty",
+                "G1-DIAG-ENTRY: R1401: `confirm` of cause `wrong-id` is empty",
+                "G1-DIAG-ENTRY: R1401: `fix` of cause `wrong-id` is empty",
+                "G1-DIAG-ENTRY: R1401: `example` of cause `wrong-id` is empty",
+                "G1-DIAG-ENTRY: R1401: `reason` of forbidden_fix 1 is empty",
+                "G1-DIAG-ENTRY: R1401: `pattern` of forbidden_fix 2 is empty",
+            ]
+        );
+    }
+
+    #[test]
+    fn skill_is_a_kebab_case_name_with_an_optional_section() {
+        let mut taught = entry("R1401");
+        for skill in ["vivuko-debug", "vivuko-debug#row-gone"] {
+            taught.skill = Some(skill.to_owned());
+            assert_eq!(messages(&taught, &["R1401"]), Vec::<String>::new());
+        }
+        for skill in ["", " ", "Vivuko-Debug", "vivuko debug", "a#", "#b", "a#b#c"] {
+            taught.skill = Some(skill.to_owned());
+            assert_eq!(
+                messages(&taught, &["R1401"]),
+                [format!(
+                    "G1-DIAG-ENTRY: R1401: `skill` is `{skill}`; expected skill-name or skill-name#section"
+                )]
+            );
+        }
+    }
+
+    #[test]
     fn related_codes_must_exist_and_differ() {
         let mut linked = entry("R1401");
         linked.related = vec!["R1401".to_owned(), "R3001".to_owned(), "R9001".to_owned()];
@@ -664,7 +777,7 @@ mod tests {
     #[test]
     fn describe_keeps_the_tools_own_fix_and_skips_other_codes() {
         let mut fmt = entry("G1-FMT");
-        fmt.forbidden_fixes = vec![super::ForbiddenFix {
+        fmt.forbidden_fixes = vec![ForbiddenFix {
             pattern: "#[rustfmt::skip] on the item".to_owned(),
             reason: "hides the item from the formatter".to_owned(),
         }];
