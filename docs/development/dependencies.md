@@ -6,8 +6,8 @@ sources, duplicate versions and build scripts; this file records why each one is
 
 | Crate | Version | Used by | Why | Build script |
 |---|---|---|---|---|
-| `serde` | 1.0.230 | `vivuko-diag`, `xtask` | serialization of every wire format | yes (`serde`, `serde_core`), allowed in `.config/deny.toml` |
-| `serde_json` | 1.0.157 | `vivuko-diag`, `xtask` | `vivuko.diag/1` JSON | yes (`serde_json`, `zmij`), allowed |
+| `serde` | 1.0.230 | `vivuko-diag`, `vivuko-testing`, `xtask` | serialization of every wire format | yes (`serde`, `serde_core`), allowed in `.config/deny.toml` |
+| `serde_json` | 1.0.157 | `vivuko-diag`, `vivuko-cli`, `vivuko-testing`, `xtask` | `vivuko.diag/1` JSON, `--json` answers, messages of cargo and rustc | yes (`serde_json`, `zmij`), allowed |
 | `ignore` | 0.4.35 | `xtask` | `.gitignore`-aware file walk for `G1-CONFIG-COMMENT` | via `crossbeam-*`, allowed |
 | `toml` | 1.2 (`std`, `serde`, `parse` only) | `xtask` | reads `supply-chain/audits.toml` to find `unsafe-reviewed` audits (Q27), `.vivuko/guard/tools.toml` and the diag registry `crates/vivuko-diag/codes/*.toml` | no |
 

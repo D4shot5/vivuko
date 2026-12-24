@@ -7,7 +7,7 @@
 
 ## How to use this schedule
 - **Dev column = critical path** ([§25.6](11-build-kit.md#256-critical-path--parallel-agent-lanes)). The dev also reviews the daily `needs_human` queue (≤ 30 min; if it grows past that, cut scope, don't skip review).
-- **Agents column = parallel lanes**: 2 agents in separate worktrees, only on tasks that `cargo xtask plan-check` accepts ([§25.8](11-build-kit.md#258-readiness-check-before-every-milestone)) and that read frozen specs only ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them)).
+- **Agents column = parallel lanes**: 3 agents in separate worktrees in v0.1, only on tasks that `cargo xtask plan-check` accepts ([§25.8](11-build-kit.md#258-readiness-check-before-every-milestone)) and that read frozen specs only ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them)).
 - **Fixed date, variable scope:** if a week slips, its unfinished items move to the milestone's last week, then to the next milestone or 1.1. Dates don't move ([§1](00-overview.md#1-vision--core-pillars) rules).
 - **Every milestone starts** with a green `plan-check` for its tasks and **ends** with a release, a release post and the exit review.
 - 2 devs: same order, compressed into the 2-dev milestone weeks (table at the end).

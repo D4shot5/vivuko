@@ -206,8 +206,12 @@ mod tests {
         let (loaded, _) = load(root());
         let known: BTreeSet<String> = loaded.into_iter().map(|item| item.entry.code).collect();
         let mut emitted: BTreeSet<String> = rule_ids(root()).into_iter().collect();
-        for dir in ["xtask/src", "crates/vivuko-diag/src", "crates/vivuko/src"] {
-            for text in rust_sources(&root().join(dir)) {
+        let crates = std::fs::read_dir(root().join("crates")).unwrap();
+        let sources = crates
+            .map(|entry| entry.unwrap().path().join("src"))
+            .chain([root().join("xtask/src")]);
+        for folder in sources {
+            for text in rust_sources(&folder) {
                 emitted.extend(codes_in(&text));
             }
         }
@@ -216,6 +220,7 @@ mod tests {
 
         assert!(emitted.contains("G1-DIAG-MESSAGE"));
         assert!(emitted.contains("R1401"));
+        assert!(emitted.contains("G8-TEST-TOOL"));
         assert_eq!(missing, Vec::<&String>::new());
     }
 

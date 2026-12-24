@@ -15,3 +15,12 @@ item = "write_bug"
 reason = "cargo xtask bug new writes a new docs/bugs/BUG-NNNN.toml into the repo checkout and refuses to overwrite one; xtask is a dev tool, not a stateless app instance"
 until = "2027-03-01"
 approved = "@D4shot5"
+
+[[exception]]
+id = "EXC-0003"
+rule = "clippy::disallowed_methods"
+path = "crates/vivuko-testing/src/folder.rs"
+item = "write_file"
+reason = "write_file writes any file of a copied app, both the copies FixtureApp makes and what a test passes to FixtureApp::write, below a new folder in the system's temp folder that is removed on drop; vivuko-testing runs in tests, not in an app instance"
+until = "2027-03-01"
+approved = "@D4shot5"

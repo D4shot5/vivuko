@@ -1,0 +1,25 @@
+[package]
+name = "vivuko-cli"
+description = "The vivuko command line: one output format for people and agents, always the same exit codes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "vivuko"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+vivuko-diag.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+vivuko.workspace = true
+vivuko-testing.workspace = true
+
+[lints]
+workspace = true
