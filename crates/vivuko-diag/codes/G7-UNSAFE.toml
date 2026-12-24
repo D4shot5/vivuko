@@ -18,3 +18,7 @@ id = "baseline-unreadable"
 title = "supply-chain/unsafe.json is missing or does not match schemas/unsafe.v1.json"
 confirm = "cargo xtask unsafe"
 fix = "restore supply-chain/unsafe.json from main"
+
+[[forbidden_fix]]
+pattern = "delete supply-chain/unsafe.json and run cargo xtask unsafe --update"
+reason = "with no baseline, --update saves the measured counts without comparing them, so unsafe uses added since the old baseline are accepted without an unsafe-reviewed audit"

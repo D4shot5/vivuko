@@ -1,9 +1,15 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::{self, Write};
 use std::path::Path;
+use std::process::ExitCode;
 
 use vivuko_diag::{Diagnostic, Entry, Location, codes};
 
 pub(crate) const CODES_DIR: &str = "crates/vivuko-diag/codes";
+const EMBEDDED: &str = "crates/vivuko-diag/registry.json";
+const DRIFT: &str = "G1-DIAG-DRIFT";
+const SAVE: &str = "save the registry again: in a POSIX shell `cargo xtask diag-registry > crates/vivuko-diag/registry.json`, in PowerShell `cmd /c \"cargo xtask diag-registry > crates\\vivuko-diag\\registry.json\"`";
+const BYTE_ORDER_MARK: char = '\u{feff}';
 
 pub(crate) struct Loaded {
     pub(crate) path: String,
@@ -12,17 +18,127 @@ pub(crate) struct Loaded {
 
 pub(crate) fn check(root: &Path) -> Vec<Diagnostic> {
     let (loaded, mut diagnostics) = load(root);
+    let every_file_parsed = diagnostics.is_empty();
     diagnostics.extend(lint(root, &loaded));
+    if every_file_parsed {
+        diagnostics.extend(embedded(root, &loaded));
+    }
     diagnostics
 }
 
+pub(crate) fn print(root: &Path, out: &mut impl Write, err: &mut impl Write) -> ExitCode {
+    print_entries(load(root), out, err)
+}
+
+fn print_entries(
+    (loaded, unreadable): (Vec<Loaded>, Vec<Diagnostic>),
+    out: &mut impl Write,
+    err: &mut impl Write,
+) -> ExitCode {
+    let (written, exit) = if unreadable.is_empty() {
+        let printed = render(&loaded)
+            .map_err(io::Error::other)
+            .and_then(|json| out.write_all(json.as_bytes()));
+        (printed, ExitCode::SUCCESS)
+    } else {
+        (name_each(&unreadable, err), ExitCode::FAILURE)
+    };
+    match written {
+        Ok(()) => exit,
+        Err(_) => ExitCode::from(3),
+    }
+}
+
+fn name_each(diagnostics: &[Diagnostic], err: &mut impl Write) -> io::Result<()> {
+    for diagnostic in diagnostics {
+        writeln!(err, "{}: {}", diagnostic.code, diagnostic.message)?;
+    }
+    Ok(())
+}
+
+fn render(loaded: &[Loaded]) -> serde_json::Result<String> {
+    let mut entries: Vec<&Entry> = loaded.iter().map(|item| &item.entry).collect();
+    entries.sort_by(|left, right| left.code.cmp(&right.code));
+    let mut json = serde_json::to_string_pretty(&entries)?;
+    json.push('\n');
+    Ok(json)
+}
+
+fn embedded(root: &Path, loaded: &[Loaded]) -> Option<Diagnostic> {
+    let problem = match std::fs::read_to_string(root.join(EMBEDDED)) {
+        Ok(found) => drift(&found, loaded)?,
+        Err(error) => format!("cannot be read: {error}"),
+    };
+    Some(
+        Diagnostic::error(DRIFT, format!("{EMBEDDED} {problem}"))
+            .at(start(EMBEDDED))
+            .with_fix(SAVE),
+    )
+}
+
+fn drift(found: &str, loaded: &[Loaded]) -> Option<String> {
+    let expected = match render(loaded) {
+        Ok(expected) => expected,
+        Err(error) => {
+            return Some(format!(
+                "cannot be compared: the entries of {CODES_DIR} do not serialize ({error})"
+            ));
+        }
+    };
+    if found == expected {
+        return None;
+    }
+    let unmarked = found.strip_prefix(BYTE_ORDER_MARK).unwrap_or(found);
+    let plain = unmarked.replace("\r\n", "\n");
+    if plain == expected {
+        let differences: Vec<&str> = [
+            (unmarked.len() < found.len(), "a byte order mark"),
+            (plain.len() < unmarked.len(), "CRLF line endings"),
+        ]
+        .into_iter()
+        .filter_map(|(present, name)| present.then_some(name))
+        .collect();
+        return Some(format!(
+            "holds the right entries but has {}; expected UTF-8 without a byte order mark and LF line endings",
+            differences.join(" and ")
+        ));
+    }
+    let copies: Vec<Entry> = match serde_json::from_str(&plain) {
+        Ok(copies) => copies,
+        Err(error) => return Some(format!("is not a JSON list of entries: {error}")),
+    };
+    let source = by_code(loaded.iter().map(|item| &item.entry));
+    let copy = by_code(&copies);
+    let codes: BTreeSet<&str> = source.keys().chain(copy.keys()).copied().collect();
+    let differing: Vec<&str> = codes
+        .into_iter()
+        .filter(|code| source.get(code) != copy.get(code))
+        .collect();
+    Some(if differing.is_empty() {
+        format!("holds the entries of {CODES_DIR} in another order or layout")
+    } else {
+        format!("differs from {CODES_DIR} at {}", differing.join(", "))
+    })
+}
+
+fn by_code<'a>(entries: impl IntoIterator<Item = &'a Entry>) -> BTreeMap<&'a str, &'a Entry> {
+    entries
+        .into_iter()
+        .map(|entry| (entry.code.as_str(), entry))
+        .collect()
+}
+
 pub(crate) fn load(root: &Path) -> (Vec<Loaded>, Vec<Diagnostic>) {
+    load_from(root, CODES_DIR)
+}
+
+fn load_from(root: &Path, dir: &str) -> (Vec<Loaded>, Vec<Diagnostic>) {
     let mut loaded = Vec::new();
     let mut diagnostics = Vec::new();
-    let read = match std::fs::read_dir(root.join(CODES_DIR)) {
+    let read = match std::fs::read_dir(root.join(dir)) {
         Ok(read) => read,
         Err(error) => {
-            diagnostics.push(entry_error(format!("cannot read {CODES_DIR}: {error}")));
+            diagnostics.push(entry_error(format!("cannot read {dir}: {error}")));
             return (loaded, diagnostics);
         }
     };
@@ -35,7 +151,7 @@ pub(crate) fn load(root: &Path) -> (Vec<Loaded>, Vec<Diagnostic>) {
         let name = path
             .file_name()
             .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-        let relative = format!("{CODES_DIR}/{name}");
+        let relative = format!("{dir}/{name}");
         match parse(&path) {
             Ok(entry) => loaded.push(Loaded {
                 path: relative,
@@ -48,9 +164,7 @@ pub(crate) fn load(root: &Path) -> (Vec<Loaded>, Vec<Diagnostic>) {
         }
     }
     if loaded.is_empty() && diagnostics.is_empty() {
-        diagnostics.push(entry_error(format!(
-            "{CODES_DIR} holds no <code>.toml entries"
-        )));
+        diagnostics.push(entry_error(format!("{dir} holds no <code>.toml entries")));
     }
     (loaded, diagnostics)
 }
@@ -103,10 +217,7 @@ pub(crate) fn lint(root: &Path, loaded: &[Loaded]) -> Vec<Diagnostic> {
 
 pub(crate) fn describe_all(root: &Path, diagnostics: Vec<Diagnostic>) -> Vec<Diagnostic> {
     let (loaded, _) = load(root);
-    let entries: BTreeMap<&str, &Entry> = loaded
-        .iter()
-        .map(|item| (item.entry.code.as_str(), &item.entry))
-        .collect();
+    let entries = by_code(loaded.iter().map(|item| &item.entry));
     let describe = |diagnostic: Diagnostic| match entries.get(diagnostic.code.as_str()) {
         Some(entry) => entry.describe(diagnostic),
         None => diagnostic,
@@ -141,10 +252,14 @@ fn start(path: &str) -> Location {
 mod tests {
     use std::collections::BTreeSet;
     use std::path::Path;
+    use std::process::ExitCode;
 
     use vivuko_diag::{Diagnostic, Entry, Family, Fix, Location, Report};
 
-    use super::{Loaded, describe_all, lint, load};
+    use super::{
+        Loaded, check, describe_all, drift, embedded, lint, load, load_from, print, print_entries,
+        render,
+    };
 
     fn root() -> &'static Path {
         Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
@@ -192,13 +307,183 @@ mod tests {
             .collect()
     }
 
+    fn loaded(codes: &[&str]) -> Vec<Loaded> {
+        codes
+            .iter()
+            .map(|code| Loaded {
+                path: format!("crates/vivuko-diag/codes/{code}.toml"),
+                entry: entry(code),
+            })
+            .collect()
+    }
+
     #[test]
     fn repository_registry_is_clean() {
-        let (loaded, mut diagnostics) = load(root());
-        diagnostics.extend(lint(root(), &loaded));
+        let (loaded, _) = load(root());
 
         assert!(!loaded.is_empty());
-        assert_eq!(diagnostics, Vec::new());
+        assert_eq!(check(root()), Vec::new());
+    }
+
+    #[test]
+    fn the_registry_built_into_vivuko_diag_holds_the_entries_on_disk() {
+        let (loaded, _) = load(root());
+        let mut on_disk: Vec<Entry> = loaded.into_iter().map(|item| item.entry).collect();
+        on_disk.sort_by(|left, right| left.code.cmp(&right.code));
+
+        assert_eq!(vivuko_diag::registry(), on_disk);
+    }
+
+    #[test]
+    fn rendered_registry_is_sorted_by_code_and_ends_with_one_newline() {
+        let json = render(&loaded(&["G1-TYPOS", "G1-FMT"])).unwrap();
+        let codes: Vec<String> = serde_json::from_str::<Vec<Entry>>(&json)
+            .unwrap()
+            .into_iter()
+            .map(|entry| entry.code)
+            .collect();
+
+        assert_eq!(codes, ["G1-FMT", "G1-TYPOS"]);
+        assert!(json.starts_with("[\n  {\n    \"code\": \"G1-FMT\",\n"));
+        assert!(json.ends_with("}\n]\n"));
+        assert_eq!(drift(&json, &loaded(&["G1-FMT", "G1-TYPOS"])), None);
+    }
+
+    #[test]
+    fn embedded_copy_names_the_codes_it_lacks_adds_or_changes() {
+        let mut reworded = loaded(&["G1-FMT", "G1-TYPOS", "G3-COMMENT"]);
+        if let Some(item) = reworded.first_mut() {
+            item.entry.title = "Rust code needs rustfmt".to_owned();
+        }
+        let stale = render(&reworded).unwrap();
+
+        assert_eq!(
+            drift(&stale, &loaded(&["G1-FMT", "G1-TYPOS", "R1401"])),
+            Some("differs from crates/vivuko-diag/codes at G1-FMT, G3-COMMENT, R1401".to_owned())
+        );
+    }
+
+    #[test]
+    fn embedded_copy_in_another_layout_or_not_json_is_refused() {
+        let source = loaded(&["G1-FMT", "G1-TYPOS"]);
+        let entries: Vec<&Entry> = source.iter().map(|item| &item.entry).collect();
+        let compact = serde_json::to_string(&entries).unwrap();
+
+        assert_eq!(
+            drift(&compact, &source),
+            Some(
+                "holds the entries of crates/vivuko-diag/codes in another order or layout"
+                    .to_owned()
+            )
+        );
+        assert_eq!(
+            drift("<<<<<<< HEAD", &source),
+            Some("is not a JSON list of entries: expected value at line 1 column 1".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_copy_that_differs_only_by_encoding_says_so() {
+        let source = loaded(&["G1-FMT", "G1-TYPOS"]);
+        let json = render(&source).unwrap();
+        let windows = json.replace('\n', "\r\n");
+
+        for (copy, difference) in [
+            (format!("\u{feff}{json}"), "a byte order mark"),
+            (windows.clone(), "CRLF line endings"),
+            (
+                format!("\u{feff}{windows}"),
+                "a byte order mark and CRLF line endings",
+            ),
+        ] {
+            assert_eq!(
+                drift(&copy, &source),
+                Some(format!(
+                    "holds the right entries but has {difference}; expected UTF-8 without a byte order mark and LF line endings"
+                ))
+            );
+        }
+    }
+
+    #[test]
+    fn a_marked_copy_with_other_entries_still_names_the_codes() {
+        let stale = format!("\u{feff}{}", render(&loaded(&["G1-FMT"])).unwrap());
+
+        assert_eq!(
+            drift(&stale, &loaded(&["G1-FMT", "R1401"])),
+            Some("differs from crates/vivuko-diag/codes at R1401".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_missing_copy_is_a_drift_finding_with_its_place_and_both_commands() {
+        let missing = embedded(&root().join("schemas"), &loaded(&["G1-FMT"])).unwrap();
+
+        assert_eq!(missing.code, "G1-DIAG-DRIFT");
+        assert!(
+            missing
+                .message
+                .starts_with("crates/vivuko-diag/registry.json cannot be read: "),
+            "{}",
+            missing.message
+        );
+        assert_eq!(
+            missing.location,
+            Some(Location::new("crates/vivuko-diag/registry.json", 1, 1))
+        );
+        assert_eq!(
+            missing.fix.and_then(|fix| fix.summary).as_deref(),
+            Some(
+                r#"save the registry again: in a POSIX shell `cargo xtask diag-registry > crates/vivuko-diag/registry.json`, in PowerShell `cmd /c "cargo xtask diag-registry > crates\vivuko-diag\registry.json"`"#
+            )
+        );
+    }
+
+    #[test]
+    fn print_writes_the_bytes_of_the_embedded_copy_and_exits_zero() {
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+
+        let exit = print(root(), &mut out, &mut err);
+
+        let saved = std::fs::read(root().join("crates/vivuko-diag/registry.json")).unwrap();
+        assert_eq!(exit, ExitCode::SUCCESS);
+        assert_eq!(out, saved);
+        assert_eq!(err, Vec::<u8>::new());
+    }
+
+    #[test]
+    fn print_names_each_file_that_does_not_parse_and_exits_one() {
+        let not_entries = "schemas/fixtures/bug.v1/valid";
+        let read = load_from(root(), not_entries);
+        let files = read.1.len();
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+
+        let exit = print_entries(read, &mut out, &mut err);
+
+        let named = String::from_utf8(err).unwrap();
+        assert_eq!(exit, ExitCode::FAILURE);
+        assert_eq!(out, Vec::<u8>::new());
+        assert!(files > 0);
+        assert_eq!(
+            named
+                .lines()
+                .filter(
+                    |line| line.starts_with(&format!("G1-DIAG-ENTRY: {not_entries}/"))
+                        && line.contains(".toml: not a registry entry: ")
+                )
+                .count(),
+            files,
+            "{named}"
+        );
+    }
+
+    #[test]
+    fn print_exits_three_when_the_output_cannot_be_written() {
+        let mut full = [0_u8; 8];
+
+        let exit = print(root(), &mut full.as_mut_slice(), &mut Vec::new());
+
+        assert_eq!(exit, ExitCode::from(3));
     }
 
     #[test]

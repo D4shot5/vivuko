@@ -1,0 +1,759 @@
+[
+  {
+    "code": "G0-TOOL-PIN",
+    "title": "Guard tool version differs from its pin",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "An installed guard tool reports a version other than its pin in .vivuko/guard/tools.toml, a pinned tool is missing, the file does not parse, or ci-nightly is not a dated nightly.",
+    "mechanism": "guard --full runs each pinned tool with its version flag and compares the output with the pin; CI installs exactly the pinned versions, so a local mismatch means local results can differ from CI.",
+    "cause": [
+      {
+        "id": "local-version-differs",
+        "title": "Local install is older or newer than the pin",
+        "confirm": "cargo xtask tools",
+        "fix": "install the pinned version with the cargo install --locked command in the diagnostic's fix line"
+      },
+      {
+        "id": "not-installed",
+        "title": "Pinned tool is not installed",
+        "confirm": "cargo xtask tools",
+        "fix": "cargo install --locked <crate>@<pinned version>"
+      },
+      {
+        "id": "nightly-not-dated",
+        "title": "ci-nightly is not a dated nightly",
+        "confirm": "cargo xtask tools --nightly",
+        "fix": "set toolchains.ci-nightly to nightly-YYYY-MM-DD"
+      }
+    ],
+    "forbidden_fix": [
+      {
+        "pattern": "edit the pin in tools.toml to match the locally installed version",
+        "reason": "a pin moves only in a bump PR that CI verifies; a local install is not a decision"
+      }
+    ],
+    "verify": "cargo xtask tools && cargo xtask guard --full"
+  },
+  {
+    "code": "G1-ADR-ENTRY",
+    "title": "ADR breaks the decision record format",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A file in docs/decisions/ is not named NNNN-<slug>.md, two ADRs share a number, or an ADR lacks a frontmatter key (id, title, status, date, owner, review_by, revisit_when), holds an id that differs from its file number, a status outside proposed, accepted, superseded and rejected, a malformed date or owner, a superseded_by that names no other ADR, a missing Context, Decision, Alternatives considered or Consequences section, or a placeholder left from TEMPLATE.md.",
+    "mechanism": "guard --fast reads every docs/decisions/NNNN-*.md and checks its frontmatter and headings; README.md and TEMPLATE.md are skipped.",
+    "fix": "fix the key or section the message names; start a new ADR from docs/decisions/TEMPLATE.md",
+    "forbidden_fix": [
+      {
+        "pattern": "edit an accepted ADR to record a changed decision",
+        "reason": "the record of why stays as it was; write a new ADR and mark the old one superseded"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G1-BUG-ENTRY"
+    ]
+  },
+  {
+    "code": "G1-BUG-ENTRY",
+    "title": "Bug record breaks vivuko.bug/1",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A docs/bugs/*.toml does not parse as vivuko.bug/1, its file name differs from its id, two files share an id, or a field holds a value outside the format: found_by, found_in, class, should_have_caught, or a fixed_by path that is outside the repo or does not exist.",
+    "mechanism": "guard --fast parses every docs/bugs/*.toml with unknown fields denied and checks each field against schemas/bug.v1.json; cargo xtask bug new runs the same checks before it writes a file.",
+    "fix": "fix the field the message names; create new records with cargo xtask bug new",
+    "forbidden_fix": [
+      {
+        "pattern": "set should_have_caught = \"review\" because no test was written",
+        "reason": "review is only for bugs no automated layer could catch; the record exists to add a check at the layer that missed it"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G1-ADR-ENTRY"
+    ]
+  },
+  {
+    "code": "G1-CONFIG-COMMENT",
+    "title": "Comment in a TOML, YAML or JSON file",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A config file holds a # comment (TOML, YAML) or a // or /* */ comment (JSON); the zero-comment rule covers config files too.",
+    "fix": "delete the comment; move its meaning into a schema field such as reason, an ADR or the commit message",
+    "forbidden_fix": [
+      {
+        "pattern": "turn the comment into a key nobody reads, such as _comment",
+        "reason": "a key no tool reads is a comment under another name; use a schema field a tool reads"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G3-COMMENT"
+    ]
+  },
+  {
+    "code": "G1-DIAG-DRIFT",
+    "title": "Embedded diag registry out of date",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "crates/vivuko-diag/registry.json is missing, is not a JSON list of entries, or differs from the text that cargo xtask diag-registry prints for the files in crates/vivuko-diag/codes/; the message names the codes that differ, or the byte order mark or CRLF line endings.",
+    "mechanism": "vivuko-diag embeds registry.json at compile time for registry(), entry() and emit(), so an app that ships without the repo sees that copy, not codes/*.toml. Once every file in codes/ parses, guard --fast renders them as JSON sorted by code and compares the bytes. In Windows PowerShell 5.1, > writes a byte order mark and CRLF line endings, so a file saved that way still differs.",
+    "fix": "save the registry again: in a POSIX shell `cargo xtask diag-registry > crates/vivuko-diag/registry.json`, in PowerShell `cmd /c \"cargo xtask diag-registry > crates\\vivuko-diag\\registry.json\"`",
+    "forbidden_fix": [
+      {
+        "pattern": "edit crates/vivuko-diag/registry.json by hand",
+        "reason": "codes/*.toml is the source; the next save of the registry overwrites a change made only in the copy"
+      },
+      {
+        "pattern": "change or delete a file in codes/ so it agrees with the old registry.json",
+        "reason": "that drops the new wording or code and leaves apps with the old one"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G1-DIAG-ENTRY"
+    ]
+  },
+  {
+    "code": "G1-DIAG-ENTRY",
+    "title": "Malformed diag registry entry",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A file in crates/vivuko-diag/codes/ does not parse as an entry, its name differs from its code, its code fits no family, or a field breaks a rule: since, cause ids, skill, an empty field, related codes or example paths; or a diagnostic carries a code that has no entry.",
+    "mechanism": "guard --fast parses every <code>.toml with unknown fields denied and checks each entry against the family table and the rest of the registry. The guard report and emit() look up the code of every diagnostic; emit() refuses one whose code has no entry.",
+    "fix": "fix the field the message names; the file is named <code>.toml. A code without an entry gets its own <code>.toml",
+    "forbidden_fix": [
+      {
+        "pattern": "emit the finding under another code that already has an entry",
+        "reason": "a code never changes its meaning; the finding would carry the title, fix and verify of a different problem"
+      },
+      {
+        "pattern": "copy another code's entry and change only code and title",
+        "reason": "summary, causes, fix and verify still describe the other problem, so an agent applies the wrong fix"
+      }
+    ],
+    "verify": "cargo xtask guard --fast, then rerun the test or command whose emit() was refused",
+    "related": [
+      "G1-DIAG-DRIFT",
+      "G1-DIAG-MESSAGE"
+    ]
+  },
+  {
+    "code": "G1-DIAG-MESSAGE",
+    "title": "Vague registry wording, or a diagnostic without evidence",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A title, summary, mechanism, fix or forbidden_fix reason uses a stock phrase, or says failed without naming what failed, so it tells an agent nothing about the item or the observed value; or emit() was handed a diagnostic with a blank message, or with no evidence, so no observed value proves its message.",
+    "fix": "name the item and the expected/found or observed value; before emit(), record each observed value with with_evidence(key, value)",
+    "forbidden_fix": [
+      {
+        "pattern": "swap the stock phrase for a synonym the lint does not list",
+        "reason": "the lint lists phrases, not intent; wording that still names no item is rejected in review"
+      },
+      {
+        "pattern": "attach evidence that says nothing about this finding, such as with_evidence(\"error\", true)",
+        "reason": "evidence is the value that was observed, such as the expected and the found type; error = true fits every finding, so it proves none"
+      }
+    ],
+    "verify": "cargo xtask guard --fast, then rerun the test or command whose emit() was refused",
+    "related": [
+      "G1-DIAG-ENTRY"
+    ]
+  },
+  {
+    "code": "G1-DOC",
+    "title": "Rustdoc warning",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo doc with warnings denied reports a broken intra-doc link, a bare URL or another doc warning.",
+    "fix": "fix the doc comment, or the item or link it points at",
+    "forbidden_fix": [
+      {
+        "pattern": "#![allow(rustdoc::...)] or deleting the doc comment",
+        "reason": "#[allow] is denied, and every public item keeps docs with a runnable example"
+      }
+    ],
+    "verify": "RUSTDOCFLAGS=\"-D warnings\" cargo doc --workspace --no-deps --locked"
+  },
+  {
+    "code": "G1-FMT",
+    "title": "Rust code is not rustfmt-formatted",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo fmt --all --check lists files whose formatting differs from rustfmt output.",
+    "fix": "run cargo fmt --all",
+    "forbidden_fix": [
+      {
+        "pattern": "#[rustfmt::skip] on the item",
+        "reason": "hides the item from the formatter; G3-WORKAROUND rejects it"
+      }
+    ],
+    "verify": "cargo fmt --all --check",
+    "related": [
+      "G3-WORKAROUND"
+    ]
+  },
+  {
+    "code": "G1-PLAN-READY",
+    "title": "Plan holds no task or rests on an open ADR",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "tasks/ holds no task, or a task lists an ADR in adrs whose status is proposed, superseded or rejected, so the decision it builds on can still change.",
+    "mechanism": "cargo xtask plan-check reads the status line of every ADR a task names; guard --fast does not run this check, because tasks may be written before their ADRs are accepted.",
+    "fix": "have the owner accept the ADR the message names, or point adrs at the ADR that replaced it",
+    "forbidden_fix": [
+      {
+        "pattern": "remove the ADR from adrs so plan-check passes",
+        "reason": "the task still depends on the open decision; an agent would build on something the owner has not accepted"
+      },
+      {
+        "pattern": "set status: accepted on an ADR without the owner",
+        "reason": "accepting a decision is the owner's call"
+      }
+    ],
+    "verify": "cargo xtask plan-check",
+    "related": [
+      "G1-TASK-ENTRY",
+      "G1-ADR-ENTRY"
+    ]
+  },
+  {
+    "code": "G1-RULE-ENTRY",
+    "title": "Guard rule out of step with rules.toml",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "An entry in .vivuko/guard/rules.toml breaks the vivuko.rules/1 format, names a code with no registry entry, is enforced without evidence or with a missing evidence path, or disagrees with its ast-grep rule file (a rule file with no entry, a severity that does not match the state, a retired rule that still runs); or enforced rules exceed the budget: 70 core rules in G3 to G8, 15 per extension pack.",
+    "mechanism": "guard --fast parses rules.toml with unknown fields denied, reads the id and severity of every .vivuko/guard/rules/*.yml, and compares both with the code registry; after every guard run, diagnostics from shadow and proposed rules are downgraded to warnings.",
+    "fix": "fix the entry or the rule file the message names; a new rule starts in shadow with a warning severity",
+    "forbidden_fix": [
+      {
+        "pattern": "set state = \"retired\" or \"shadow\" on a rule so a change passes",
+        "reason": "a state change is a guard change and goes through vivuko guard propose and human review (G9-LOOSEN)"
+      },
+      {
+        "pattern": "point evidence at any file that exists",
+        "reason": "evidence names the report, test or PR that shows the rule catching real code"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G1-DIAG-ENTRY"
+    ]
+  },
+  {
+    "code": "G1-SKILL-LINT",
+    "title": "Dev skill breaks the skill format",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A .agents/skills/<name>/SKILL.md has no frontmatter, an unknown key, a name that differs from its folder or is not fw-<words>, a description over 1024 chars or without \"Use when\" and \"Not for\", a body over 300 lines, a code with no registry entry, a backticked path that does not exist, or no line in AGENTS.md; or .claude/skills/<name> is missing, is a folder or points elsewhere instead of linking to ../../.agents/skills/<name> (or, in a Windows checkout without symlinks, holding that target as its text), an entry in .claude/skills has no skill, or .claude/skills itself is a link.",
+    "mechanism": "guard --fast reads every .agents/skills/*/SKILL.md, checks the frontmatter against the Agent Skills limits and the stricter ones in §17, and checks every code and path the skill names against the registry and the tree; then it reads each entry of .claude/skills without following links and compares it with the skill folders, since Claude Code reads only .claude/skills and several other agents read only .agents/skills.",
+    "fix": "fix the line the message names; a renamed file or code is renamed in the skill in the same change; a skill added, renamed or deleted in .agents/skills gets its link in .claude/skills added, renamed or deleted with it",
+    "forbidden_fix": [
+      {
+        "pattern": "drop the backticks around a path or a code so the lint skips it",
+        "reason": "the skill still sends the agent to a file or a code that is gone"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G1-DIAG-ENTRY"
+    ]
+  },
+  {
+    "code": "G1-TASK-ENTRY",
+    "title": "Task file or accept file breaks vivuko.task/1",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A tasks/vN.N/<id>.toml does not parse as vivuko.task/1 or holds a value outside the format; two tasks share an id, a code or a frozen spec; depends_on names no task, the task itself, a cycle, or a task planned later; week is outside the weeks of its milestone in docs/plan/; reads names a spec that is neither in schemas/frozen.sha256 nor frozen by a task it depends on; plan or adrs points at a section or ADR the docs do not have; or a build task has no tasks/vN.N/accept/<id>.rs. An accept file fails when no build task owns it, rustfmt rejects it, it is not one #[cfg(test)] mod tests, it holds no test, a test name has fewer than three underscores, a test holds no assertion, or the file holds #[ignore], todo!, unimplemented! or assert!(true).",
+    "mechanism": "guard --fast and plan-check parse every tasks/**/*.toml with unknown fields denied, compare the tasks with each other, docs/plan/, docs/decisions/ and schemas/frozen.sha256, and read the tests in each accept file without compiling them; a repo with no tasks/ folder passes.",
+    "fix": "fix the field or the test the message names; split a task that needs more than 2 days",
+    "forbidden_fix": [
+      {
+        "pattern": "change or remove an acceptance test while building its task",
+        "reason": "the owner approved that test as the definition of done; a change to tasks/**/accept/ needs their review"
+      },
+      {
+        "pattern": "drop a spec from reads or a task from depends_on while the code still uses it",
+        "reason": "the list tells an agent what must exist before the task starts; add the task that freezes the spec instead"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G1-PLAN-READY",
+      "G1-ADR-ENTRY"
+    ]
+  },
+  {
+    "code": "G1-TYPOS",
+    "title": "Misspelled word",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "typos found a word in code, docs or a file name that matches a known misspelling.",
+    "fix": "fix the spelling, or run typos --write-changes and review the diff",
+    "forbidden_fix": [
+      {
+        "pattern": "add the misspelled word to [workspace.metadata.typos] in Cargo.toml",
+        "reason": "the allow list is for real identifiers and acronyms; a real misspelling would stay in names and docs"
+      }
+    ],
+    "verify": "typos"
+  },
+  {
+    "code": "G2-CLIPPY",
+    "title": "Compile error or strict clippy lint",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo clippy --workspace --all-targets with warnings denied reports a compile error or a lint from the workspace set: unwrap, panic, indexing, lossy casts, #[allow], or a disallowed clock, randomness, spawn or disk write.",
+    "fix": "fix the code the lint points at; an approved exception is an exceptions.toml entry plus #[expect(lint, reason = \"EXC-NNNN\")]",
+    "forbidden_fix": [
+      {
+        "pattern": "#[allow(...)], or loosening a lint in Cargo.toml or .config/clippy.toml",
+        "reason": "#[allow] is denied, and lint config is a protected path"
+      },
+      {
+        "pattern": "replace unwrap with unwrap_or_default, .ok() or a catch-all match arm",
+        "reason": "turns an error into silent wrong data"
+      }
+    ],
+    "verify": "cargo clippy --workspace --all-targets --locked -- -D warnings"
+  },
+  {
+    "code": "G3-AST-GREP",
+    "title": "ast-grep did not run",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "The anti-slop rule scan could not start ast-grep, ast-grep printed a line that is not its JSON stream, or ast-grep scan -c .vivuko/guard/sgconfig.yml exited with an error and no error-severity finding.",
+    "cause": [
+      {
+        "id": "not-installed",
+        "title": "ast-grep is not installed",
+        "confirm": "ast-grep --version",
+        "fix": "cargo install --locked ast-grep at the version pinned in .vivuko/guard/tools.toml"
+      },
+      {
+        "id": "version-drift",
+        "title": "Installed ast-grep emits another JSON shape",
+        "confirm": "cargo xtask tools",
+        "fix": "install the pinned ast-grep version"
+      },
+      {
+        "id": "scan-failed",
+        "title": "ast-grep scan failed before it reported a finding",
+        "confirm": "ast-grep scan -c .vivuko/guard/sgconfig.yml",
+        "fix": "fix what the ast-grep error names, such as a missing .vivuko/guard/sgconfig.yml or a rule file that does not parse"
+      }
+    ],
+    "forbidden_fix": [
+      {
+        "pattern": "drop the G3 check from xtask/src/guard.rs",
+        "reason": "xtask is a protected path, and the rule scan is the whole G3 layer"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G0-TOOL-PIN"
+    ]
+  },
+  {
+    "code": "G3-COMMENT",
+    "title": "Comment in Rust code",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A // or /* */ comment in a Rust file; only /// and //! docs on public items are allowed.",
+    "fix": "delete it; say it with a name, a type or a test, and put the why in an ADR or the commit message",
+    "forbidden_fix": [
+      {
+        "pattern": "move the comment into a /// doc on a private item, or a string constant nobody reads",
+        "reason": "moves the comment instead of encoding its meaning"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G3-COMMENT-TS",
+      "G1-CONFIG-COMMENT"
+    ]
+  },
+  {
+    "code": "G3-COMMENT-TS",
+    "title": "Comment in TypeScript or JavaScript",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A // or /* */ comment in a TS or JS file under js/, including @ts-ignore and biome-ignore directives.",
+    "fix": "delete it; fix the type or lint error a directive hid, and carry the meaning in names, types and tests",
+    "forbidden_fix": [
+      {
+        "pattern": "replace @ts-ignore with an `as any` cast",
+        "reason": "silences the type checker the same way"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G3-COMMENT"
+    ]
+  },
+  {
+    "code": "G3-RULE-TEST",
+    "title": "ast-grep rule fixture mismatch",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "ast-grep test reports a rule in .vivuko/guard/rules/ that misses an invalid case or flags a valid case from its fixture in .vivuko/guard/rule-tests/.",
+    "fix": "fix the rule or the fixture so every invalid case is flagged and every valid case passes",
+    "forbidden_fix": [
+      {
+        "pattern": "delete the fixture case the rule gets wrong",
+        "reason": "the fixture is the rule's spec; dropping a case drops the coverage"
+      }
+    ],
+    "verify": "ast-grep test -c .vivuko/guard/sgconfig.yml --skip-snapshot-tests",
+    "related": [
+      "G3-AST-GREP"
+    ]
+  },
+  {
+    "code": "G3-WORKAROUND",
+    "title": "Attribute that hides code from tools",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "#[rustfmt::skip], #[cfg(any())], #[cfg(FALSE)], #[cfg(all())] or #[cfg(not(test))] hides an item from the formatter, the compiler or the tests.",
+    "fix": "format the code, delete the dead code, or fix the item so the tests can see it",
+    "forbidden_fix": [
+      {
+        "pattern": "gate the item behind a cfg feature that is never enabled",
+        "reason": "the same dead code under another name"
+      }
+    ],
+    "verify": "cargo xtask guard --fast",
+    "related": [
+      "G1-FMT"
+    ]
+  },
+  {
+    "code": "G7-DENY",
+    "title": "cargo deny rejected the dependency tree",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo deny check found a security advisory, a banned or duplicate crate, a build script not on the allow list, a license outside the allow list, or a source other than crates.io.",
+    "cause": [
+      {
+        "id": "advisory",
+        "title": "A dependency has a security advisory",
+        "confirm": "cargo deny --locked check advisories",
+        "fix": "bump the crate to a fixed version, or replace it"
+      },
+      {
+        "id": "duplicate-version",
+        "title": "Two versions of one crate in the tree",
+        "confirm": "cargo deny --locked check bans",
+        "fix": "align the versions; a skip entry needs a line in docs/development/dependencies.md"
+      },
+      {
+        "id": "build-script",
+        "title": "A new crate has a build script",
+        "confirm": "cargo deny --locked check bans",
+        "fix": "read the build script, then add an allow-build-scripts entry in .config/deny.toml in the PR that admits the crate"
+      },
+      {
+        "id": "license",
+        "title": "A license outside the allow list",
+        "confirm": "cargo deny --locked check licenses",
+        "fix": "replace the crate"
+      }
+    ],
+    "forbidden_fix": [
+      {
+        "pattern": "ignore the advisory id in .config/deny.toml",
+        "reason": "the vulnerable code still ships"
+      }
+    ],
+    "verify": "cargo deny --locked check",
+    "related": [
+      "G7-VET"
+    ]
+  },
+  {
+    "code": "G7-SHEAR",
+    "title": "Unused dependency",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo shear found a dependency in a crate's Cargo.toml that no code in that crate uses.",
+    "fix": "remove it from the crate's Cargo.toml, and from [workspace.dependencies] and docs/development/dependencies.md when no other crate uses it",
+    "forbidden_fix": [
+      {
+        "pattern": "a dummy use statement that keeps the dependency",
+        "reason": "keeps dead code and its supply-chain cost"
+      }
+    ],
+    "verify": "cargo shear"
+  },
+  {
+    "code": "G7-UNSAFE",
+    "title": "Unsafe ratchet could not be checked",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo geiger could not start or printed output that is not its JSON, or supply-chain/unsafe.json or supply-chain/audits.toml could not be read or written.",
+    "cause": [
+      {
+        "id": "geiger-missing",
+        "title": "cargo geiger is not installed",
+        "confirm": "cargo geiger --version",
+        "fix": "cargo install --locked cargo-geiger at the version pinned in .vivuko/guard/tools.toml"
+      },
+      {
+        "id": "baseline-unreadable",
+        "title": "supply-chain/unsafe.json is missing or does not match schemas/unsafe.v1.json",
+        "confirm": "cargo xtask unsafe",
+        "fix": "restore supply-chain/unsafe.json from main"
+      }
+    ],
+    "forbidden_fix": [
+      {
+        "pattern": "delete supply-chain/unsafe.json and run cargo xtask unsafe --update",
+        "reason": "with no baseline, --update saves the measured counts without comparing them, so unsafe uses added since the old baseline are accepted without an unsafe-reviewed audit"
+      }
+    ],
+    "verify": "cargo xtask unsafe",
+    "related": [
+      "G7-UNSAFE-GROWTH",
+      "G7-UNSAFE-STALE"
+    ]
+  },
+  {
+    "code": "G7-UNSAFE-GROWTH",
+    "title": "Unsafe uses in a dependency grew",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A dependency uses unsafe more often than supply-chain/unsafe.json records, and no unsafe-reviewed audit covers its new version.",
+    "fix": "a human audits the version with cargo vet certify <crate> <version> --criteria unsafe-reviewed in the PR that admits or bumps it, then cargo xtask unsafe --update",
+    "forbidden_fix": [
+      {
+        "pattern": "run cargo xtask unsafe --update without an unsafe-reviewed audit",
+        "reason": "raises the baseline without anyone reading the new unsafe code"
+      }
+    ],
+    "verify": "cargo xtask unsafe",
+    "related": [
+      "G7-VET",
+      "G7-UNSAFE-STALE"
+    ]
+  },
+  {
+    "code": "G7-UNSAFE-STALE",
+    "title": "Unsafe baseline out of date",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "supply-chain/unsafe.json lists a crate, version or count that no longer matches the dependency tree, after a count went down or a crate left the tree.",
+    "fix": "run cargo xtask unsafe --update and commit the smaller baseline",
+    "forbidden_fix": [
+      {
+        "pattern": "edit the versions or counts in supply-chain/unsafe.json by hand",
+        "reason": "cargo xtask unsafe --update refuses to save while a crate's count grew without an unsafe-reviewed audit; a hand edit skips that refusal"
+      }
+    ],
+    "verify": "cargo xtask unsafe",
+    "related": [
+      "G7-UNSAFE-GROWTH"
+    ]
+  },
+  {
+    "code": "G7-VET",
+    "title": "Dependency without a cargo vet audit",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo vet found a crate version that no audit, imported audit or exemption covers at the criteria its users need: safe-to-deploy for shipped crates, safe-to-run for xtask.",
+    "fix": "a human reviews the code and records it with cargo vet certify, or an audit from a trusted source is imported",
+    "forbidden_fix": [
+      {
+        "pattern": "add an exemption for the new crate or version",
+        "reason": "exemptions cover only the v0.0 tree; new code needs a real audit"
+      }
+    ],
+    "verify": "cargo vet --locked",
+    "related": [
+      "G7-DENY",
+      "G7-UNSAFE-GROWTH"
+    ]
+  },
+  {
+    "code": "G8-DOCTEST",
+    "title": "Doc example does not compile or pass",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo test --doc --workspace reports a doc example that does not compile or whose assertion does not hold.",
+    "fix": "fix the example or the item it documents; every public fn keeps a runnable example",
+    "forbidden_fix": [
+      {
+        "pattern": "mark the example ignore or no_run",
+        "reason": "an example that never runs goes stale"
+      }
+    ],
+    "verify": "cargo test --doc --workspace --locked",
+    "related": [
+      "G1-DOC"
+    ]
+  },
+  {
+    "code": "G8-TEST",
+    "title": "Test failure",
+    "kind": "cause",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "cargo nextest run --workspace reports a test whose assertion does not hold or that panics.",
+    "fix": "fix the code until the test passes; change the test only when the spec it encodes changed",
+    "forbidden_fix": [
+      {
+        "pattern": "#[ignore] or deleting the test",
+        "reason": "drops the check instead of fixing the code"
+      },
+      {
+        "pattern": "loosen the assertion until it matches the wrong output",
+        "reason": "encodes the bug as the spec"
+      }
+    ],
+    "verify": "cargo nextest run --workspace --locked"
+  },
+  {
+    "code": "G8-TEST-TOOL",
+    "title": "vivuko-testing could not give a test what it needs",
+    "kind": "symptom",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A helper of vivuko-testing stopped before the test could judge anything: a fixture app or file is missing, the vivuko crates or program do not build, a probe program does not compile, fails or prints text that is not UTF-8, or a started program does not end within 60 seconds.",
+    "mechanism": "compile, run and FixtureApp return this code as an Error whose message names the app, path or command, with the stderr of cargo, rustc or the probe program.",
+    "cause": [
+      {
+        "id": "missing-app-or-file",
+        "title": "The test names an app or a file that is not there, or a path outside the app or not usable on Windows",
+        "confirm": "compare the name in the message with the folders in crates/vivuko-testing/fixtures/ or examples/",
+        "fix": "correct the name in the test, or add the fixture app"
+      },
+      {
+        "id": "crate-does-not-build",
+        "title": "A crate in crates/ does not compile",
+        "confirm": "run the cargo build command from the message in the repository root",
+        "fix": "fix the compiler error the message ends with"
+      },
+      {
+        "id": "probe-program-fails",
+        "title": "The source given to vivuko_testing::run does not compile or its main fails",
+        "confirm": "read the line and the compiler message, or the text the program wrote to stderr",
+        "fix": "correct the source in the test, or the vivuko crate it calls"
+      },
+      {
+        "id": "program-does-not-end",
+        "title": "A probe program, the vivuko program or rustc still ran after 60 seconds and was killed",
+        "confirm": "run the command from the message by hand and see what it waits for",
+        "fix": "make the program end by itself, or correct the vivuko code it waits in"
+      }
+    ],
+    "forbidden_fix": [
+      {
+        "pattern": "return early from the test when the helper gives an error",
+        "reason": "the test then passes without checking anything"
+      }
+    ],
+    "verify": "cargo nextest run -p vivuko-testing",
+    "related": [
+      "G8-TEST"
+    ]
+  },
+  {
+    "code": "R1401",
+    "title": "Resource not found",
+    "kind": "symptom",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A handler returned vivuko::not_found(): the request names a resource, such as a row id or a slug, that does not exist.",
+    "mechanism": "not_found() is an Error value with status 404, never a panic; the boundary answers 404 and logs the code with the request id.",
+    "cause": [
+      {
+        "id": "row-gone",
+        "title": "The row was deleted or never created",
+        "confirm": "query the table for the id in the request",
+        "fix": "fix the link or the caller that still sends the old id"
+      },
+      {
+        "id": "id-from-wrong-source",
+        "title": "The id comes from another table or tenant",
+        "confirm": "compare the id in the request with the row the link was built from",
+        "fix": "build the link from the row's own id"
+      }
+    ],
+    "forbidden_fix": [
+      {
+        "pattern": "return 200 with an empty or default value instead of not_found()",
+        "reason": "turns a missing row into silent wrong data"
+      },
+      {
+        "pattern": "redirect every 404 to the home page",
+        "reason": "hides broken links from logs and agents"
+      }
+    ],
+    "verify": "repeat the request: it answers 200 with the expected resource"
+  },
+  {
+    "code": "R3001",
+    "title": "Action forbidden",
+    "kind": "symptom",
+    "severity": "error",
+    "since": "0.0.0",
+    "summary": "A handler returned vivuko::forbidden(): the actor making the request lacks the permission the action requires.",
+    "mechanism": "forbidden() is an Error value with status 403, never a panic; the boundary answers 403 and records the code, never the protected data.",
+    "cause": [
+      {
+        "id": "missing-grant",
+        "title": "The actor's role does not grant the permission",
+        "confirm": "list the actor's roles and the permission the action checks",
+        "fix": "grant the role through the app's own admin flow, only when the actor should have it"
+      },
+      {
+        "id": "wrong-actor",
+        "title": "The request carries another actor's session or token",
+        "confirm": "compare the session or token subject with the intended actor",
+        "fix": "send the intended actor's credentials from the caller"
+      },
+      {
+        "id": "policy-rule",
+        "title": "The policy rejects a case it should allow",
+        "confirm": "write a policy test with this actor and resource; it answers forbidden",
+        "fix": "fix the policy rule and keep the test"
+      }
+    ],
+    "forbidden_fix": [
+      {
+        "pattern": "remove or bypass the permission check",
+        "reason": "opens the action to every actor"
+      },
+      {
+        "pattern": "grant an admin role or a * scope so the request passes",
+        "reason": "widens access far past the one permission the action needs"
+      }
+    ],
+    "verify": "repeat the request as the intended actor: it answers 2xx, and as any other actor it still answers 403"
+  }
+]

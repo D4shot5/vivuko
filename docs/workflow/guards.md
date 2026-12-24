@@ -16,6 +16,7 @@ Every check runs, even after one fails, so one run shows every finding.
 | `G1-TYPOS` | `typos --format brief` over the repo, hidden folders such as `.agents/`, `.claude/` and `.github/` included; settings in `[workspace.metadata.typos]` of `Cargo.toml` |
 | `G1-CONFIG-COMMENT` | no comments in TOML, YAML or JSON (`.git`, `target` and the `cargo vet` files are skipped) |
 | `G1-DIAG-ENTRY` | every `crates/vivuko-diag/codes/*.toml` parses, is named after its code and passes the wording lint (`G1-DIAG-MESSAGE`) |
+| `G1-DIAG-DRIFT` | `crates/vivuko-diag/registry.json`, the copy the crate embeds, is byte for byte what `cargo xtask diag-registry` prints; runs with `G1-DIAG-ENTRY`, once every entry parses |
 | `G1-RULE-ENTRY` | `.vivuko/guard/rules.toml` against the registry and the rule files |
 | `G1-SKILL-LINT` | the skills in `.agents/skills/`: frontmatter, known codes, paths that exist, listed in `AGENTS.md`; and one link per skill in `.claude/skills/` ([setup](../development/setup.md#agent-tools)) |
 | `G1-BUG-ENTRY` | every `docs/bugs/*.toml` is `vivuko.bug/1` |
