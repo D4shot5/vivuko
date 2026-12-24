@@ -1,0 +1,37 @@
+code = "G8-TEST-TOOL"
+title = "vivuko-testing could not give a test what it needs"
+kind = "symptom"
+severity = "error"
+since = "0.0.0"
+summary = "A helper of vivuko-testing stopped before the test could judge anything: a fixture app or file is missing, the vivuko crates or program do not build, a probe program does not compile, fails or prints text that is not UTF-8, or a started program does not end within 60 seconds."
+mechanism = "compile, run and FixtureApp return this code as an Error whose message names the app, path or command, with the stderr of cargo, rustc or the probe program."
+verify = "cargo nextest run -p vivuko-testing"
+related = ["G8-TEST"]
+
+[[cause]]
+id = "missing-app-or-file"
+title = "The test names an app or a file that is not there, or a path outside the app or not usable on Windows"
+confirm = "compare the name in the message with the folders in crates/vivuko-testing/fixtures/ or examples/"
+fix = "correct the name in the test, or add the fixture app"
+
+[[cause]]
+id = "crate-does-not-build"
+title = "A crate in crates/ does not compile"
+confirm = "run the cargo build command from the message in the repository root"
+fix = "fix the compiler error the message ends with"
+
+[[cause]]
+id = "probe-program-fails"
+title = "The source given to vivuko_testing::run does not compile or its main fails"
+confirm = "read the line and the compiler message, or the text the program wrote to stderr"
+fix = "correct the source in the test, or the vivuko crate it calls"
+
+[[cause]]
+id = "program-does-not-end"
+title = "A probe program, the vivuko program or rustc still ran after 60 seconds and was killed"
+confirm = "run the command from the message by hand and see what it waits for"
+fix = "make the program end by itself, or correct the vivuko code it waits in"
+
+[[forbidden_fix]]
+pattern = "return early from the test when the helper gives an error"
+reason = "the test then passes without checking anything"

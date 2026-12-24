@@ -6,7 +6,7 @@ For any other doc, start at [docs/README.md](docs/README.md).
 
 ## Milestone
 
-v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `vivuko guard` self-hosts in v0.1
+v0.1 (server core and agent tools, weeks 3–10); its tasks are in [tasks/v0.1](tasks/v0.1). The guard runner is `cargo xtask guard` until `vivuko guard` self-hosts in v0.1
 ([docs/plan/11-build-kit.md §25.2](docs/plan/11-build-kit.md#252-guards-before-vivuko-exists)).
 
 ## Crate map
@@ -15,6 +15,8 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 |---|---|---|
 | `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`, `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()`) | unit tests, doctests |
 | `crates/vivuko-diag` | `vivuko.diag/1` diagnostics in the §15 shape (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`; `kind` and `title` filled from the registry by `Entry::describe`), `Error` + `Status`, the code registry format (`Entry`, `Family`) and its wording lint | unit tests next to each module, doctests |
+| `crates/vivuko-cli` | the `vivuko` program: `Cli` and `Answer`, one output format (`--json`) and the exit codes for every command | unit tests, doctests, `tests/accept.rs` |
+| `crates/vivuko-testing` | test helpers: `compile` and `run` probe source against our crates, `FixtureApp` copies an app from `fixtures/` or `examples/` and runs the real `vivuko` program on it | unit tests, doctests, `tests/accept.rs` |
 | `crates/vivuko-diag/codes/` | the code registry: one `<code>.toml` per code; every code the repo emits needs one (`G1-DIAG-ENTRY`, `G1-DIAG-MESSAGE`) | `xtask` `diag_registry` tests |
 | `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools`, `cargo xtask plan-check [--json \| --tests]`, `cargo xtask bug new` | unit tests next to each module |
 | `docs/bugs/` | escape analysis: one `BUG-NNNN.toml` per bug that reached `main` (`vivuko.bug/1`, `G1-BUG-ENTRY`) | `xtask` `bugs` tests |
@@ -92,7 +94,8 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
   and an enforced rule names its evidence. A new rule starts in `shadow`; findings of shadow rules never block (`G1-RULE-ENTRY`).
 - **Frozen schemas don't change.** `schemas/frozen.sha256` lists them, and the `js` tests fail when one differs. A change needs an RFC and a
   new version ([§25.5](docs/plan/11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them)).
-- **Exceptions** live in `.vivuko/guard/exceptions.toml` (EXC-0001: `xtask` writes the unsafe baseline; EXC-0002: `cargo xtask bug new` writes a bug record).
+- **Exceptions** live in `.vivuko/guard/exceptions.toml` (EXC-0001: `xtask` writes the unsafe baseline; EXC-0002: `cargo xtask bug new` writes a bug record;
+  EXC-0003: `vivuko-testing` writes the files of a copied app into a temp folder).
 
 ## Protected paths (human review, CODEOWNERS)
 

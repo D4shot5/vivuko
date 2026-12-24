@@ -1,7 +1,7 @@
 # Architecture today
 
-What exists in the code at v0.0 and how the parts connect. The target design, with the server core, the macros and the CLI, is
-in [plan 02](../plan/02-architecture.md); none of that is built yet.
+What exists in the code at v0.0 and how the parts connect. The target design is in
+[plan 02](../plan/02-architecture.md); of it, only the frame of the CLI is built: the `vivuko` program has no commands yet.
 
 ## Crates
 
@@ -12,6 +12,8 @@ The Cargo workspace (`Cargo.toml`) has `crates/*` and `xtask` as members. A plai
 |---|---|---|
 | `vivuko-diag` | `serde`, `serde_json` | the `vivuko.diag/1` types (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`), the code registry format (`Entry`, `Family`, `Cause`) with its wording lint, and the framework `Error`, `Result` and `Status` |
 | `vivuko` | `vivuko-diag` | the facade apps will depend on; re-exports `vivuko_diag` as `vivuko::diag`, plus `Error`, `Result`, `Status`, `not_found()`, `forbidden()` and its own `redirect()` |
+| `vivuko-cli` | `vivuko-diag`, `serde_json` | the `vivuko` program: `Cli` runs a command and prints its `Answer` as text or, with `--json`, as one JSON document, with exit codes 0 to 3 |
+| `vivuko-testing` | `vivuko-diag`, `serde`, `serde_json` | test helpers: `compile`, `run` and `FixtureApp` ([below](#probes-and-fixture-apps)) |
 | `xtask` | `vivuko-diag`, `serde`, `serde_json`, `ignore`, `toml` | the repo tooling behind `cargo xtask`; never published |
 
 Dependencies point one way: `vivuko-diag` depends on nothing in the workspace, and every other crate may depend on it
@@ -51,7 +53,16 @@ Other `xtask` commands:
 | `cargo xtask bug new …` | writes the next `docs/bugs/BUG-NNNN.toml` |
 
 Writing files is denied by Clippy in this repo, so the two commands that write (`unsafe --update`, `bug new`) do it through
-registered exceptions `EXC-0001` and `EXC-0002`.
+registered exceptions `EXC-0001` and `EXC-0002`. `EXC-0003` covers `vivuko-testing`, which writes fixture apps into temp folders.
+
+## Probes and fixture apps
+
+`vivuko-testing` runs Cargo itself, at most once per test process for each of the two: `cargo build --lib` before the first probe
+and `cargo build --package vivuko-cli --bin vivuko` before the first `FixtureApp::run`. Cargo decides whether anything is stale and
+names the files it built, so a test never sees an old or missing one, also when only `vivuko-testing` is tested.
+
+A probe is then one `rustc` call that reads the source from stdin and gets our crates as `--extern`; its output goes to a temp
+folder of its own. The fixture apps in `crates/vivuko-testing/fixtures/` are source text: no Cargo target compiles them.
 
 ## The JS workspace
 

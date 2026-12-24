@@ -16,7 +16,7 @@
 - `agent_surface`: how an agent reaches the result (`mcp: ` or `cli: `, with the `skill` that teaches it), or `none: ` and why there is nothing to reach (D33)
 - a spike also has `spike` (its number in [§25.4](#254-spikes-unknowns-first-with-fallbacks-decided-in-advance)), `pass` and `fallback`, may leave `api` out and has no accept file
 
-A build task also has acceptance tests, written first and approved by the dev, in `tasks/<milestone>/accept/<id>.rs`. The file is one `#[cfg(test)] mod tests`, because Clippy rejects tests and `unwrap` outside one. Each test name is a sentence, so the dev can approve the list that `cargo xtask plan-check --tests` prints. The file isn't compiled at first, because the API it calls doesn't exist yet. The task's first commit adds it to its crate as a `[[test]]` target with `path`, and it fails; the task is done when it passes unchanged. A change to an accept file needs the owner: CODEOWNERS locks `tasks/**/accept/` until `G9-ACCEPTANCE-EDIT` ships in v0.3.
+A build task also has acceptance tests, written first and approved by the dev, in `tasks/<milestone>/accept/<id>.rs`. The file is one `#[cfg(test)] mod tests`, because Clippy rejects tests and `unwrap` outside one. Each test name is a sentence, so the dev can approve the list that `cargo xtask plan-check --tests` prints. The file isn't compiled at first, because the API it calls doesn't exist yet. The task's first commit adds it to its crate as a `#[path]` module of the one test target `tests/accept.rs`, and it fails; the task is done when it passes unchanged. There is one target per crate and not one per task, because `unused_crate_dependencies` fires in every target that leaves a dev-dependency unused. A change to an accept file needs the owner: CODEOWNERS locks `tasks/**/accept/` until `G9-ACCEPTANCE-EDIT` ships in v0.3.
 
 **Done:**
 - acceptance tests green; guards green (`cargo xtask guard` before the switch-over, `vivuko guard` after)
@@ -121,7 +121,7 @@ The dev owns the critical path. Agents work lanes that depend on frozen specs wh
 - **Registries:** crates.io `vivuko` + `vivuko-*` as placeholder 0.0.0 crates, each with `repository` set to the active repo (crates.io's usage policy may remove crates that only hold a name, with no development activity behind them); PyPI `vivuko-py` / `vivuko-django` (free on 2026-12-14): reserve both by v0.5 as projects in a PyPI organization, and request the organization now, since PyPI admins approve new ones with no fixed timeline ([E2](12-environments.md#e2--accounts-secrets-github-settings-week-1)); domain `vivuko.dev`.
 - **Bots + services:** hosted Renovate or Dependabot, release-plz, CodSpeed, trusted publishing for crates.io and PyPI.
 - **CI:** T1 / T2 runners (Linux x86_64 + aarch64, macOS, Windows), one fixed bench machine for budgets, Postgres 18 + Redis services, cache for pinned tools.
-- **Agents:** seats for 2 agents (Claude Code + Codex CLI); API keys in a secrets vault, never in the repo; one worktree per agent; compute alerts at 80% of the monthly budget.
+- **Agents:** seats for 3 agents in v0.1 (Claude Code, Codex CLI); API keys in a secrets vault, never in the repo; one worktree per agent; compute alerts at 80% of the monthly budget.
 - **Security:** `.github/SECURITY.md`; audit quotes requested in week 1.
 
 ### 25.8 Readiness check before every milestone

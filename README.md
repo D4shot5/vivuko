@@ -138,16 +138,17 @@ There is no Node.js or npm in the toolchain. [The dependency log](docs/developme
 
 ## 📍 Project status
 
-**Current milestone: v0.0, foundations.**
+**Current milestone: v0.1, server core and agent tools.**
 
 - ✅ **In place:** the workspace, CI on Linux, macOS and Windows, the guard runner, the diagnostics registry, the first v1
   schemas, seven of them frozen, and experiments for [rebuild times](docs/decisions/0001-dev-rebuilds.md), the
   [`view!` macro](docs/decisions/0002-view-parser.md) and the [browser runtime](docs/decisions/0003-browser-runtime.md).
 - 🧾 **Planned in detail:** v0.1 is split into small tasks in [`tasks/v0.1`](tasks/v0.1), each with acceptance tests written before the code.
-- 🔨 **Still open:** some tooling and the accounts and names a release needs.
+- 🚧 **Started:** the frame of the `vivuko` program, without commands so far, and the test helpers for v0.1.
+- 🔨 **Still open from v0.0:** some tooling and the accounts and names a release needs.
 
-There is no MCP server and there are no app skills yet. They come next with the server core, in v0.1. The
-[roadmap](docs/plan/13-roadmap.md#v00-foundations-weeks-12) has the full checklist.
+There is no MCP server and there are no app skills yet. They come with the server core, in v0.1. The
+[roadmap](docs/plan/13-roadmap.md) has the full checklist.
 
 Nothing is published to crates.io yet. ⭐ Star or watch the repository to follow along.
 
@@ -210,6 +211,8 @@ cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag
 |---|---|
 | [`crates/vivuko`](crates/vivuko) | The public crate that apps will depend on |
 | [`crates/vivuko-diag`](crates/vivuko-diag) | Diagnostics, errors and the code registry |
+| [`crates/vivuko-cli`](crates/vivuko-cli) | The `vivuko` program: one output format and one set of exit codes, no commands yet |
+| [`crates/vivuko-testing`](crates/vivuko-testing) | Test helpers: compile probes and fixture apps |
 | [`xtask`](xtask) | Repository tooling behind `cargo xtask` |
 | [`js`](js) | The start of the browser runtime, its tests and the rebuild benchmark |
 | [`docs/spikes`](docs/spikes) | Throwaway prototypes that tested the riskiest ideas |
