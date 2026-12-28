@@ -13,7 +13,7 @@ works today, or records why, and only claims what exists in the tree. When the t
 | [`architecture/`](architecture/overview.md) | the code that exists today and how its parts connect | a crate, a check or a format lands |
 | [`decisions/`](decisions/README.md) | ADRs: why a decision was made, with a date to review it | a decision is made or replaced |
 | [`bugs/`](bugs/README.md) | one record per bug that reached `main` | such a bug is found or fixed |
-| [`spikes/`](spikes/README.md) | prototypes behind ADR-0002 and ADR-0003, code that is never shipped | a spike runs, or the real code replaces one |
+| [`spikes/`](spikes/README.md) | prototypes behind ADR-0002, ADR-0003 and ADR-0006, code that is never shipped | a spike runs, or the real code replaces one |
 
 Outside `docs/`:
 

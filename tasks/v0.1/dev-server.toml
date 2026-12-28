@@ -14,7 +14,7 @@ settle waits until every edit so far is built, and returns the report of that bu
 """
 codes = ["D0102"]
 plan = ["§8.5", "§2"]
-adrs = ["ADR-0001"]
+adrs = ["ADR-0001", "ADR-0006"]
 depends_on = ["app-entry", "dev-mcp-skeleton", "rustc-remap", "dev-mcp-full", "view-static"]
 agent_surface = "mcp: errors.latest after a failed rebuild"
 skill = "vivuko-debug"

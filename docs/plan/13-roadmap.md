@@ -161,7 +161,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 - [ ] `view!` control flow `@if` / `@for` / `@match` (own rstml custom nodes)
 - [ ] extension hooks in the v0.1 specs: `extensions[]` in the manifest and `[ext.<name>]` in `Vivuko.toml` (week 4), `ext.<name>` state sections (week 6)
 - [ ] correctness harness: invariants after every test, T25 `cancel_each_await`, T26 for the db + cache ports, the idempotency model (Q25) before the idempotency code, Miri nightly (Q23); `docs/bugs/` files from here on (`G8-BUG-LAYER` turns on with G8 in v0.2)
-- [ ] spikes S4–S6 in week 3; manifest + `Vivuko.toml` v1 frozen by week 4, RPC wire + state v1 by week 6 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
+- [ ] spikes S4–S6 in week 3 (S4 done: passed on Linux, missed on Windows, [ADR-0006](../decisions/0006-route-groups.md)); manifest + `Vivuko.toml` v1 frozen by week 4, RPC wire + state v1 by week 6 ([§25.5](11-build-kit.md#255-specs-freeze-before-the-code-that-uses-them))
 - [ ] ship-first basics ([§18](07-agent-layer.md#18-ship-first-loop-features-not-fights)): `vivuko fix`, `vivuko sync`, `vivuko status --json`; hooks split (PostToolUse `vivuko fix` + `vivuko check --changed`, Stop `vivuko guard --fast`); app layout + `#[repo]` / `db.<table>()`
 - [ ] self-hosting switch: `vivuko guard --fast` replaces `cargo xtask guard --fast` ([§25.2](11-build-kit.md#252-guards-before-vivuko-exists))
 - [ ] bug corpus for every map row whose check ships in v0.1, `G9-CLASS-UNTESTED` ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)); later milestones add entries with their checks

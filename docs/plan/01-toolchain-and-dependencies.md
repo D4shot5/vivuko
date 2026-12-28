@@ -61,12 +61,12 @@ strip = "debuginfo"                                      # symbols stay; split d
 |---|---|
 | `vivuko new --template minimal` cold build | baseline measured in v0.1, then fixed (target < 60 s) |
 | `vivuko new --template saas` cold build | tracked from v0.5, when the template exists, regression ≤ +10% per release (expect minutes, not seconds) |
-| incremental rebuild after editing one route | text and logic edits < 3 s; edits that change a type < 6 s ([ADR-0001](../decisions/0001-dev-rebuilds.md)). Spike S4 passed on Linux and missed on Windows; new limits per platform are proposed in [ADR-0006](../decisions/0006-route-groups.md) |
+| incremental rebuild after editing one route | < 3 s for text, logic and type edits. Linux meets it; on Windows the limits are < 4 s for text and logic and < 6 s for type changes until it does ([ADR-0006](../decisions/0006-route-groups.md)) |
 | markup edit → browser (HMR, no rebuild) | < 300 ms |
 | `vivuko guard --fast` on changed files | < 15 s |
 | macro expansion size per route | tracked, ≤ +10% per release |
 
-How: rustc compiles a crate as a unit, so per-route files only help incremental compilation. Spike S1 measured what helps ([ADR-0001](../decisions/0001-dev-rebuilds.md)): on Windows a **dev-only dylib** (deps + framework prebuilt, only the features the app uses) with `rust-lld`; on Linux a static build is enough; on both, splitting the routes into crates helps type changes most: in the 200-route app of spike S4 a type change took 4.4 s in place of 13.8 s on Windows and 1.8 s in place of 10.8 s on Linux ([ADR-0006](../decisions/0006-route-groups.md), proposed). HMR covers markup. Also: light proc macros ([§4.2](02-architecture.md#42-crates)), `opt-level = 1` for deps, LLD (the default linker on x86_64 Linux). Budgets come from the measured v0.1 baseline, not from guesses.
+How: rustc compiles a crate as a unit, so per-route files only help incremental compilation. Spike S1 measured what helps ([ADR-0001](../decisions/0001-dev-rebuilds.md)): on Windows a **dev-only dylib** (deps + framework prebuilt, only the features the app uses) with `rust-lld`; on Linux a static build is enough; on both, splitting the routes into crates helps type changes most: in the 200-route app of spike S4 a type change took 4.4 s in place of 13.8 s on Windows and 1.8 s in place of 10.8 s on Linux ([ADR-0006](../decisions/0006-route-groups.md)), so `vivuko dev` builds each top-level route folder as its own crate. HMR covers markup. Also: light proc macros ([§4.2](02-architecture.md#42-crates)), `opt-level = 1` for deps, LLD (the default linker on x86_64 Linux). Budgets come from the measured v0.1 baseline, not from guesses.
 
 ### 2.1 JS policy: Rust first, Bun as the minimal fallback
 | Need | Tool | Lang |

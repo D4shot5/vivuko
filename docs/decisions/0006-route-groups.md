@@ -1,7 +1,7 @@
 ---
 id: ADR-0006
 title: Build each route group as its own crate in development
-status: proposed
+status: accepted
 date: 2026-12-24
 owner: "@D4shot5"
 review_by: 2027-03-24
@@ -67,7 +67,7 @@ third into the route group, the rest into cargo's checks.
    type limit ADR-0001 already has.
 5. The next thing to try on Windows is the binary, the largest part: keep it from being rebuilt when only a route group changed.
 
-This replaces points 4 and 5 of ADR-0001 once it is accepted.
+This replaces points 4 and 5 of ADR-0001. Its points 1 to 3 still hold.
 
 ## Alternatives considered
 
