@@ -184,13 +184,14 @@ impl Error {
         std::iter::successors(Some(first), |&error| error.source())
     }
 
-    /// The error as a `vivuko.diag/1` diagnostic: its code and message, and the `chain` down to the root
-    /// when it has a source. `kind` and `title` come from the registry ([`Entry::describe`](crate::Entry::describe)).
+    /// The error as a `vivuko.diag/1` diagnostic: its code and message, its status as the evidence `status`, and
+    /// the `chain` down to the root when it has a source. The rest comes from the registry ([`emit`](crate::emit)).
     ///
     /// ```
     /// let diagnostic = vivuko_diag::not_found().with_source("no row in posts with id = 42").to_diagnostic();
     /// assert_eq!(diagnostic.code, "R1401");
     /// assert_eq!(diagnostic.message, "the requested resource does not exist");
+    /// assert_eq!(diagnostic.evidence["status"], 404);
     /// let chain: Vec<_> = diagnostic.chain.iter().map(|link| (link.code.as_deref(), link.message.as_str())).collect();
     /// assert_eq!(chain, [
     ///     (Some("R1401"), "the requested resource does not exist"),
@@ -199,7 +200,8 @@ impl Error {
     /// ```
     #[must_use]
     pub fn to_diagnostic(&self) -> Diagnostic {
-        let mut diagnostic = Diagnostic::error(self.code, self.message.clone());
+        let mut diagnostic = Diagnostic::error(self.code, self.message.clone())
+            .with_evidence("status", self.status.as_u16());
         if self.source.is_some() {
             diagnostic.chain = self.chain().map(link).collect();
         }
@@ -350,6 +352,21 @@ mod tests {
         assert_eq!(error.chain().count(), 1);
         assert!(error.source().is_none());
         assert_eq!(error.to_diagnostic().chain, Vec::new());
+    }
+
+    #[test]
+    fn diagnostic_records_the_status_as_evidence() {
+        let unset = Error::new("R1001", "GET / exceeded 10s").to_diagnostic();
+        let denied = forbidden().to_diagnostic();
+
+        assert_eq!(
+            serde_json::Value::Object(unset.evidence),
+            serde_json::json!({ "status": 500 })
+        );
+        assert_eq!(
+            serde_json::Value::Object(denied.evidence),
+            serde_json::json!({ "status": 403 })
+        );
     }
 
     #[test]

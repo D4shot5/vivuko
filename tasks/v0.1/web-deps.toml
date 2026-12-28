@@ -6,7 +6,7 @@ lane = "agents"
 days = 1.0
 goal = "tokio, axum, tower, http, tracing, syn, quote and proc-macro2 are in the workspace, pinned, allowed by cargo deny, covered in cargo vet by an imported audit or an exemption for their locked version, and logged with a reason."
 crates = ["vivuko", "xtask"]
-paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md", ".config/deny.toml", "crates/vivuko-diag/codes/G7-UNSAFE-GROWTH.toml"]
+paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md", ".config/deny.toml", "crates/vivuko-diag/codes"]
 api = """
 pub use axum;
 pub use http;

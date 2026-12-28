@@ -1,0 +1,14 @@
+code = "G7-UNSAFE-ACCEPTED"
+title = "Unsafe growth accepted into the baseline"
+kind = "cause"
+severity = "warn"
+since = "0.0.0"
+summary = "cargo xtask unsafe --update saved a higher unsafe count for a crate, because an unsafe-reviewed audit or a cargo vet exemption covers that crate at that version."
+mechanism = "An exemption covers a version, not a count. A new feature can bring more unsafe code of the same version into the build, and the exemption covers that too."
+fix = "name the crate and both counts in the PR, so the owner sees what was accepted"
+verify = "git diff supply-chain/unsafe.json"
+related = ["G7-UNSAFE-GROWTH", "G7-UNSAFE-STALE"]
+
+[[forbidden_fix]]
+pattern = "leave the growth out of the PR text"
+reason = "an exempted crate runs unsafe code that nobody here has read; the owner has to see that there is more of it"

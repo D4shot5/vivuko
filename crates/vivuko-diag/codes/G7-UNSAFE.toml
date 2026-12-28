@@ -3,9 +3,9 @@ title = "Unsafe ratchet could not be checked"
 kind = "cause"
 severity = "error"
 since = "0.0.0"
-summary = "cargo geiger could not start, printed output that is not its JSON, counted another platform or could not parse a file, or supply-chain/unsafe.json, supply-chain/audits.toml or supply-chain/config.toml could not be read or written. A file it cannot parse is a warning; everything else is an error."
+summary = "cargo geiger could not start, printed output that is not its JSON, or counted another platform, or supply-chain/unsafe.json, supply-chain/audits.toml or supply-chain/config.toml could not be read or written."
 verify = "cargo xtask unsafe"
-related = ["G7-UNSAFE-GROWTH", "G7-UNSAFE-STALE"]
+related = ["G7-UNSAFE-GROWTH", "G7-UNSAFE-STALE", "G7-UNSAFE-UNREAD"]
 
 [[cause]]
 id = "geiger-missing"
@@ -25,8 +25,6 @@ title = "cargo geiger compiled the crates for the machine it runs on, not for th
 confirm = "cargo xtask unsafe names the target; cargo geiger --target picks the crates only, CARGO_BUILD_TARGET picks the files"
 fix = "pass CARGO_BUILD_TARGET with the target to cargo geiger in xtask/src/unsafety.rs"
 
-[[cause]]
-id = "file-not-parsed"
-title = "cargo geiger cannot parse a source file and reports zero unsafe uses for it"
-confirm = "the message names the crate, its version and the file"
-fix = "read the unsafe code of that file by hand when the crate is admitted or bumped; try again after a cargo-geiger release"
+[[forbidden_fix]]
+pattern = "delete supply-chain/unsafe.json and run cargo xtask unsafe --update"
+reason = "with no baseline, --update saves the measured counts without comparing them, so unsafe uses added since the old baseline are accepted without an unsafe-reviewed audit"

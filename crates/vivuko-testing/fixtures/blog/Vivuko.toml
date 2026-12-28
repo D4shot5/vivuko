@@ -1,0 +1,3 @@
+[guard]
+profile = "agent"
+allowed_scopes = ["posts:write"]

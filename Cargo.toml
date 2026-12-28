@@ -12,7 +12,9 @@ repository = "https://github.com/D4shot5/vivuko"
 authors = ["The vivuko contributors"]
 
 [workspace.dependencies]
+vivuko = { path = "crates/vivuko", version = "=0.0.0" }
 vivuko-diag = { path = "crates/vivuko-diag", version = "=0.0.0" }
+vivuko-testing = { path = "crates/vivuko-testing", version = "=0.0.0" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 ignore = "0.4.35"

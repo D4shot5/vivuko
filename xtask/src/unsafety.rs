@@ -23,6 +23,8 @@ const INSTALL: &str = "cargo install --locked cargo-geiger";
 const GROWTH: &str = "G7-UNSAFE-GROWTH";
 const STALE: &str = "G7-UNSAFE-STALE";
 const TOOL: &str = "G7-UNSAFE";
+const UNREAD: &str = "G7-UNSAFE-UNREAD";
+const ACCEPTED: &str = "G7-UNSAFE-ACCEPTED";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -172,7 +174,7 @@ pub(crate) fn check(root: &Path) -> Vec<Diagnostic> {
     match inputs(root) {
         Ok((measured, baseline, vetted)) => {
             let mut diagnostics = compare(&baseline, &measured.counts, &vetted);
-            diagnostics.extend(measured.unread);
+            diagnostics.extend(measured.warnings);
             diagnostics
         }
         Err(diagnostic) => vec![*diagnostic],
@@ -186,7 +188,7 @@ fn update(root: &Path) -> Vec<Diagnostic> {
             Err(diagnostic) => vec![*diagnostic],
         };
     }
-    let (measured, baseline, vetted) = match inputs(root) {
+    let (mut measured, baseline, vetted) = match inputs(root) {
         Ok(found) => found,
         Err(diagnostic) => return vec![*diagnostic],
     };
@@ -197,12 +199,34 @@ fn update(root: &Path) -> Vec<Diagnostic> {
     if !growth.is_empty() {
         return growth;
     }
+    let grown = accepted(&baseline, &measured.counts);
+    measured.warnings.extend(grown);
     save(root, measured)
+}
+
+fn accepted(baseline: &Baseline, current: &Baseline) -> Vec<Diagnostic> {
+    current
+        .crates
+        .iter()
+        .filter_map(|(name, now)| {
+            let before = baseline.crates.get(name);
+            let was = before.map_or(0, |entry| entry.used_unsafe);
+            (now.used_unsafe > was).then(|| {
+                Diagnostic::warn(
+                    ACCEPTED,
+                    format!(
+                        "{BASELINE} now holds more unsafe uses: {}",
+                        describe(name, before, Some(now))
+                    ),
+                )
+            })
+        })
+        .collect()
 }
 
 fn save(root: &Path, measured: Measured) -> Vec<Diagnostic> {
     match write_baseline(root, &measured.counts) {
-        Ok(()) => measured.unread,
+        Ok(()) => measured.warnings,
         Err(reason) => vec![Diagnostic::error(
             TOOL,
             format!("cannot write {BASELINE}: {reason}"),
@@ -212,7 +236,7 @@ fn save(root: &Path, measured: Measured) -> Vec<Diagnostic> {
 
 struct Measured {
     counts: Baseline,
-    unread: Vec<Diagnostic>,
+    warnings: Vec<Diagnostic>,
 }
 
 type Inputs = (Measured, Baseline, Vetted);
@@ -243,7 +267,7 @@ fn measure(root: &Path) -> Result<Measured, Box<Diagnostic>> {
             require_target_build(&output.text)?;
             Ok(Measured {
                 counts: parse_geiger(&output.stdout)?,
-                unread: unread_files(&output.text),
+                warnings: unread_files(&output.text),
             })
         }
         Run::Done(output) => Err(Box::new(
@@ -262,10 +286,15 @@ fn measure(root: &Path) -> Result<Measured, Box<Diagnostic>> {
 }
 
 fn require_target_build(log: &str) -> Result<(), Box<Diagnostic>> {
-    let built = log
+    let built_for_target = |line: &str| {
+        let path = line.replace(r"\\", "/");
+        path.rsplit_once("/debug/")
+            .is_some_and(|(folder, _)| folder.rsplit('/').next() == Some(TARGET))
+    };
+    if log
         .lines()
-        .any(|line| line.starts_with(ARTIFACT) && line.contains(TARGET));
-    if built {
+        .any(|line| line.starts_with(ARTIFACT) && built_for_target(line))
+    {
         return Ok(());
     }
     Err(Box::new(
@@ -293,7 +322,7 @@ fn unread_files(log: &str) -> Vec<Diagnostic> {
                 .and_then(|(_, below)| below.split_once('/'))
                 .map_or(path.as_str(), |(_, file)| file);
             Diagnostic::warn(
-                TOOL,
+                UNREAD,
                 format!("cargo geiger cannot parse {file}; {BASELINE} leaves its unsafe uses out"),
             )
             .with_fix("read the unsafe code of that file by hand when the crate is bumped")
@@ -443,8 +472,8 @@ mod tests {
     use vivuko_diag::Severity;
 
     use super::{
-        AuditsFile, Baseline, Entry, ExemptionsFile, GROWTH, STALE, Vetted, compare, parse_geiger,
-        require_target_build, unread_files,
+        ACCEPTED, AuditsFile, Baseline, Entry, ExemptionsFile, GROWTH, STALE, Vetted, accepted,
+        compare, parse_geiger, require_target_build, unread_files,
     };
 
     const VET_CONFIG: &str = "[cargo-vet]\nversion = \"0.10\"\n\n[imports.mozilla]\nurl = \"https://raw.githubusercontent.com/mozilla/supply-chain/main/audits.toml\"\n\n[policy.xtask]\ncriteria = \"safe-to-run\"\n\n[[exemptions.mio]]\nversion = \"1.2.6\"\ncriteria = \"safe-to-deploy\"\n";
@@ -610,6 +639,50 @@ mod tests {
             require_target_build("Failed to match x86_64-unknown-linux-gnu"),
             Ok(())
         );
+    }
+
+    #[test]
+    fn a_target_name_elsewhere_in_the_path_does_not_make_a_count_of_the_target() {
+        let below = |folder: &str| {
+            format!(
+                r#"{{"$message_type":"artifact","artifact":"/ci/x86_64-unknown-linux-gnu/debug/app/target/{folder}/deps/libmio-1.rmeta","emit":"metadata"}}"#
+            )
+        };
+
+        assert_ne!(require_target_build(&below("debug")), Ok(()));
+        assert_eq!(
+            require_target_build(&below("x86_64-unknown-linux-gnu/debug")),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn an_update_names_each_growth_it_accepts_also_at_the_same_version() {
+        let before = baseline(&[("serde_json", "1.0.157", 75), ("mio", "1.2.6", 181)]);
+        let after = baseline(&[
+            ("serde_json", "1.0.157", 81),
+            ("mio", "1.2.6", 180),
+            ("slab", "0.4.12", 19),
+            ("tower", "0.5.3", 0),
+        ]);
+
+        let found: Vec<(String, String)> = accepted(&before, &after)
+            .into_iter()
+            .map(|one| (one.code, one.message))
+            .collect();
+
+        assert_eq!(
+            found,
+            [
+                "serde_json: 1.0.157 (75 unsafe) -> 1.0.157 (81 unsafe)",
+                "slab: absent -> 0.4.12 (19 unsafe)",
+            ]
+            .map(|change| (
+                ACCEPTED.to_owned(),
+                format!("supply-chain/unsafe.json now holds more unsafe uses: {change}")
+            ))
+        );
+        assert_eq!(accepted(&after, &after), Vec::new());
     }
 
     #[test]

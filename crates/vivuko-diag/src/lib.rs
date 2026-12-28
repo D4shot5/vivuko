@@ -16,16 +16,19 @@
 //! assert_eq!(report.count_errors(), 1);
 //! ```
 //!
-//! It also holds the code registry format ([`Entry`], one TOML file per code under
-//! `crates/vivuko-diag/codes/`) and the framework [`Error`] that carries a registry code.
+//! It also holds the code registry: the format ([`Entry`], one TOML file per code under
+//! `crates/vivuko-diag/codes/`), the entries themselves ([`registry`], [`entry`]) and [`emit`],
+//! which completes a diagnostic from the entry of its code. The framework [`Error`] carries a registry code.
 
 mod diagnostic;
+mod emitter;
 mod error;
 mod registry;
 
 pub use diagnostic::{
     Confidence, Diagnostic, Edit, Fix, FixKind, Link, Location, Report, Severity, ToolCause,
 };
+pub use emitter::{emit, entry, registry};
 pub use error::{BoxError, Error, Result, Status, forbidden, not_found};
 pub use registry::{Cause, Entry, Family, ForbiddenFix, Kind, VAGUE_PHRASES, vague_wording};
 
@@ -45,14 +48,14 @@ pub mod codes {
     /// ```
     pub const FORBIDDEN: &str = "R3001";
 
-    /// `G1-DIAG-ENTRY`: a registry entry is malformed.
+    /// `G1-DIAG-ENTRY`: a registry entry is malformed, or a code has none.
     ///
     /// ```
     /// assert_eq!(vivuko_diag::codes::DIAG_ENTRY, "G1-DIAG-ENTRY");
     /// ```
     pub const DIAG_ENTRY: &str = "G1-DIAG-ENTRY";
 
-    /// `G1-DIAG-MESSAGE`: registry wording names no item and no observed value.
+    /// `G1-DIAG-MESSAGE`: registry wording names no item and no observed value, or a diagnostic has a blank message or no evidence.
     ///
     /// ```
     /// assert_eq!(vivuko_diag::codes::DIAG_MESSAGE, "G1-DIAG-MESSAGE");

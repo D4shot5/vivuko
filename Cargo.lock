@@ -526,6 +526,7 @@ version = "1.55.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
 dependencies = [
+ "bytes",
  "libc",
  "mio",
  "pin-project-lite",
@@ -679,11 +680,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "vivuko-cli"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "vivuko",
+ "vivuko-diag",
+ "vivuko-testing",
+]
+
+[[package]]
 name = "vivuko-diag"
 version = "0.0.0"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "vivuko-testing"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "vivuko",
+ "vivuko-diag",
 ]
 
 [[package]]
