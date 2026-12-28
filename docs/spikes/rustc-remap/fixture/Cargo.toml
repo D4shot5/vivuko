@@ -1,0 +1,16 @@
+[package]
+name = "app"
+publish = false
+version = "0.0.0"
+edition = "2024"
+
+[workspace]
+
+[features]
+call-site = ["rt/call-site"]
+
+[dependencies]
+rt = { path = "../rt" }
+
+[build-dependencies]
+codegen = { path = "../codegen" }

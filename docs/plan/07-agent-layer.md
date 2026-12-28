@@ -112,7 +112,7 @@ Runtime (dev overlay, dev MCP, logs, OTel attributes `vivuko.error.code` / `vivu
 | Piece | What it does |
 |---|---|
 | **Error chains** | `vivuko::Error` carries `code` + `source`; every boundary (loader, fn, job, RPC, MCP) records the chain, so a timeout arrives with what caused it |
-| **rustc remap** | rustc errors whose span lands in expanded macro code are mapped back to the user's line and wrapped in an `S` code in framework terms; the original rustc code stays in `causes` |
+| **rustc remap** | macros put the code they add on the token the user wrote, so rustc reports most errors from a macro on the right line by itself. `vivuko check` moves the rest: an error in the generated router goes through its source map, a non-`Send` future goes to the value that is not `Send`, and duplicates become one finding. An error gets an `S` code in framework terms where we have one; the original rustc code stays in `causes` ([ADR-0005](../decisions/0005-rustc-remap.md), proposed) |
 | **Diagnosis rules** | `vivuko diagnose <request-id>` (and dev MCP `errors.diagnose`) runs rules over trace spans: `n_plus_one`, `tx_spans_external_call`, `lock_contention`, `slow_external`, `blocking_in_async`, `cache_stampede`, `oversized_state`, `version_skew`. A match adds the `cause` link with evidence |
 | **Root-cause grouping** | errors with the same root fingerprint share a `group`, so 143 timeouts show up as **one** problem to fix |
 | **Replay** | `vivuko diagnose --replay <request-id>` re-runs a captured **dev-only** request (inputs + seeded DB branch) to prove the fix. Captures are redacted at capture time (same rules as dev MCP), never taken in production, and deleted after 7 days |

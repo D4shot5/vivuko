@@ -1,0 +1,11 @@
+[package]
+name = "rt"
+publish = false
+version = "0.0.0"
+edition = "2024"
+
+[features]
+call-site = ["macros/call-site"]
+
+[dependencies]
+macros = { path = "../macros" }
