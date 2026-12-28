@@ -125,7 +125,7 @@ Runtime (dev overlay, dev MCP, logs, OTel attributes `vivuko.error.code` / `vivu
 | `G9-WORKAROUND-FIX` | a PR that targets an error code (named in the PR, the failing CI run or the agent session) and whose diff matches one of that code's `forbidden_fix` patterns → blocked, human review required |
 | `G9-SYMPTOM-FIX` | a diff that only touches the location of a `kind = "symptom"` code (timeouts, retries, limits) without touching a linked cause → warn + `needs_human` |
 | `G9-CODE-UNTESTED` | framework repo: a registry code with no test that triggers it (trybuild for `S`, integration test for `R`) |
-| `G1-DIAG-MESSAGE` | framework repo: message lint: must name the item + expected/found or the observed value; banned phrases ("something went wrong", "unexpected error", "failed" without an object); every code has `fix` or `cause` entries |
+| `G1-DIAG-MESSAGE` | framework repo: message lint: must name the item + expected/found or the observed value; banned phrases ("something went wrong", "unexpected error", "failed" without an object); every code has `fix` or `cause` entries. Any repo: `vivuko_diag::emit` refuses a diagnostic with a blank message or no `evidence` |
 | `G8-FIX-NO-TEST` | the fix PR proves itself red-green ([§20](09-guards-and-quality.md#20-guards-trust-layers-for-agent-built-code)) |
 
 ### Agent fix protocol (in `AGENTS.md`, `vivuko-guard-fix` and `vivuko-debug` skills)

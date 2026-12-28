@@ -10,7 +10,7 @@ The Cargo workspace (`Cargo.toml`) has `crates/*` and `xtask` as members. A plai
 
 | Crate | Depends on | Is |
 |---|---|---|
-| `vivuko-diag` | `serde`, `serde_json` | the `vivuko.diag/1` types (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`), the code registry format (`Entry`, `Family`, `Cause`) with its wording lint, and the framework `Error`, `Result` and `Status` |
+| `vivuko-diag` | `serde`, `serde_json` | the `vivuko.diag/1` types (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`), the code registry format (`Entry`, `Family`, `Cause`) with its wording lint, the registry itself (`registry()`, `entry()`), `emit()`, and the framework `Error`, `Result` and `Status` |
 | `vivuko` | `vivuko-diag` | the facade apps will depend on; re-exports `vivuko_diag` as `vivuko::diag`, plus `Error`, `Result`, `Status`, `not_found()`, `forbidden()` and its own `redirect()` |
 | `vivuko-cli` | `vivuko-diag`, `serde_json` | the `vivuko` program: `Cli` runs a command and prints its `Answer` as text or, with `--json`, as one JSON document, with exit codes 0 to 3 |
 | `vivuko-testing` | `vivuko-diag`, `serde`, `serde_json` | test helpers: `compile`, `run` and `FixtureApp` ([below](#probes-and-fixture-apps)) |
@@ -24,16 +24,23 @@ Dependencies point one way: `vivuko-diag` depends on nothing in the workspace, a
 
 1. **Registry.** Each code has one file, `crates/vivuko-diag/codes/<code>.toml`: title, kind, severity, summary, fix,
    `verify`, causes and forbidden fixes. `Family::of` sorts a code into a family by its shape (`S`, `R`, `D`, `G`, `APP`, `EXT`).
+   `crates/vivuko-diag/registry.json` holds the same entries as one JSON list, sorted by code. The crate embeds that file, so
+   `registry()` and `entry(code)` work in an app that ships without the repo.
 2. **Emit.** A check builds a `Diagnostic` with a code, a message, and optionally a `Location` and a `Fix`. In library code,
-   `vivuko::not_found()` builds an `Error` with code `R1401` and status 404.
+   `vivuko::not_found()` builds an `Error` with code `R1401` and status 404; `Error::to_diagnostic` records the status as
+   the evidence `status`.
 3. **Rule state.** The guard looks up each code in `.vivuko/guard/rules.toml`: `proposed` and `shadow` findings become warnings,
    and findings of a `retired` rule become an error ([guards](../workflow/guards.md#rule-states)).
 4. **Describe.** `Entry::describe` fills `kind` and `title` from the registry, and `verify`, `skill`, forbidden fixes and a
-   fix where the diagnostic has none. A code with no entry yields a `G1-DIAG-ENTRY` error.
+   fix where the diagnostic has none. A code with no entry yields a `G1-DIAG-ENTRY` error. Outside the guard, `emit` does
+   this for one diagnostic: it refuses a code with no entry (`G1-DIAG-ENTRY`) and a diagnostic with a blank message or no
+   evidence (`G1-DIAG-MESSAGE`), and a code that lists causes instead of one fix gets a fix that names them and points at
+   `vivuko explain <code>`, a command planned for v0.1. Nothing calls `emit` yet; the CLI and the app will, in v0.1.
 5. **Report.** All diagnostics go into one `Report` (`schema: "vivuko.diag/1"`), printed as text or, with `--json`, as JSON that
    matches [schemas/diag.v1.json](../../schemas/diag.v1.json).
 
-The registry is checked twice: by `G1-DIAG-ENTRY` in the guard, and by the `diag_registry` tests in `xtask`.
+The registry is checked twice: by `G1-DIAG-ENTRY` in the guard, and by the `diag_registry` tests in `xtask`. Both fail when
+`registry.json` differs from the TOML files; the guard reports that as `G1-DIAG-DRIFT`.
 
 ## The guard pipeline
 
@@ -50,6 +57,7 @@ Other `xtask` commands:
 | `cargo xtask unsafe [--update]` | counts unsafe uses per dependency with `cargo geiger` and compares them with `supply-chain/unsafe.json` |
 | `cargo xtask tools [--json \| --install-spec \| --nightly]` | compares installed tools with `.vivuko/guard/tools.toml`, or prints pins for CI |
 | `cargo xtask plan-check [--json \| --tests]` | checks `tasks/` before a milestone starts and prints the planned days per week; `--tests` lists every acceptance test as a sentence |
+| `cargo xtask diag-registry` | prints the registry as the JSON that `crates/vivuko-diag/registry.json` must hold; it writes no file |
 | `cargo xtask bug new …` | writes the next `docs/bugs/BUG-NNNN.toml` |
 
 Writing files is denied by Clippy in this repo, so the two commands that write (`unsafe --update`, `bug new`) do it through

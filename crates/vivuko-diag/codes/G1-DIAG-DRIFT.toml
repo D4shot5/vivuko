@@ -1,0 +1,18 @@
+code = "G1-DIAG-DRIFT"
+title = "Embedded diag registry out of date"
+kind = "cause"
+severity = "error"
+since = "0.0.0"
+summary = "crates/vivuko-diag/registry.json is missing, is not a JSON list of entries, or differs from the text that cargo xtask diag-registry prints for the files in crates/vivuko-diag/codes/; the message names the codes that differ, or the byte order mark or CRLF line endings."
+mechanism = "vivuko-diag embeds registry.json at compile time for registry(), entry() and emit(), so an app that ships without the repo sees that copy, not codes/*.toml. Once every file in codes/ parses, guard --fast renders them as JSON sorted by code and compares the bytes. In Windows PowerShell 5.1, > writes a byte order mark and CRLF line endings, so a file saved that way still differs."
+fix = "save the registry again: in a POSIX shell `cargo xtask diag-registry > crates/vivuko-diag/registry.json`, in PowerShell `cmd /c \"cargo xtask diag-registry > crates\\vivuko-diag\\registry.json\"`"
+verify = "cargo xtask guard --fast"
+related = ["G1-DIAG-ENTRY"]
+
+[[forbidden_fix]]
+pattern = "edit crates/vivuko-diag/registry.json by hand"
+reason = "codes/*.toml is the source; the next save of the registry overwrites a change made only in the copy"
+
+[[forbidden_fix]]
+pattern = "change or delete a file in codes/ so it agrees with the old registry.json"
+reason = "that drops the new wording or code and leaves apps with the old one"

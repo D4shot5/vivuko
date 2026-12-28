@@ -200,7 +200,15 @@ bun run lint && bun run typecheck && bun test
 
 ```sh
 rustup toolchain install "$(cargo xtask tools --nightly)" --profile minimal --component miri,rust-src
-cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag
+MIRIFLAGS=-Zmiri-disable-isolation cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag --locked
+```
+
+On Windows, in PowerShell:
+
+```powershell
+rustup toolchain install "$(cargo xtask tools --nightly)" --profile minimal --component miri,rust-src
+$env:MIRIFLAGS = "-Zmiri-disable-isolation"
+cargo "+$(cargo xtask tools --nightly)" miri test -p vivuko-diag --locked --target x86_64-unknown-linux-gnu
 ```
 
 </details>

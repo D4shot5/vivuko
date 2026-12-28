@@ -17,7 +17,7 @@ env:
 
 jobs:
   miri:
-    name: miri (pinned nightly, IO-free crates)
+    name: miri (pinned nightly, vivuko-diag)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -35,4 +35,5 @@ jobs:
           NIGHTLY: ${{ steps.pins.outputs.nightly }}
       - run: cargo "+$NIGHTLY" miri test -p vivuko-diag --locked
         env:
+          MIRIFLAGS: -Zmiri-disable-isolation
           NIGHTLY: ${{ steps.pins.outputs.nightly }}
