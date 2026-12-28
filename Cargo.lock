@@ -275,11 +275,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "vivuko-cli"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "vivuko",
+ "vivuko-diag",
+ "vivuko-testing",
+]
+
+[[package]]
 name = "vivuko-diag"
 version = "0.0.0"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "vivuko-testing"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "vivuko",
+ "vivuko-diag",
 ]
 
 [[package]]

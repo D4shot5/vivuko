@@ -7,3 +7,7 @@ summary = "supply-chain/unsafe.json lists a crate, version or count that no long
 fix = "run cargo xtask unsafe --update and commit the smaller baseline"
 verify = "cargo xtask unsafe"
 related = ["G7-UNSAFE-GROWTH"]
+
+[[forbidden_fix]]
+pattern = "edit the versions or counts in supply-chain/unsafe.json by hand"
+reason = "cargo xtask unsafe --update refuses to save while a crate's count grew without an unsafe-reviewed audit; a hand edit skips that refusal"
