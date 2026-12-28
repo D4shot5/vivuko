@@ -1,0 +1,44 @@
+[package]
+name = "fw"
+version = "0.0.0"
+edition = "2024"
+
+[features]
+full = ["dep:argon2", "dep:redis", "dep:object_store", "dep:image", "dep:lettre", "dep:opentelemetry", "dep:opentelemetry-otlp", "dep:tracing-opentelemetry", "dep:metrics-exporter-prometheus", "dep:oauth2", "dep:genai"]
+
+[dependencies]
+tokio = { version = "1.54", features = ["full"] }
+axum = { version = "0.8.9", features = ["macros", "ws"] }
+hyper = { version = "1.13", features = ["full"] }
+tower = { version = "0.5.3", features = ["full"] }
+tower-http = { version = "0.7.1", features = ["compression-full", "cors", "trace", "fs", "timeout", "request-id"] }
+http = "1.6"
+bytes = "1.12"
+futures = "0.3.34"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+serde_qs = "1.1"
+uuid = { version = "1.29", features = ["v7", "serde"] }
+thiserror = "2.0.21"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+schemars = { version = "1.2.3", features = ["uuid1"] }
+sqlx = { version = "0.9.1", features = ["runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "sqlite", "uuid", "migrate"] }
+jiff = { version = "1.1", features = ["serde"] }
+rand = "0.10"
+garde = { version = "0.23", features = ["derive", "email", "url"] }
+cookie = "0.18"
+moka = { version = "0.12.16", features = ["future"] }
+governor = "0.10"
+ammonia = "4.2"
+argon2 = { version = "0.6", optional = true }
+redis = { version = "1.8", features = ["tokio-comp", "connection-manager"], optional = true }
+object_store = { version = "0.14", features = ["aws", "gcp", "azure"], optional = true }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"], optional = true }
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "rustls-platform-verifier", "hostname"], optional = true }
+opentelemetry = { version = "0.33", optional = true }
+opentelemetry-otlp = { version = "0.33", optional = true }
+tracing-opentelemetry = { version = "0.34", optional = true }
+metrics-exporter-prometheus = { version = "0.19", optional = true }
+oauth2 = { version = "5.0", default-features = false, optional = true }
+genai = { version = "0.7", optional = true }

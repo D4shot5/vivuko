@@ -1,0 +1,8 @@
+{
+  "name": "@vivuko/spike-route-codegen",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "bun src/main.ts"
+  }
+}
