@@ -1,0 +1,7 @@
+id = "BUG-0002"
+title = "The unsafe ratchet counted the code of the machine it ran on and labelled it Linux"
+found_by = "dogfood"
+found_in = "0.0.0"
+class = "mislabelled-measurement"
+should_have_caught = "unit"
+fixed_by = ["xtask/src/unsafety.rs"]

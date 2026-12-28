@@ -13,7 +13,7 @@ v0.0 (foundations, weeks 1–2). The guard runner is `cargo xtask guard` until `
 
 | Path | What it is | Tests |
 |---|---|---|
-| `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`, `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()`) | unit tests, doctests |
+| `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`, `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()`, and the crates `axum`, `http`, `tokio`, `tower`) | unit tests, doctests, `tests/accept.rs` (runs `tasks/v0.1/accept/web-deps.rs`) |
 | `crates/vivuko-diag` | `vivuko.diag/1` diagnostics in the §15 shape (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`; `kind` and `title` filled from the registry by `Entry::describe`), `Error` + `Status`, the code registry format (`Entry`, `Family`) and its wording lint | unit tests next to each module, doctests |
 | `crates/vivuko-diag/codes/` | the code registry: one `<code>.toml` per code; every code the repo emits needs one (`G1-DIAG-ENTRY`, `G1-DIAG-MESSAGE`) | `xtask` `diag_registry` tests |
 | `xtask` | `cargo xtask guard --fast \| --full [--json]`, `cargo xtask unsafe [--update]`, `cargo xtask tools`, `cargo xtask plan-check [--json \| --tests]`, `cargo xtask bug new` | unit tests next to each module |
@@ -81,9 +81,11 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
 - **No wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels or local-disk writes** (`.config/clippy.toml`).
 - **Every dependency** goes in `[workspace.dependencies]`, passes `cargo deny`, and gets a line in `docs/development/dependencies.md`.
   A new build script needs an `allow-build-scripts` entry in `.config/deny.toml`.
-- **Every new dependency or version bump passes `cargo vet`**: an audit (`cargo vet certify`) or an imported one. Exemptions only cover the v0.0 tree.
+- **Every new dependency or version bump passes `cargo vet`**: an audit (`cargo vet certify`) or an imported one. Exemptions only cover the v0.0 tree
+  and the web crates the owner admitted (task `web-deps`), each at one version. The list only gets shorter (`tasks/v0.1/accept/web-deps.rs`).
 - **Unsafe in dependencies only shrinks** (`supply-chain/unsafe.json`, Q27). A count may grow only in a PR that admits or bumps that crate
-  with a `cargo vet certify <crate> <version> --criteria unsafe-reviewed` audit; then run `cargo xtask unsafe --update`.
+  with a `cargo vet certify <crate> <version> --criteria unsafe-reviewed` audit, or for a crate and version that an exemption names exactly;
+  then run `cargo xtask unsafe --update`.
 - **Tool versions are data** in `.vivuko/guard/tools.toml` (`schemas/tools.v1.json`): CI installs exactly those versions, and
   `guard --full` fails (`G0-TOOL-PIN`) when yours differ. Bump a tool by editing its pin in a PR. The CI-only nightly
   (`ci-nightly`, for Miri now; cargo-public-api, cargo-fuzz later) is pinned there too and bumped monthly.

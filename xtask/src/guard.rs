@@ -128,7 +128,7 @@ const VET: Step = Step {
     program: "cargo",
     args: &["vet", "--locked"],
     env: &[],
-    fix: "audit the new version (cargo vet certify) or import an audit; exemptions only cover the v0.0 tree",
+    fix: "audit the new version (cargo vet certify) or import an audit; a new exemption is the owner's decision, for one crate at one version",
     install: "cargo install --locked cargo-vet",
 };
 

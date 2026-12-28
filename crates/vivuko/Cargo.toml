@@ -11,6 +11,18 @@ readme = "../../README.md"
 
 [dependencies]
 vivuko-diag.workspace = true
+axum.workspace = true
+http.workspace = true
+tokio.workspace = true
+tower.workspace = true
+
+[dev-dependencies]
+proc-macro2.workspace = true
+quote.workspace = true
+serde_json.workspace = true
+syn.workspace = true
+toml.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true
