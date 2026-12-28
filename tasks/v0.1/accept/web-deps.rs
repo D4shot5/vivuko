@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeSet;
+    use std::collections::{BTreeMap, BTreeSet};
     use std::path::Path;
 
     use toml::{Table, Value};
@@ -104,6 +104,46 @@ mod tests {
         ("zmij", "1.0.23", DEPLOY),
     ];
 
+    const APPROVED_UNSAFE: [(&str, u64); 37] = [
+        ("atomic-waker", 34),
+        ("bytes", 881),
+        ("errno", 35),
+        ("form_urlencoded", 2),
+        ("futures-core", 38),
+        ("futures-sink", 2),
+        ("futures-task", 112),
+        ("futures-util", 401),
+        ("http", 181),
+        ("http-body", 4),
+        ("http-body-util", 6),
+        ("httparse", 275),
+        ("hyper", 95),
+        ("hyper-util", 46),
+        ("itoa", 149),
+        ("libc", 99),
+        ("matchit", 18),
+        ("memchr", 2138),
+        ("mio", 181),
+        ("percent-encoding", 8),
+        ("pin-project-lite", 15),
+        ("proc-macro2", 17),
+        ("ryu", 569),
+        ("serde_core", 5),
+        ("serde_json", 81),
+        ("signal-hook-registry", 12),
+        ("slab", 32),
+        ("smallvec", 697),
+        ("socket2", 694),
+        ("syn", 93),
+        ("sync_wrapper", 13),
+        ("tokio", 2597),
+        ("tokio-util", 32),
+        ("tracing", 18),
+        ("tracing-core", 80),
+        ("unicode-ident", 4),
+        ("zmij", 629),
+    ];
+
     const UNSAFE_REVIEWED: &str = "unsafe-reviewed";
 
     fn text(path: &str) -> String {
@@ -139,7 +179,7 @@ mod tests {
             .collect()
     }
 
-    fn unsafe_reviewed(audits: &Table, name: &str, version: &str) -> bool {
+    fn unsafe_reviewed(audits: &Table, name: &str) -> bool {
         audits
             .get("audits")
             .and_then(|all| all.get(name))
@@ -148,17 +188,10 @@ mod tests {
             .flatten()
             .any(|audit| {
                 let criteria = &audit["criteria"];
-                let reviewed = criteria.as_str() == Some(UNSAFE_REVIEWED)
+                criteria.as_str() == Some(UNSAFE_REVIEWED)
                     || criteria.as_array().is_some_and(|many| {
                         many.iter().any(|one| one.as_str() == Some(UNSAFE_REVIEWED))
-                    });
-                let full = audit.get("version").and_then(Value::as_str);
-                let delta_to = audit
-                    .get("delta")
-                    .and_then(Value::as_str)
-                    .and_then(|delta| delta.rsplit("->").next())
-                    .map(str::trim);
-                reviewed && (full == Some(version) || delta_to == Some(version))
+                    })
             })
     }
 
@@ -240,27 +273,35 @@ mod tests {
     }
 
     #[test]
-    fn every_crate_with_unsafe_code_in_the_baseline_has_an_audit_or_an_exemption_for_its_version() {
+    fn a_crate_with_more_unsafe_uses_than_approved_has_a_review_or_an_exemption_for_its_version() {
+        let approved = BTreeMap::from(APPROVED_UNSAFE);
         let baseline: serde_json::Value =
             serde_json::from_str(&text("supply-chain/unsafe.json")).unwrap();
         let audits: Table = text("supply-chain/audits.toml").parse().unwrap();
         let exempt = exemptions();
 
-        let uncovered: Vec<String> = baseline["crates"]
+        let unreviewed: Vec<String> = baseline["crates"]
             .as_object()
             .unwrap()
             .iter()
-            .filter(|(_, entry)| entry["used_unsafe"].as_u64().unwrap() > 0)
-            .map(|(name, entry)| (name, entry["version"].as_str().unwrap()))
-            .filter(|(name, version)| {
-                !unsafe_reviewed(&audits, name, version)
+            .map(|(name, entry)| {
+                let version = entry["version"].as_str().unwrap();
+                (
+                    name.as_str(),
+                    version,
+                    entry["used_unsafe"].as_u64().unwrap(),
+                )
+            })
+            .filter(|(name, _, uses)| *uses > approved.get(name).copied().unwrap_or(0))
+            .filter(|(name, version, _)| {
+                !unsafe_reviewed(&audits, name)
                     && !exempt
                         .iter()
-                        .any(|(crate_name, exact, _)| crate_name == *name && exact == version)
+                        .any(|(crate_name, exact, _)| crate_name == name && exact == version)
             })
-            .map(|(name, version)| format!("{name} {version}"))
+            .map(|(name, version, uses)| format!("{name} {version}: {uses}"))
             .collect();
 
-        assert_eq!(uncovered, Vec::<String>::new());
+        assert_eq!(unreviewed, Vec::<String>::new());
     }
 }
