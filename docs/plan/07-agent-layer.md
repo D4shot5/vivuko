@@ -411,7 +411,7 @@ expect = { ok = "Published" }
 |---|---|---|
 | `vivuko check --changed` (every edit) | < 2 s | T17 |
 | `vivuko guard --fast` (end of turn, pre-commit) | < 15 s | T17 |
-| route edit → page updated | < 3 s; markup < 300 ms ([§2](01-toolchain-and-dependencies.md#2-toolchain)) | T17 |
+| route edit → page updated | < 3 s (Windows for now: the limits in [ADR-0006](../decisions/0006-route-groups.md)); markup < 300 ms ([§2](01-toolchain-and-dependencies.md#2-toolchain)) | T17 |
 | `vivuko gen resource` → green `vivuko guard --full` | 0 hand edits | T23 |
 | attempts on one G-code before `vivuko guard dispute` | 2 | `vivuko-guard-fix` skill + hook attempt counter |
 | attempts on one R/S code before `vivuko agent escalate` | 3 | [§15](#15-diagnostics-for-agents-error-codes-that-lead-to-root-causes) |
