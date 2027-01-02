@@ -23,7 +23,7 @@ v0.1 (server core and agent tools, weeks 3–10); its tasks are in [tasks/v0.1](
 | `docs/decisions/` | ADRs, `NNNN-<slug>.md` from `TEMPLATE.md`, each with `review_by` and `revisit_when` (`G1-ADR-ENTRY`) | `xtask` `adr` tests |
 | `tasks/` | the plan as data: one `vN.N/<id>.toml` per task (`vivuko.task/1`), its acceptance tests in `vN.N/accept/<id>.rs` (`G1-TASK-ENTRY`, [§25.1](docs/plan/11-build-kit.md#251-ready-and-done-every-framework-task)) | `xtask` `tasks` tests |
 | `js/` | the only framework JS: a Bun 1.4.5 workspace (`runtime-js/`, `tests/`, and `rebuild-bench/`, the S1 rebuild benchmark); TypeScript 7, biome, happy-dom | `bun test` (90% lines and functions), CI job `js` |
-| `docs/spikes/` | prototypes behind ADR-0002 and ADR-0003; not in the workspace, not built by CI, never depended on | their own checks, see [`docs/spikes/README.md`](docs/spikes/README.md) |
+| `docs/spikes/` | prototypes behind ADR-0002, ADR-0003, ADR-0005 and ADR-0006; not in the workspace, not built by CI, never depended on | their own checks, see [`docs/spikes/README.md`](docs/spikes/README.md) |
 | `.agents/skills/` | the `fw-*` skills, the one source for every agent tool | `xtask` `skills` tests (`G1-SKILL-LINT`) |
 | `.claude/` | Claude Code files: `CLAUDE.md` (imports this file), `skills/` (one link per skill into `.agents/skills/`), `agents/` (the subagents), `settings.json` (deny rules, a git-state hook after compaction) | `skills/` links: `G1-SKILL-LINT` |
 
