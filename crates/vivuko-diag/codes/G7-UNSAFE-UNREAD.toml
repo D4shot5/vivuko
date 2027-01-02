@@ -1,0 +1,14 @@
+code = "G7-UNSAFE-UNREAD"
+title = "Unsafe uses of a file are not counted"
+kind = "cause"
+severity = "warn"
+since = "0.0.0"
+summary = "cargo geiger cannot parse a source file of a dependency and reports zero unsafe uses for it, so the count in supply-chain/unsafe.json is too low for that crate and its forbids_unsafe may be wrong."
+mechanism = "cargo geiger prints the file on stderr and still exits with 0; cargo xtask unsafe reads those lines and names each file."
+fix = "read the unsafe code of that file by hand when the crate is admitted or bumped, and try again after a cargo-geiger release"
+verify = "cargo xtask unsafe"
+related = ["G7-UNSAFE", "G7-UNSAFE-GROWTH"]
+
+[[forbidden_fix]]
+pattern = "write a count for the crate into supply-chain/unsafe.json by hand"
+reason = "the next cargo xtask unsafe measures zero for that file again and reports the baseline as out of date"

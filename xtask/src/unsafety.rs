@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use vivuko_diag::{Diagnostic, Fix, Location};
 
@@ -11,14 +12,19 @@ use crate::tool::{self, Run};
 
 pub(crate) const BASELINE: &str = "supply-chain/unsafe.json";
 const AUDITS: &str = "supply-chain/audits.toml";
+const EXEMPTIONS: &str = "supply-chain/config.toml";
 const ROOT_CRATE: &str = "crates/vivuko";
 const TARGET: &str = "x86_64-unknown-linux-gnu";
 const SCHEMA: &str = "vivuko.unsafe/1";
+const ARTIFACT: &str = r#"{"$message_type":"artifact""#;
+const UNPARSED: &str = "Failed to parse file: ";
 const CRITERION: &str = "unsafe-reviewed";
 const INSTALL: &str = "cargo install --locked cargo-geiger";
 const GROWTH: &str = "G7-UNSAFE-GROWTH";
 const STALE: &str = "G7-UNSAFE-STALE";
 const TOOL: &str = "G7-UNSAFE";
+const UNREAD: &str = "G7-UNSAFE-UNREAD";
+const ACCEPTED: &str = "G7-UNSAFE-ACCEPTED";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -103,6 +109,39 @@ enum Criteria {
     Many(Vec<String>),
 }
 
+#[derive(Deserialize, Default)]
+struct ExemptionsFile {
+    #[serde(default)]
+    exemptions: BTreeMap<String, Vec<Exemption>>,
+}
+
+#[derive(Deserialize)]
+struct Exemption {
+    version: String,
+}
+
+#[derive(Default)]
+struct Vetted {
+    audits: AuditsFile,
+    exemptions: ExemptionsFile,
+}
+
+impl Vetted {
+    fn covers(&self, name: &str, version: &str) -> bool {
+        let audited = self
+            .audits
+            .audits
+            .get(name)
+            .is_some_and(|list| list.iter().any(|audit| audit.covers(version)));
+        let exempted = self
+            .exemptions
+            .exemptions
+            .get(name)
+            .is_some_and(|list| list.iter().any(|exemption| exemption.version == version));
+        audited || exempted
+    }
+}
+
 impl Audit {
     fn covers(&self, version: &str) -> bool {
         let reviewed = match &self.criteria {
@@ -133,7 +172,11 @@ pub(crate) fn run(root: &Path, action: Action, format: Format) -> ExitCode {
 
 pub(crate) fn check(root: &Path) -> Vec<Diagnostic> {
     match inputs(root) {
-        Ok((current, baseline, audits)) => compare(&baseline, &current, &audits),
+        Ok((measured, baseline, vetted)) => {
+            let mut diagnostics = compare(&baseline, &measured.counts, &vetted);
+            diagnostics.extend(measured.warnings);
+            diagnostics
+        }
         Err(diagnostic) => vec![*diagnostic],
     }
 }
@@ -141,27 +184,49 @@ pub(crate) fn check(root: &Path) -> Vec<Diagnostic> {
 fn update(root: &Path) -> Vec<Diagnostic> {
     if !root.join(BASELINE).exists() {
         return match measure(root) {
-            Ok(current) => save(root, &current),
+            Ok(measured) => save(root, measured),
             Err(diagnostic) => vec![*diagnostic],
         };
     }
-    let (current, baseline, audits) = match inputs(root) {
+    let (mut measured, baseline, vetted) = match inputs(root) {
         Ok(found) => found,
         Err(diagnostic) => return vec![*diagnostic],
     };
-    let growth: Vec<Diagnostic> = compare(&baseline, &current, &audits)
+    let growth: Vec<Diagnostic> = compare(&baseline, &measured.counts, &vetted)
         .into_iter()
         .filter(|diagnostic| diagnostic.code == GROWTH)
         .collect();
     if !growth.is_empty() {
         return growth;
     }
-    save(root, &current)
+    let grown = accepted(&baseline, &measured.counts);
+    measured.warnings.extend(grown);
+    save(root, measured)
 }
 
-fn save(root: &Path, current: &Baseline) -> Vec<Diagnostic> {
-    match write_baseline(root, current) {
-        Ok(()) => Vec::new(),
+fn accepted(baseline: &Baseline, current: &Baseline) -> Vec<Diagnostic> {
+    current
+        .crates
+        .iter()
+        .filter_map(|(name, now)| {
+            let before = baseline.crates.get(name);
+            let was = before.map_or(0, |entry| entry.used_unsafe);
+            (now.used_unsafe > was).then(|| {
+                Diagnostic::warn(
+                    ACCEPTED,
+                    format!(
+                        "{BASELINE} now holds more unsafe uses: {}",
+                        describe(name, before, Some(now))
+                    ),
+                )
+            })
+        })
+        .collect()
+}
+
+fn save(root: &Path, measured: Measured) -> Vec<Diagnostic> {
+    match write_baseline(root, &measured.counts) {
+        Ok(()) => measured.warnings,
         Err(reason) => vec![Diagnostic::error(
             TOOL,
             format!("cannot write {BASELINE}: {reason}"),
@@ -169,16 +234,24 @@ fn save(root: &Path, current: &Baseline) -> Vec<Diagnostic> {
     }
 }
 
-type Inputs = (Baseline, Baseline, AuditsFile);
-
-fn inputs(root: &Path) -> Result<Inputs, Box<Diagnostic>> {
-    let current = measure(root)?;
-    let baseline = read_baseline(root)?;
-    let audits = read_audits(root)?;
-    Ok((current, baseline, audits))
+struct Measured {
+    counts: Baseline,
+    warnings: Vec<Diagnostic>,
 }
 
-fn measure(root: &Path) -> Result<Baseline, Box<Diagnostic>> {
+type Inputs = (Measured, Baseline, Vetted);
+
+fn inputs(root: &Path) -> Result<Inputs, Box<Diagnostic>> {
+    let measured = measure(root)?;
+    let baseline = read_baseline(root)?;
+    let vetted = Vetted {
+        audits: read_vet_file(root, AUDITS)?,
+        exemptions: read_vet_file(root, EXEMPTIONS)?,
+    };
+    Ok((measured, baseline, vetted))
+}
+
+fn measure(root: &Path) -> Result<Measured, Box<Diagnostic>> {
     let args = [
         "geiger",
         "--locked",
@@ -188,8 +261,15 @@ fn measure(root: &Path) -> Result<Baseline, Box<Diagnostic>> {
         "Json",
         "--quiet",
     ];
-    match tool::run(&root.join(ROOT_CRATE), "cargo", &args, &[]) {
-        Run::Done(output) if output.success => parse_geiger(&output.stdout),
+    let env = [("CARGO_BUILD_TARGET", TARGET)];
+    match tool::run(&root.join(ROOT_CRATE), "cargo", &args, &env) {
+        Run::Done(output) if output.success => {
+            require_target_build(&output.text)?;
+            Ok(Measured {
+                counts: parse_geiger(&output.stdout)?,
+                warnings: unread_files(&output.text),
+            })
+        }
         Run::Done(output) => Err(Box::new(
             Diagnostic::error(
                 TOOL,
@@ -203,6 +283,51 @@ fn measure(root: &Path) -> Result<Baseline, Box<Diagnostic>> {
             format!("could not start cargo geiger: {reason}"),
         ))),
     }
+}
+
+fn require_target_build(log: &str) -> Result<(), Box<Diagnostic>> {
+    let built_for_target = |line: &str| {
+        let path = line.replace(r"\\", "/");
+        path.rsplit_once("/debug/")
+            .is_some_and(|(folder, _)| folder.rsplit('/').next() == Some(TARGET))
+    };
+    if log
+        .lines()
+        .any(|line| line.starts_with(ARTIFACT) && built_for_target(line))
+    {
+        return Ok(());
+    }
+    Err(Box::new(
+        Diagnostic::error(
+            TOOL,
+            format!("cargo geiger counted the code of this machine's platform, not of {TARGET}"),
+        )
+        .with_fix(format!(
+            "run cargo geiger with CARGO_BUILD_TARGET={TARGET}; its --target picks the crates, not the files"
+        )),
+    ))
+}
+
+fn unread_files(log: &str) -> Vec<Diagnostic> {
+    log.lines()
+        .filter_map(|line| line.strip_prefix(UNPARSED))
+        .map(|rest| {
+            let path = rest
+                .split(", Syn(")
+                .next()
+                .unwrap_or(rest)
+                .replace('\\', "/");
+            let file = path
+                .split_once("/registry/src/")
+                .and_then(|(_, below)| below.split_once('/'))
+                .map_or(path.as_str(), |(_, file)| file);
+            Diagnostic::warn(
+                UNREAD,
+                format!("cargo geiger cannot parse {file}; {BASELINE} leaves its unsafe uses out"),
+            )
+            .with_fix("read the unsafe code of that file by hand when the crate is bumped")
+        })
+        .collect()
 }
 
 fn parse_geiger(json: &str) -> Result<Baseline, Box<Diagnostic>> {
@@ -258,17 +383,17 @@ fn read_baseline(root: &Path) -> Result<Baseline, Box<Diagnostic>> {
     })
 }
 
-fn read_audits(root: &Path) -> Result<AuditsFile, Box<Diagnostic>> {
-    let text = std::fs::read_to_string(root.join(AUDITS)).map_err(|error| {
+fn read_vet_file<T: DeserializeOwned>(root: &Path, path: &str) -> Result<T, Box<Diagnostic>> {
+    let text = std::fs::read_to_string(root.join(path)).map_err(|error| {
         Box::new(Diagnostic::error(
             TOOL,
-            format!("cannot read {AUDITS}: {error}"),
+            format!("cannot read {path}: {error}"),
         ))
     })?;
     toml::from_str(&text).map_err(|error| {
         Box::new(Diagnostic::error(
             TOOL,
-            format!("unreadable {AUDITS}: {error}"),
+            format!("unreadable {path}: {error}"),
         ))
     })
 }
@@ -280,20 +405,13 @@ fn write_baseline(root: &Path, current: &Baseline) -> std::io::Result<()> {
     std::fs::write(root.join(BASELINE), text)
 }
 
-fn audited(audits: &AuditsFile, name: &str, version: &str) -> bool {
-    audits
-        .audits
-        .get(name)
-        .is_some_and(|list| list.iter().any(|audit| audit.covers(version)))
-}
-
-fn compare(baseline: &Baseline, current: &Baseline, audits: &AuditsFile) -> Vec<Diagnostic> {
+fn compare(baseline: &Baseline, current: &Baseline, vetted: &Vetted) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
     let mut stale = Vec::new();
     for (name, now) in &current.crates {
         let before = baseline.crates.get(name);
         let grew = now.used_unsafe > before.map_or(0, |entry| entry.used_unsafe);
-        if grew && !audited(audits, name, &now.version) {
+        if grew && !vetted.covers(name, &now.version) {
             diagnostics.push(growth(name, before, now));
         } else if before != Some(now) {
             stale.push(describe(name, before, Some(now)));
@@ -327,7 +445,7 @@ fn growth(name: &str, before: Option<&Entry>, now: &Entry) -> Diagnostic {
     Diagnostic::error(
         GROWTH,
         format!(
-            "{name} {} uses unsafe {} times (baseline {was}) without an `{CRITERION}` audit",
+            "{name} {} uses unsafe {} times (baseline {was}) without an `{CRITERION}` audit or a cargo vet exemption for that version",
             now.version, now.used_unsafe
         ),
     )
@@ -351,7 +469,14 @@ fn describe(name: &str, before: Option<&Entry>, now: Option<&Entry>) -> String {
 mod tests {
     use std::collections::BTreeMap;
 
-    use super::{AuditsFile, Baseline, Entry, GROWTH, STALE, compare, parse_geiger};
+    use vivuko_diag::Severity;
+
+    use super::{
+        ACCEPTED, AuditsFile, Baseline, Entry, ExemptionsFile, GROWTH, STALE, Vetted, accepted,
+        compare, parse_geiger, require_target_build, unread_files,
+    };
+
+    const VET_CONFIG: &str = "[cargo-vet]\nversion = \"0.10\"\n\n[imports.mozilla]\nurl = \"https://raw.githubusercontent.com/mozilla/supply-chain/main/audits.toml\"\n\n[policy.xtask]\ncriteria = \"safe-to-run\"\n\n[[exemptions.mio]]\nversion = \"1.2.6\"\ncriteria = \"safe-to-deploy\"\n";
 
     fn baseline(crates: &[(&str, &str, u64)]) -> Baseline {
         Baseline {
@@ -372,12 +497,22 @@ mod tests {
         }
     }
 
-    fn audits(text: &str) -> AuditsFile {
-        toml::from_str(text).unwrap()
+    fn audits(text: &str) -> Vetted {
+        Vetted {
+            audits: toml::from_str(text).unwrap(),
+            exemptions: ExemptionsFile::default(),
+        }
     }
 
-    fn codes(baseline: &Baseline, current: &Baseline, audits: &AuditsFile) -> Vec<String> {
-        compare(baseline, current, audits)
+    fn exemptions(text: &str) -> Vetted {
+        Vetted {
+            audits: AuditsFile::default(),
+            exemptions: toml::from_str(text).unwrap(),
+        }
+    }
+
+    fn codes(baseline: &Baseline, current: &Baseline, vetted: &Vetted) -> Vec<String> {
+        compare(baseline, current, vetted)
             .into_iter()
             .map(|diagnostic| diagnostic.code)
             .collect()
@@ -388,7 +523,7 @@ mod tests {
         let base = baseline(&[("memchr", "2.8.4", 2138)]);
 
         assert_eq!(
-            codes(&base, &base.clone(), &AuditsFile::default()),
+            codes(&base, &base.clone(), &Vetted::default()),
             Vec::<String>::new()
         );
     }
@@ -398,7 +533,7 @@ mod tests {
         let base = baseline(&[("memchr", "2.8.4", 2138)]);
         let now = baseline(&[("memchr", "2.9.0", 2200)]);
 
-        assert_eq!(codes(&base, &now, &AuditsFile::default()), vec![GROWTH]);
+        assert_eq!(codes(&base, &now, &Vetted::default()), vec![GROWTH]);
     }
 
     #[test]
@@ -406,7 +541,7 @@ mod tests {
         let base = baseline(&[]);
         let now = baseline(&[("zmij", "1.0.23", 629)]);
 
-        assert_eq!(codes(&base, &now, &AuditsFile::default()), vec![GROWTH]);
+        assert_eq!(codes(&base, &now, &Vetted::default()), vec![GROWTH]);
     }
 
     #[test]
@@ -432,11 +567,42 @@ mod tests {
     }
 
     #[test]
+    fn growth_with_an_exemption_for_that_version_only_needs_a_baseline_update() {
+        let base = baseline(&[]);
+        let now = baseline(&[("mio", "1.2.6", 310)]);
+
+        assert_eq!(codes(&base, &now, &exemptions(VET_CONFIG)), vec![STALE]);
+    }
+
+    #[test]
+    fn an_exemption_for_another_version_does_not_count() {
+        let base = baseline(&[("mio", "1.2.6", 310)]);
+        let now = baseline(&[("mio", "1.2.7", 320)]);
+
+        let diagnostics = compare(&base, &now, &exemptions(VET_CONFIG));
+
+        assert_eq!(diagnostics.len(), 1);
+        assert_eq!(diagnostics[0].code, GROWTH);
+        assert_eq!(
+            diagnostics[0].message,
+            "mio 1.2.7 uses unsafe 320 times (baseline 310) without an `unsafe-reviewed` audit or a cargo vet exemption for that version"
+        );
+    }
+
+    #[test]
+    fn an_exemption_for_another_crate_does_not_count() {
+        let base = baseline(&[]);
+        let now = baseline(&[("socket2", "1.2.6", 310)]);
+
+        assert_eq!(codes(&base, &now, &exemptions(VET_CONFIG)), vec![GROWTH]);
+    }
+
+    #[test]
     fn shrinking_removed_and_new_safe_crates_make_the_baseline_stale() {
         let base = baseline(&[("memchr", "2.8.4", 2138), ("old", "1.0.0", 3)]);
         let now = baseline(&[("memchr", "2.8.4", 2000), ("quote", "1.0.47", 0)]);
 
-        let diagnostics = compare(&base, &now, &AuditsFile::default());
+        let diagnostics = compare(&base, &now, &Vetted::default());
 
         assert_eq!(diagnostics.len(), 1);
         assert_eq!(diagnostics[0].code, STALE);
@@ -450,6 +616,94 @@ mod tests {
                 .message
                 .contains("quote: absent -> 1.0.47 (0 unsafe)")
         );
+    }
+
+    #[test]
+    fn counts_of_another_platform_are_refused() {
+        let artifact = |folder: &str| {
+            format!(
+                r#"{{"$message_type":"artifact","artifact":"E:\\app\\target\\{folder}\\deps\\libmio-1.rmeta","emit":"metadata"}}"#
+            )
+        };
+        let host = format!("Checking mio\n{}\n", artifact("debug"));
+        let target = format!("{host}{}\n", artifact(r"x86_64-unknown-linux-gnu\\debug"));
+
+        let refused = require_target_build(&host).unwrap_err();
+
+        assert_eq!(
+            refused.message,
+            "cargo geiger counted the code of this machine's platform, not of x86_64-unknown-linux-gnu"
+        );
+        assert_eq!(require_target_build(&target), Ok(()));
+        assert_ne!(
+            require_target_build("Failed to match x86_64-unknown-linux-gnu"),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn a_target_name_elsewhere_in_the_path_does_not_make_a_count_of_the_target() {
+        let below = |folder: &str| {
+            format!(
+                r#"{{"$message_type":"artifact","artifact":"/ci/x86_64-unknown-linux-gnu/debug/app/target/{folder}/deps/libmio-1.rmeta","emit":"metadata"}}"#
+            )
+        };
+
+        assert_ne!(require_target_build(&below("debug")), Ok(()));
+        assert_eq!(
+            require_target_build(&below("x86_64-unknown-linux-gnu/debug")),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn an_update_names_each_growth_it_accepts_also_at_the_same_version() {
+        let before = baseline(&[("serde_json", "1.0.157", 75), ("mio", "1.2.6", 181)]);
+        let after = baseline(&[
+            ("serde_json", "1.0.157", 81),
+            ("mio", "1.2.6", 180),
+            ("slab", "0.4.12", 19),
+            ("tower", "0.5.3", 0),
+        ]);
+
+        let found: Vec<(String, String)> = accepted(&before, &after)
+            .into_iter()
+            .map(|one| (one.code, one.message))
+            .collect();
+
+        assert_eq!(
+            found,
+            [
+                "serde_json: 1.0.157 (75 unsafe) -> 1.0.157 (81 unsafe)",
+                "slab: absent -> 0.4.12 (19 unsafe)",
+            ]
+            .map(|change| (
+                ACCEPTED.to_owned(),
+                format!("supply-chain/unsafe.json now holds more unsafe uses: {change}")
+            ))
+        );
+        assert_eq!(accepted(&after, &after), Vec::new());
+    }
+
+    #[test]
+    fn a_file_that_geiger_cannot_parse_is_named_on_windows_and_unix() {
+        let windows = r#"Failed to parse file: \\?\C:\Users\me\.cargo\registry\src\index.crates.io-1949\hook-1.4.9\src\lib.rs, Syn(Error("expected `;`"), "lib.rs") "#;
+        let unix = r#"Failed to parse file: /home/me/.cargo/registry/src/index.crates.io-1949/hook-1.4.9/src/lib.rs, Syn(Error("expected `;`"), "lib.rs") "#;
+
+        for line in [windows, unix] {
+            let found = unread_files(&format!("Checking hook\n{line}\n"));
+            assert_eq!(
+                found
+                    .iter()
+                    .map(|one| one.message.as_str())
+                    .collect::<Vec<_>>(),
+                [
+                    "cargo geiger cannot parse hook-1.4.9/src/lib.rs; supply-chain/unsafe.json leaves its unsafe uses out"
+                ]
+            );
+            assert!(found.iter().all(|one| one.severity == Severity::Warn));
+        }
+        assert_eq!(unread_files("Checking hook\n"), Vec::new());
     }
 
     #[test]

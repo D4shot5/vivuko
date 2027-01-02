@@ -3,14 +3,129 @@
   "root": "crates/vivuko",
   "target": "x86_64-unknown-linux-gnu",
   "crates": {
+    "atomic-waker": {
+      "version": "1.1.2",
+      "used_unsafe": 34,
+      "forbids_unsafe": false
+    },
+    "axum": {
+      "version": "0.8.9",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "axum-core": {
+      "version": "0.5.6",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "bytes": {
+      "version": "1.12.2",
+      "used_unsafe": 881,
+      "forbids_unsafe": false
+    },
+    "errno": {
+      "version": "0.3.15",
+      "used_unsafe": 35,
+      "forbids_unsafe": false
+    },
+    "form_urlencoded": {
+      "version": "1.2.3",
+      "used_unsafe": 2,
+      "forbids_unsafe": false
+    },
+    "futures-core": {
+      "version": "0.3.34",
+      "used_unsafe": 38,
+      "forbids_unsafe": false
+    },
+    "futures-sink": {
+      "version": "0.3.34",
+      "used_unsafe": 2,
+      "forbids_unsafe": false
+    },
+    "futures-task": {
+      "version": "0.3.34",
+      "used_unsafe": 112,
+      "forbids_unsafe": false
+    },
+    "futures-util": {
+      "version": "0.3.34",
+      "used_unsafe": 401,
+      "forbids_unsafe": false
+    },
+    "http": {
+      "version": "1.6.0",
+      "used_unsafe": 181,
+      "forbids_unsafe": false
+    },
+    "http-body": {
+      "version": "1.1.0",
+      "used_unsafe": 4,
+      "forbids_unsafe": false
+    },
+    "http-body-util": {
+      "version": "0.1.5",
+      "used_unsafe": 6,
+      "forbids_unsafe": false
+    },
+    "httparse": {
+      "version": "1.10.1",
+      "used_unsafe": 275,
+      "forbids_unsafe": false
+    },
+    "httpdate": {
+      "version": "1.0.4",
+      "used_unsafe": 0,
+      "forbids_unsafe": true
+    },
+    "hyper": {
+      "version": "1.13.1",
+      "used_unsafe": 95,
+      "forbids_unsafe": false
+    },
+    "hyper-util": {
+      "version": "0.1.22",
+      "used_unsafe": 46,
+      "forbids_unsafe": false
+    },
     "itoa": {
       "version": "1.0.19",
       "used_unsafe": 149,
       "forbids_unsafe": false
     },
+    "libc": {
+      "version": "0.2.192",
+      "used_unsafe": 99,
+      "forbids_unsafe": false
+    },
+    "matchit": {
+      "version": "0.8.4",
+      "used_unsafe": 18,
+      "forbids_unsafe": false
+    },
     "memchr": {
       "version": "2.8.4",
       "used_unsafe": 2138,
+      "forbids_unsafe": false
+    },
+    "mime": {
+      "version": "0.3.18",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "mio": {
+      "version": "1.2.6",
+      "used_unsafe": 181,
+      "forbids_unsafe": false
+    },
+    "percent-encoding": {
+      "version": "2.3.2",
+      "used_unsafe": 8,
+      "forbids_unsafe": false
+    },
+    "pin-project-lite": {
+      "version": "0.2.19",
+      "used_unsafe": 15,
       "forbids_unsafe": false
     },
     "proc-macro2": {
@@ -21,6 +136,11 @@
     "quote": {
       "version": "1.0.47",
       "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "ryu": {
+      "version": "1.0.23",
+      "used_unsafe": 569,
       "forbids_unsafe": false
     },
     "serde": {
@@ -40,12 +160,92 @@
     },
     "serde_json": {
       "version": "1.0.157",
-      "used_unsafe": 75,
+      "used_unsafe": 81,
+      "forbids_unsafe": false
+    },
+    "serde_path_to_error": {
+      "version": "0.1.20",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "serde_urlencoded": {
+      "version": "0.7.1",
+      "used_unsafe": 0,
+      "forbids_unsafe": true
+    },
+    "signal-hook-registry": {
+      "version": "1.4.9",
+      "used_unsafe": 12,
+      "forbids_unsafe": true
+    },
+    "slab": {
+      "version": "0.4.12",
+      "used_unsafe": 32,
+      "forbids_unsafe": false
+    },
+    "smallvec": {
+      "version": "1.16.7",
+      "used_unsafe": 697,
+      "forbids_unsafe": false
+    },
+    "socket2": {
+      "version": "0.6.7",
+      "used_unsafe": 694,
       "forbids_unsafe": false
     },
     "syn": {
       "version": "3.0.10",
       "used_unsafe": 93,
+      "forbids_unsafe": false
+    },
+    "sync_wrapper": {
+      "version": "1.0.3",
+      "used_unsafe": 13,
+      "forbids_unsafe": false
+    },
+    "tokio": {
+      "version": "1.55.0",
+      "used_unsafe": 2597,
+      "forbids_unsafe": false
+    },
+    "tokio-macros": {
+      "version": "2.7.2",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "tokio-util": {
+      "version": "0.7.20",
+      "used_unsafe": 32,
+      "forbids_unsafe": false
+    },
+    "tower": {
+      "version": "0.5.3",
+      "used_unsafe": 0,
+      "forbids_unsafe": true
+    },
+    "tower-layer": {
+      "version": "0.3.3",
+      "used_unsafe": 0,
+      "forbids_unsafe": true
+    },
+    "tower-service": {
+      "version": "0.3.3",
+      "used_unsafe": 0,
+      "forbids_unsafe": true
+    },
+    "tracing": {
+      "version": "0.1.45",
+      "used_unsafe": 18,
+      "forbids_unsafe": false
+    },
+    "tracing-attributes": {
+      "version": "0.1.32",
+      "used_unsafe": 0,
+      "forbids_unsafe": false
+    },
+    "tracing-core": {
+      "version": "0.1.37",
+      "used_unsafe": 80,
       "forbids_unsafe": false
     },
     "unicode-ident": {

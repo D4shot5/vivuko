@@ -16,5 +16,5 @@ impl Drained { pub fn finished(&self) -> usize; pub fn cancelled(&self) -> usize
 spawn adds to the Tasks whose run it is called in; shutdown calls drain
 """
 plan = ["§7", "§4.7"]
-depends_on = ["foundation-deps"]
+depends_on = ["web-deps"]
 agent_surface = "none: a library API; clippy names it when tokio::spawn is used"

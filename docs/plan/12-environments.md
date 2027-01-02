@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | E1 | Dev workstation | week 1 | v0.0 | spikes S1–S3, workspace scaffold |
 | E2 | Accounts, secrets, GitHub settings | week 1 | v0.0 | day-1 checklist ([§25.7](11-build-kit.md#257-day-1-checklist)) |
-| E3 | Agent worktrees (2 agents) | week 1 | v0.0 | agents scaffold while the dev spikes |
+| E3 | Agent worktrees (3 agents in v0.1) | week 1 | v0.0 | agents scaffold while the dev spikes |
 | E4 | Bench machine (fixed hardware) | week 1 | v0.0 | spike S1 measures rebuild time; budgets in v0.1 |
 | E5 | CI, phase 1 (guard, test tiers, Windows, js, beta) | week 1 | v0.0 | "CI green on an empty workspace" is the v0.0 exit |
 | E6 | Local services: Docker + Postgres 18 | week 2 | v0.0 | compose file in v0.0; `vivuko::db` in week 4; spike S6 in week 3 |

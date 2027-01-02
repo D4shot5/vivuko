@@ -10,4 +10,4 @@ related = ["G7-DENY", "G7-UNSAFE-GROWTH"]
 
 [[forbidden_fix]]
 pattern = "add an exemption for the new crate or version"
-reason = "exemptions cover only the v0.0 tree; new code needs a real audit"
+reason = "an exemption lets in code that nobody here read; only the owner approves one, for one crate at one version"

@@ -16,5 +16,5 @@ refused: 403 {"error": {"code": "R3002", "message": "…"}}
 """
 codes = ["R3002"]
 plan = ["§11"]
-depends_on = ["foundation-deps"]
+depends_on = ["web-deps"]
 agent_surface = "none: a default; the R3002 response names the fix"

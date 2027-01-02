@@ -17,5 +17,5 @@ cross-origin-opener-policy: same-origin
 content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 """
 plan = ["§11"]
-depends_on = ["foundation-deps"]
+depends_on = ["web-deps"]
 agent_surface = "none: a default; vivuko-view teaches what it blocks"

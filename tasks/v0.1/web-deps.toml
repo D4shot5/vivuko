@@ -1,0 +1,17 @@
+id = "web-deps"
+title = "Admit the web crates"
+kind = "build"
+week = 3
+lane = "agents"
+days = 1.0
+goal = "tokio, axum, tower, http, tracing, syn, quote and proc-macro2 are in the workspace, pinned, allowed by cargo deny, covered in cargo vet by an imported audit or an exemption for their locked version, and logged with a reason."
+crates = ["vivuko", "xtask"]
+paths = ["Cargo.toml", "supply-chain", "docs/development/dependencies.md", ".config/deny.toml", "crates/vivuko-diag/codes"]
+api = """
+pub use axum;
+pub use http;
+pub use tokio;
+pub use tower;
+"""
+plan = ["§3", "§22"]
+agent_surface = "none: a dependency change; cargo xtask guard --full reports on it"

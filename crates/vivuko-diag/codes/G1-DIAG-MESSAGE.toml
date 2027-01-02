@@ -1,13 +1,17 @@
 code = "G1-DIAG-MESSAGE"
-title = "Vague wording in a diag registry entry"
+title = "Vague registry wording, or a diagnostic without evidence"
 kind = "cause"
 severity = "error"
 since = "0.0.0"
-summary = "A title, summary, mechanism, fix or forbidden_fix reason uses a stock phrase, or says failed without naming what failed, so it tells an agent nothing about the item or the observed value."
-fix = "name the item and the expected/found or observed value"
-verify = "cargo xtask guard --fast"
+summary = "A title, summary, mechanism, fix or forbidden_fix reason uses a stock phrase, or says failed without naming what failed, so it tells an agent nothing about the item or the observed value; or emit() was handed a diagnostic with a blank message, or with no evidence, so no observed value proves its message."
+fix = "name the item and the expected/found or observed value; before emit(), record each observed value with with_evidence(key, value)"
+verify = "cargo xtask guard --fast, then rerun the test or command whose emit() was refused"
 related = ["G1-DIAG-ENTRY"]
 
 [[forbidden_fix]]
 pattern = "swap the stock phrase for a synonym the lint does not list"
 reason = "the lint lists phrases, not intent; wording that still names no item is rejected in review"
+
+[[forbidden_fix]]
+pattern = "attach evidence that says nothing about this finding, such as with_evidence(\"error\", true)"
+reason = "evidence is the value that was observed, such as the expected and the found type; error = true fits every finding, so it proves none"

@@ -13,12 +13,18 @@ confidence-threshold = 0.93
 [licenses.private]
 ignore = true
 
+[[licenses.exceptions]]
+crate = "matchit@0.8.4"
+allow = ["BSD-3-Clause"]
+
 [bans]
 multiple-versions = "deny"
 wildcards = "deny"
 allow-wildcard-paths = true
 highlight = "all"
-skip = []
+skip = [
+  { crate = "windows-link@0.2.1", reason = "windows-sys 0.61.2 asks for windows-link 0.2 and tokio 1.55.0 for 0.101; drop the skip when one version is left" },
+]
 
 [bans.build]
 executables = "deny"
@@ -30,6 +36,8 @@ allow-build-scripts = [
   { crate = "crossbeam-deque" },
   { crate = "crossbeam-epoch" },
   { crate = "crossbeam-utils" },
+  { crate = "httparse" },
+  { crate = "libc" },
   { crate = "proc-macro2" },
   { crate = "quote" },
   { crate = "serde" },

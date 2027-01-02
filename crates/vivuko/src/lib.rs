@@ -1,8 +1,9 @@
 //! `vivuko`: the agent-first, full-stack Rust web framework. Agents build the app
 //! and call it, through MCP, tools and skills.
 //!
-//! This is the facade crate. In v0.0 it re-exports the diagnostics format and
-//! the error values handlers return; the server core lands in v0.1.
+//! This is the facade crate. It re-exports the diagnostics format, the error
+//! values handlers return and the web crates an app is built on (`axum`,
+//! `http`, `tokio`, `tower`); the server core lands in v0.1.
 //!
 //! ```
 //! fn find(id: u32) -> vivuko::Result<u32> {
@@ -16,6 +17,13 @@
 
 mod redirect;
 
+#[cfg(test)]
+use {proc_macro2 as _, quote as _, serde_json as _, syn as _, toml as _, tracing as _};
+
+pub use axum;
+pub use http;
 pub use redirect::{Redirect, redirect};
+pub use tokio;
+pub use tower;
 pub use vivuko_diag as diag;
 pub use vivuko_diag::{Error, Result, Status, forbidden, not_found};

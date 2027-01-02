@@ -24,6 +24,7 @@ const USAGE: &str = "usage: cargo xtask guard [--fast | --full] [--json]
        cargo xtask unsafe [--update] [--json]
        cargo xtask tools [--json | --install-spec [TOOL...] | --nightly]
        cargo xtask plan-check [--json | --tests]
+       cargo xtask diag-registry
        cargo xtask bug new \"<title>\" --found-by <dogfood|user|audit|eval> --class <kebab-case>
                            --layer <types|lint|unit|property|scenario|e2e|review> [--found-in X.Y.Z]";
 
@@ -33,6 +34,7 @@ enum Command {
     Unsafe(unsafety::Action, Format),
     Tools(tools::Action),
     PlanCheck(tasks::Action),
+    DiagRegistry,
     BugNew(bugs::NewBug),
 }
 
@@ -51,6 +53,9 @@ fn main() -> ExitCode {
         Command::Unsafe(action, format) => unsafety::run(&root, action, format),
         Command::Tools(action) => tools::run(&root, action),
         Command::PlanCheck(action) => tasks::run(&root, action),
+        Command::DiagRegistry => {
+            diag_registry::print(&root, &mut io::stdout().lock(), &mut io::stderr().lock())
+        }
         Command::BugNew(request) => bugs::new(&root, &request),
     }
 }
@@ -62,6 +67,7 @@ fn parse(args: &[String]) -> Option<Command> {
         "unsafe" => parse_unsafe(flags),
         "tools" => parse_tools(flags).map(Command::Tools),
         "plan-check" => parse_plan_check(flags).map(Command::PlanCheck),
+        "diag-registry" => flags.is_empty().then_some(Command::DiagRegistry),
         "bug" => parse_bug(flags).map(Command::BugNew),
         _ => None,
     }
@@ -273,6 +279,16 @@ mod tests {
         );
         assert_eq!(parse(&args(&["plan-check", "--tests", "--json"])), None);
         assert_eq!(parse(&args(&["plan-check", "--fast"])), None);
+    }
+
+    #[test]
+    fn diag_registry_takes_no_flags() {
+        assert_eq!(
+            parse(&args(&["diag-registry"])),
+            Some(Command::DiagRegistry)
+        );
+        assert_eq!(parse(&args(&["diag-registry", "--json"])), None);
+        assert_eq!(parse(&args(&["diag-registry", "--write"])), None);
     }
 
     #[test]
