@@ -13,7 +13,7 @@ v0.1 (server core and agent tools, weeks 3–10); its tasks are in [tasks/v0.1](
 
 | Path | What it is | Tests |
 |---|---|---|
-| `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`, `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()`) | unit tests, doctests |
+| `crates/vivuko` | facade; re-exports the public API (today: `vivuko::diag`, `Error`, `Result`, `Status`, `not_found()`, `forbidden()`, `redirect()`, and the crates `axum`, `http`, `tokio`, `tower`) | unit tests, doctests, `tests/accept.rs` (runs `tasks/v0.1/accept/web-deps.rs`) |
 | `crates/vivuko-diag` | `vivuko.diag/1` diagnostics in the §15 shape (`Diagnostic`, `Location`, `Fix`, `Link`, `Report`; `kind` and `title` filled from the registry by `Entry::describe`), `Error` + `Status`, the code registry format (`Entry`, `Family`) and its wording lint, the registry built into the crate (`registry()`, `entry()`) and `emit()`, which completes a diagnostic from its entry | unit tests next to each module, doctests, the locked acceptance tests through `tests/accept.rs` |
 | `crates/vivuko-cli` | the `vivuko` program: `Cli` and `Answer`, one output format (`--json`) and the exit codes for every command | unit tests, doctests, `tests/accept.rs` |
 | `crates/vivuko-testing` | test helpers: `compile` and `run` probe source against our crates, `FixtureApp` copies an app from `fixtures/` or `examples/` and runs the real `vivuko` program on it | unit tests, doctests, `tests/accept.rs` |
@@ -23,7 +23,7 @@ v0.1 (server core and agent tools, weeks 3–10); its tasks are in [tasks/v0.1](
 | `docs/decisions/` | ADRs, `NNNN-<slug>.md` from `TEMPLATE.md`, each with `review_by` and `revisit_when` (`G1-ADR-ENTRY`) | `xtask` `adr` tests |
 | `tasks/` | the plan as data: one `vN.N/<id>.toml` per task (`vivuko.task/1`), its acceptance tests in `vN.N/accept/<id>.rs` (`G1-TASK-ENTRY`, [§25.1](docs/plan/11-build-kit.md#251-ready-and-done-every-framework-task)) | `xtask` `tasks` tests |
 | `js/` | the only framework JS: a Bun 1.4.5 workspace (`runtime-js/`, `tests/`, and `rebuild-bench/`, the S1 rebuild benchmark); TypeScript 7, biome, happy-dom | `bun test` (90% lines and functions), CI job `js` |
-| `docs/spikes/` | prototypes behind ADR-0002, ADR-0003 and ADR-0006; not in the workspace, not built by CI, never depended on | their own checks, see [`docs/spikes/README.md`](docs/spikes/README.md) |
+| `docs/spikes/` | prototypes behind ADR-0002, ADR-0003, ADR-0005 and ADR-0006; not in the workspace, not built by CI, never depended on | their own checks, see [`docs/spikes/README.md`](docs/spikes/README.md) |
 | `.agents/skills/` | the `fw-*` skills, the one source for every agent tool | `xtask` `skills` tests (`G1-SKILL-LINT`) |
 | `.claude/` | Claude Code files: `CLAUDE.md` (imports this file), `skills/` (one link per skill into `.agents/skills/`), `agents/` (the subagents), `settings.json` (deny rules, a git-state hook after compaction) | `skills/` links: `G1-SKILL-LINT` |
 
@@ -83,9 +83,11 @@ Add `--json` to get one `vivuko.diag/1` report on stdout ([schemas/diag.v1.json]
 - **No wall clock, unseeded randomness, bare `tokio::spawn`, unbounded channels or local-disk writes** (`.config/clippy.toml`).
 - **Every dependency** goes in `[workspace.dependencies]`, passes `cargo deny`, and gets a line in `docs/development/dependencies.md`.
   A new build script needs an `allow-build-scripts` entry in `.config/deny.toml`.
-- **Every new dependency or version bump passes `cargo vet`**: an audit (`cargo vet certify`) or an imported one. Exemptions only cover the v0.0 tree.
+- **Every new dependency or version bump passes `cargo vet`**: an audit (`cargo vet certify`) or an imported one. Exemptions only cover the v0.0 tree
+  and the web crates the owner admitted (task `web-deps`), each at one version. The list only gets shorter (`tasks/v0.1/accept/web-deps.rs`).
 - **Unsafe in dependencies only shrinks** (`supply-chain/unsafe.json`, Q27). A count may grow only in a PR that admits or bumps that crate
-  with a `cargo vet certify <crate> <version> --criteria unsafe-reviewed` audit; then run `cargo xtask unsafe --update`.
+  with a `cargo vet certify <crate> <version> --criteria unsafe-reviewed` audit, or for a crate and version that an exemption names exactly;
+  then run `cargo xtask unsafe --update` and name every growth it warns about in the PR.
 - **Tool versions are data** in `.vivuko/guard/tools.toml` (`schemas/tools.v1.json`): CI installs exactly those versions, and
   `guard --full` fails (`G0-TOOL-PIN`) when yours differ. Bump a tool by editing its pin in a PR. The CI-only nightly
   (`ci-nightly`, for Miri now; cargo-public-api, cargo-fuzz later) is pinned there too and bumped monthly.

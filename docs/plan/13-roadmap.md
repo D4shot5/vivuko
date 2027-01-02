@@ -142,6 +142,7 @@ The checklists below are the **1-dev default**. With 2 devs, add the "pulled int
 ### v0.1: Server Core + Agent Tools (weeks 3–10)
 - [ ] `{id}.rs` scan → per-route codegen → typed `routes`, `Link`, search params, layouts; generated module names without `__`
 - [ ] generated `axum::Router`, tower-http defaults, extractors as args
+- [ ] the foundation crates come in steps ([§22](10-stability-and-evergreen.md#22-stability-engineering) admission rules): the web crates first (`tokio`, `axum`, `tower`, `http`, `tracing`, `syn`, `quote`, `proc-macro2`; task `web-deps`), the rest with `foundation-deps`; the database crates (`sqlx` and what it pulls in) are a decision of their own
 - [ ] `#[loader]` parallel, pages rendered completely before they are sent, error boundaries, head mgmt
 - [ ] own RPC (`#[server]`, stable ids, Origin/Sec-Fetch-Site CSRF, idempotency keys, serde + garde validation)
 - [ ] framework-owned migrations with expand/contract, applied once per deploy under an advisory lock (`S0903`); the idempotency table is the first, because `#[server]` and `#[tool]` calls store their results there

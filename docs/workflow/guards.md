@@ -35,7 +35,7 @@ Every check runs, even after one fails, so one run shows every finding.
 | `G7-DENY` | `cargo deny --locked check`: advisories, bans, build scripts, licenses, sources |
 | `G7-VET` | `cargo vet --locked`: every dependency audited, imported or exempted |
 | `G7-SHEAR` | `cargo shear`: no unused dependencies |
-| `G7-UNSAFE` | `cargo geiger` counts against `supply-chain/unsafe.json` (`G7-UNSAFE-GROWTH`, `G7-UNSAFE-STALE`) |
+| `G7-UNSAFE` | `cargo geiger` counts of the Linux build, on every machine, against `supply-chain/unsafe.json` (`G7-UNSAFE-GROWTH`, `G7-UNSAFE-STALE`). Two warnings that never block: a file it can't parse (`G7-UNSAFE-UNREAD`), and each growth that `cargo xtask unsafe --update` saves (`G7-UNSAFE-ACCEPTED`) |
 | `G8-TEST` | `cargo nextest run --workspace --locked --no-tests pass` |
 | `G8-DOCTEST` | `cargo test --doc --workspace --locked` |
 

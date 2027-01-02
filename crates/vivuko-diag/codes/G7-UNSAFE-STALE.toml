@@ -3,10 +3,10 @@ title = "Unsafe baseline out of date"
 kind = "cause"
 severity = "error"
 since = "0.0.0"
-summary = "supply-chain/unsafe.json lists a crate, version or count that no longer matches the dependency tree, after a count went down or a crate left the tree."
-fix = "run cargo xtask unsafe --update and commit the smaller baseline"
+summary = "supply-chain/unsafe.json lists a crate, version or count that no longer matches the dependency tree, after a count went down, a crate left the tree, or a count grew for a version that an unsafe-reviewed audit or an exemption covers."
+fix = "run cargo xtask unsafe --update and commit the new baseline"
 verify = "cargo xtask unsafe"
-related = ["G7-UNSAFE-GROWTH"]
+related = ["G7-UNSAFE-GROWTH", "G7-UNSAFE-ACCEPTED"]
 
 [[forbidden_fix]]
 pattern = "edit the versions or counts in supply-chain/unsafe.json by hand"

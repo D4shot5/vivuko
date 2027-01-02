@@ -9,6 +9,7 @@ written new, and a spike is deleted when its tests have moved.
 | [`view-macro`](view-macro) (S2) | Can `view!` point errors at the user's code? | [ADR-0002](../decisions/0002-view-parser.md) | `vivuko-macros`, v0.1 |
 | [`browser-runtime`](browser-runtime) (S3) | Does the browser runtime fit in 2 KB? | [ADR-0003](../decisions/0003-browser-runtime.md) | `js/runtime-js`, v0.2 |
 | [`route-codegen`](route-codegen) (S4) | How fast is one route edit in a 200-route app, in one crate and with route groups as crates? | [ADR-0006](../decisions/0006-route-groups.md) | `vivuko-router` and `vivuko dev`, v0.1 |
+| [`rustc-remap`](rustc-remap) (S5) | Can rustc's errors from expanded code be moved to the line the user wrote? | [ADR-0005](../decisions/0005-rustc-remap.md) | `vivuko check`, v0.1 |
 
 Spike S1 is a benchmark that stays: [`js/rebuild-bench`](../../js/rebuild-bench/README.md).
 
@@ -68,3 +69,16 @@ in a container that has Rust 1.100.0 and Bun, from the repository root, with the
 ```sh
 docker run --rm -v "$PWD:/repo" -v vivuko-s4:/out -w /repo/docs/spikes/route-codegen <image> bun src/main.ts --out /out
 ```
+
+## `rustc-remap`
+
+```sh
+cd docs/spikes/rustc-remap
+cargo run                  # 10 mistakes and 2 controls: expected place, where rustc points, where the remapper points, totals
+cargo run -- --spans       # the same, with every span rustc gave and every related place after the remapper
+cargo test                 # path forms of Windows and Unix, the source map lookup, the marks
+```
+
+The mistakes are data: `cases/cases.json` lists them with the expected rustc code, and the files under `cases/<name>/` replace files of
+the app in `fixture/`, with `§` at the line and column the error has to point at. Each case is copied to `target/cases/<name>` and checked
+twice, with careless and with good spans in the macros.

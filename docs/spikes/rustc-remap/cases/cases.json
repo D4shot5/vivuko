@@ -1,0 +1,87 @@
+[
+  {
+    "name": "loader_return_type",
+    "counts": true,
+    "source": "attribute macro, tokens the user wrote",
+    "mistake": "the loader returns a String where it declares User",
+    "code": "E0308"
+  },
+  {
+    "name": "loader_arg_trait",
+    "counts": true,
+    "source": "attribute macro, glue code",
+    "mistake": "a loader argument whose type cannot be taken from the request",
+    "code": "E0277"
+  },
+  {
+    "name": "loader_not_send",
+    "counts": true,
+    "source": "attribute macro, glue code",
+    "mistake": "an Rc is alive across an await in a loader",
+    "code": null,
+    "message": "future cannot be sent between threads safely"
+  },
+  {
+    "name": "loader_missing_import",
+    "counts": true,
+    "source": "attribute macro, tokens the user wrote and the glue repeats",
+    "mistake": "a loader argument type that is not imported",
+    "code": "E0425"
+  },
+  {
+    "name": "view_unknown_field",
+    "counts": true,
+    "source": "function-like macro, tokens the user wrote",
+    "mistake": "a template reads a field the struct does not have",
+    "code": "E0609"
+  },
+  {
+    "name": "view_not_renderable",
+    "counts": true,
+    "source": "function-like macro, glue code",
+    "mistake": "a template prints a value that cannot be rendered",
+    "code": "E0277"
+  },
+  {
+    "name": "link_arg_count",
+    "counts": true,
+    "source": "function-like macro, tokens the user wrote; the callee is in the generated file",
+    "mistake": "a typed link is called without its param",
+    "code": "E0061"
+  },
+  {
+    "name": "route_param_type",
+    "counts": true,
+    "source": "generated file pulled in with include!",
+    "mistake": "a route loader takes the param as String, its layout takes it as u32",
+    "code": "E0308"
+  },
+  {
+    "name": "page_data_type",
+    "counts": true,
+    "source": "generated file pulled in with include!",
+    "mistake": "the page takes a String, the loader returns u32",
+    "code": "E0308"
+  },
+  {
+    "name": "param_without_trait",
+    "counts": true,
+    "source": "generated file pulled in with include!, and attribute macro glue",
+    "mistake": "a route param is made optional",
+    "code": "E0277"
+  },
+  {
+    "name": "clean",
+    "counts": false,
+    "source": "control",
+    "mistake": "none: the app compiles",
+    "code": null
+  },
+  {
+    "name": "plain_code",
+    "counts": false,
+    "source": "control, code outside every macro",
+    "mistake": "two calls to functions that do not exist",
+    "code": "E0425"
+  }
+]

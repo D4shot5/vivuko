@@ -3,7 +3,7 @@ title = "Unsafe uses in a dependency grew"
 kind = "cause"
 severity = "error"
 since = "0.0.0"
-summary = "A dependency uses unsafe more often than supply-chain/unsafe.json records, and no unsafe-reviewed audit covers its new version."
+summary = "A dependency uses unsafe more often than supply-chain/unsafe.json records, and neither an unsafe-reviewed audit nor a cargo vet exemption in supply-chain/config.toml covers its new version."
 fix = "a human audits the version with cargo vet certify <crate> <version> --criteria unsafe-reviewed in the PR that admits or bumps it, then cargo xtask unsafe --update"
 verify = "cargo xtask unsafe"
 related = ["G7-VET", "G7-UNSAFE-STALE"]
@@ -11,3 +11,7 @@ related = ["G7-VET", "G7-UNSAFE-STALE"]
 [[forbidden_fix]]
 pattern = "run cargo xtask unsafe --update without an unsafe-reviewed audit"
 reason = "raises the baseline without anyone reading the new unsafe code"
+
+[[forbidden_fix]]
+pattern = "add a cargo vet exemption for the crate or its new version"
+reason = "an exemption lets unsafe code in that nobody read; only the owner approves one, for one crate at one version"

@@ -1,0 +1,8 @@
+[workspace]
+resolver = "3"
+members = ["macros", "rt", "codegen", "remap"]
+default-members = ["remap"]
+exclude = ["fixture"]
+
+[profile.dev]
+debug = "line-tables-only"

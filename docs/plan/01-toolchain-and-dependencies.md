@@ -242,6 +242,8 @@ serial_test        = "4.0"
 divan              = { package = "codspeed-divan-compat", version = "6.1" }   # divan API, CodSpeed instruction counts (Q19)
 ```
 
+Admitted so far (task `web-deps`, 2026-12-23), with fewer features than the list above: `tokio` with `rt-multi-thread`, `macros`, `net`, `time`, `sync`, `signal` in place of `full`; `axum` without default features, with `http1`, `json`, `query`, `form`, `matched-path`, `original-uri`, `tokio` and without `macros` and `ws`; `tower` without default features, with `util`, `timeout`, `limit` in place of `full`. Every crate a feature pulls in needs a `cargo vet` exemption or an audit ([§22](10-stability-and-evergreen.md#22-stability-engineering) rule 3), so a feature comes in with the task that first uses it. Locked: `tokio` 1.55.0 and `tracing` 0.1.45, the newest in their lines; the rows are in [`dependencies.md`](../development/dependencies.md).
+
 `fuzz/` is its own workspace (nightly only, `libfuzzer-sys` 0.4), so libFuzzer's C++ never builds in normal or release builds; its targets live in `tests/fuzz` and run on stable as corpus replay (Q9).
 
 Deliberately not used: `bolero` (its derive crate pins `indexmap = "=2.11.2"`, which can't resolve next to `toml` 1.2's `^2.13`; verified), `server_fn` (own RPC; it reaches an app only inside a Leptos island's Wasm build, [§33.6](17-extensions-motion-3d.md#336-island-kinds-beyond-ts-11)), `utoipa` + `specta` (schemars only), `tower_governor` (stale; own layer on `governor`), `polars` in Rust (pulls a second `object_store` major; Polars stays on the Python side, [§14.3](06-python-and-data.md#143-l1-in-process-no-python)). `async-stripe` lives only in the `vivuko-ext-billing` extension.
